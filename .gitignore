@@ -1,0 +1,14 @@
+# Local credentials
+.env
+.env.*
+!.env.example
+api-key.json
+session.json
+*.pem
+*.pfx
+
+# Local model files and runtime output
+.venv/
+*.gguf
+*.log
+__pycache__/

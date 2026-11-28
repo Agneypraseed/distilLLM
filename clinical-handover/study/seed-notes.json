@@ -1,0 +1,140 @@
+{
+  "development": [
+    {
+      "note": "After walking uphill yesterday, mentioned a dry cough for two days. No cough overnight, still denies breathlessness. Nurse heard clear breath sounds on both sides.",
+      "handover": {
+        "symptoms": [{"finding": "dry cough for two days, none overnight", "status": "present"}, {"finding": "breathlessness", "status": "absent"}],
+        "observations": [{"name": "lung auscultation", "value": "clear breath sounds bilaterally"}]
+      }
+    },
+    {
+      "note": "Adult with a history of treated hypothyroidism. Older sister has coeliac disease. Levothyroxine is listed in the referral letter. Whether patient is still taking it was not established.",
+      "handover": {
+        "history": [{"finding": "treated hypothyroidism", "subject": "patient", "status": "reported"}, {"finding": "coeliac disease", "subject": "older sister", "status": "reported"}],
+        "medications": [{"name": "levothyroxine", "status": "unknown", "details": "listed in referral letter"}]
+      }
+    },
+    {
+      "note": "Right wrist swollen since this morning. Attending documented possible sprain. X-ray ordered, result pending. Grip strength symmetric on exam.",
+      "handover": {
+        "symptoms": [{"finding": "right wrist swelling since this morning", "status": "present"}],
+        "observations": [{"name": "grip strength", "value": "symmetric on examination"}],
+        "uncertainty": ["possible right wrist sprain"],
+        "missing_information": ["wrist X-ray result pending"]
+      }
+    }
+  ],
+  "challenge": [
+    {
+      "note": "Referral: neither double vision nor light sensitivity today. Reports intermittent blurred vision this week. Mother wore glasses for myopia since childhood. Visual acuity not measured.",
+      "handover": {
+        "symptoms": [{"finding": "double vision today", "status": "absent"}, {"finding": "light sensitivity today", "status": "absent"}, {"finding": "intermittent blurred vision this week", "status": "present"}],
+        "history": [{"finding": "myopia since childhood", "subject": "mother", "status": "reported"}],
+        "missing_information": ["visual acuity not measured"]
+      }
+    },
+    {
+      "note": "Discharge call, no abdominal bloating today. Stopped senna three days ago. Polyethylene glycol is on the proposed list, start not confirmed. Possible adhesive allergy per caller.",
+      "handover": {
+        "symptoms": [{"finding": "abdominal bloating today", "status": "absent"}],
+        "medications": [{"name": "senna", "status": "stopped", "details": "three days ago"}, {"name": "polyethylene glycol", "status": "unknown", "details": "proposed, start unconfirmed"}],
+        "allergies": [{"allergen": "adhesive", "status": "possible"}]
+      }
+    },
+    {
+      "note": "Exam note: ankle warm to touch, both pedal pulses palpable. Film read now, no visible fracture. Skin temperature was not recorded. Team called the cause of ankle swelling uncertain.",
+      "handover": {
+        "observations": [{"name": "ankle exam", "value": "warm to touch"}, {"name": "pedal pulses", "value": "palpable bilaterally"}, {"name": "ankle radiograph", "value": "no visible fracture"}],
+        "uncertainty": ["cause of ankle swelling uncertain"],
+        "missing_information": ["skin temperature not recorded"]
+      }
+    }
+  ],
+  "extended_training": [
+    {
+      "note": "Referral summary from the district clinic. The patient described right shoulder discomfort for two weeks, worse at night and when reaching behind the back. At the first visit they reported tingling in the ring and little fingers. At follow-up today they deny tingling and report they can still carry a light bag. There is no neck pain. The initial triage list includes methocarbamol with no confirmation it was filled. The patient says they are still using topical diclofenac each evening, with some relief. No known drug allergies per their account today. Exam shows active abduction to 85 degrees, intact grip on both sides, and tenderness anteriorly. The film from yesterday was read as no acute bony injury. Temperature was not taken today. Clinician recorded possible rotator cuff tendinopathy, with no definitive diagnosis entered.",
+      "handover": {
+        "symptoms": [{"finding":"right shoulder discomfort for two weeks, worse at night and reaching behind the back","status":"present"},{"finding":"ring and little finger tingling at the first visit","status":"present"},{"finding":"tingling at today's follow-up","status":"absent"},{"finding":"neck pain","status":"absent"}],
+        "observations": [{"name":"active shoulder abduction","value":"85 degrees today"},{"name":"grip","value":"intact bilaterally"},{"name":"shoulder examination","value":"anterior tenderness"},{"name":"shoulder radiograph","value":"read yesterday as no acute bony injury"}],
+        "medications": [{"name":"methocarbamol","status":"unknown","details":"listed at initial triage, filling not confirmed"},{"name":"topical diclofenac","status":"current","details":"each evening, with some relief by patient report"}],
+        "allergies": [{"allergen":"no known drug allergies","status":"denied"}],
+        "uncertainty": ["possible rotator cuff tendinopathy, no definitive diagnosis entered"],
+        "missing_information": ["temperature not taken today"]
+      }
+    },
+    {
+      "note": "Home outreach record. Staff found the patient completing their usual chores but stopping after a few minutes because of fatigue that has lasted about a month. No breathlessness, no dizziness, and no new bleeding reported. The patient's mother had iron deficiency after surgery and a paternal cousin has a known clotting disorder. At last year's visit anemia was reported in the patient, while this note says the current cause of fatigue is unclear. The patient says they stopped their iron tablets in February after running out and now take only their documented nightly atorvastatin 20 mg. They were advised to pick up oral iron but there is no report of a restart. The nurse recorded pulse 78 and noted mild conjunctival pallor. Remainder of exam not supplied. Old lab sheet shows hemoglobin 10.5 g/dL with no newer hemoglobin result recorded. No confirmed medication allergies are stated in the record.",
+      "handover": {
+        "symptoms": [{"finding":"fatigue with usual chores for about one month","status":"present"},{"finding":"breathlessness","status":"absent"},{"finding":"dizziness","status":"absent"},{"finding":"new bleeding","status":"absent"}],
+        "history": [{"finding":"iron deficiency after surgery","subject":"mother","status":"reported"},{"finding":"clotting disorder","subject":"paternal cousin","status":"reported"},{"finding":"anemia reported last year","subject":"patient","status":"reported"}],
+        "observations": [{"name":"pulse","value":"78"},{"name":"conjunctiva","value":"mild pallor on nursing examination"},{"name":"hemoglobin (old lab sheet)","value":"10.5 g/dL"}],
+        "medications": [{"name":"oral iron","status":"stopped","details":"stopped in February after running out, restart advised with no use documented"},{"name":"atorvastatin","status":"current","details":"20 mg nightly"}],
+        "uncertainty": ["cause of current fatigue unclear"],
+        "missing_information": ["remainder of the exam not supplied","no newer hemoglobin result recorded"]
+      }
+    },
+    {
+      "note": "Care summary combining a phone update and this morning's review. Earlier message from the caregiver said the child might have a rash after a new laundry product. At review, caregiver says no rash today and describes two days of watery eyes, with no eye pain or discharge. The sibling has eczema. The child has a documented history of seasonal rhinitis and takes loratadine 5 mg by mouth each morning. A bottle of eye drops was brought in, but the label was illegible and use was not confirmed. The intake checkbox reads no known drug allergies. The caregiver recalls the child may once have had a reaction to a topical antibiotic and cannot name it. Nurse recorded clear conjunctivae and a temperature of 36.7 C. Respiratory rate left blank. A repeat visual acuity check was entered as pending, and a prior screening sheet records 20/25 in both eyes.",
+      "handover": {
+        "symptoms": [{"finding":"rash in earlier caregiver message","status":"uncertain"},{"finding":"rash today","status":"absent"},{"finding":"watery eyes for two days","status":"present"},{"finding":"eye pain","status":"absent"},{"finding":"eye discharge","status":"absent"}],
+        "history": [{"finding":"eczema","subject":"sibling","status":"reported"},{"finding":"seasonal rhinitis","subject":"patient","status":"reported"}],
+        "observations": [{"name":"conjunctival exam","value":"clear"},{"name":"temperature","value":"36.7 C"},{"name":"prior visual acuity screen","value":"20/25 in both eyes"}],
+        "medications": [{"name":"loratadine","status":"current","details":"5 mg by mouth each morning"},{"name":"unidentified eye drops","status":"unknown","details":"illegible label, use unconfirmed"}],
+        "allergies": [{"allergen":"no known drug allergies on intake","status":"denied"},{"allergen":"unidentified topical antibiotic","status":"possible"}],
+        "uncertainty": ["earlier possible rash per caregiver versus no rash today","caregiver recalls possible reaction to an unnamed topical antibiotic despite the intake checkbox"],
+        "missing_information": ["respiratory rate not recorded","repeat visual acuity pending"]
+      }
+    },
+    {
+      "note": "Mobile unit review at midday. Two morning records are attached. At 07:10 the patient reported sweating and lightheadedness after standing and specifically denied palpitations. At noon they reported palpitations on the walk to the vehicle and denied further lightheadedness. Fingerstick glucose was 108 mg/dL at 07:20. Seated BP at noon was 108/68 mmHg, with no standing reading recorded because the cuff battery ran out. Prior atrial flutter is documented in the patient; father's heart failure is listed in the family history. Diltiazem was held this morning based on the signed medication record. A separate handwritten list mentions digoxin, but the patient could not confirm that it is taken. The ECG at noon shows sinus rhythm on the signed read; a repeat tracing was planned and is yet to be done. The note says transient orthostatic symptoms are a possibility, with assessment still pending.",
+      "handover": {
+        "symptoms": [{"finding":"sweating and lightheadedness after standing at 07:10","status":"present"},{"finding":"palpitations at 07:10","status":"absent"},{"finding":"palpitations on the walk at noon","status":"present"},{"finding":"further lightheadedness at noon","status":"absent"}],
+        "history": [{"finding":"atrial flutter","subject":"patient","status":"reported"},{"finding":"heart failure","subject":"father","status":"reported"}],
+        "observations": [{"name":"fingerstick glucose","value":"108 mg/dL at 07:20"},{"name":"seated blood pressure","value":"108/68 mmHg at noon"},{"name":"ECG at noon","value":"sinus rhythm on the signed read"}],
+        "medications": [{"name":"diltiazem","status":"held","details":"this morning on signed medication record"},{"name":"digoxin","status":"unknown","details":"handwritten list, use unconfirmed"}],
+        "uncertainty": ["possible transient orthostatic symptoms, assessment pending"],
+        "missing_information": ["standing blood pressure unrecorded because cuff battery ran out","repeat ECG tracing planned, not yet done"]
+      }
+    }
+  ],
+  "training": [
+    {
+      "note": "Community visit, child. Ear pain once last night. No ear pain or vomiting at assessment. Left tympanic membrane pink, no bulging. Temperature was not taken.",
+      "handover": {
+        "symptoms": [{"finding": "ear pain once last night", "status": "present"}, {"finding": "ear pain at assessment", "status": "absent"}, {"finding": "vomiting at assessment", "status": "absent"}],
+        "observations": [{"name": "left tympanic membrane", "value": "pink without bulging"}],
+        "missing_information": ["temperature not taken"]
+      }
+    },
+    {
+      "note": "Intake: patient reports a prior knee replacement. Maternal uncle and older brother both have gout. Patient specifically denies a personal history of gout. Right knee stiff for a week.",
+      "handover": {
+        "symptoms": [{"finding": "right knee stiffness for a week", "status": "present"}],
+        "history": [{"finding": "prior knee replacement", "subject": "patient", "status": "reported"}, {"finding": "gout", "subject": "maternal uncle", "status": "reported"}, {"finding": "gout", "subject": "older brother", "status": "reported"}, {"finding": "gout", "subject": "patient", "status": "denied"}]
+      }
+    },
+    {
+      "note": "Medication reconciliation: patient takes amlodipine 5 mg by mouth each morning. Naproxen was held this morning. Used famotidine last year, unsure whether still uses. No known drug allergies.",
+      "handover": {
+        "medications": [{"name": "amlodipine", "status": "current", "details": "5 mg by mouth each morning"}, {"name": "naproxen", "status": "held", "details": "this morning"}, {"name": "famotidine", "status": "historical", "details": "used last year, current use unclear"}],
+        "allergies": [{"allergen": "no known drug allergies", "status": "denied"}]
+      }
+    },
+    {
+      "note": "Triage at 08:20, O2 sat 97% on room air and RR 16/min. Chest film final read says no pleural effusion. Viral swab result still pending. BP cuff not available, so no blood pressure.",
+      "handover": {
+        "observations": [{"name": "oxygen saturation", "value": "97% on room air at 08:20"}, {"name": "respiratory rate", "value": "16/min at 08:20"}, {"name": "chest radiograph", "value": "final read: no pleural effusion"}],
+        "missing_information": ["viral swab result pending", "blood pressure not measured, cuff unavailable"]
+      }
+    },
+    {
+      "note": "Nurse note: intermittent rash since Monday, no itching. Possible contact dermatitis per examining clinician. Patient recalls a possible latex reaction, never confirmed. Cetirizine is on the plan and hasn't been taken.",
+      "handover": {
+        "symptoms": [{"finding": "intermittent rash since Monday", "status": "present"}, {"finding": "itching", "status": "absent"}],
+        "medications": [{"name": "cetirizine", "status": "unknown", "details": "planned, has not been taken"}],
+        "allergies": [{"allergen": "latex", "status": "possible"}],
+        "uncertainty": ["possible contact dermatitis per examining clinician"]
+      }
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+# Figures and publication measurements
+
+| Figure | Evidence | What it shows |
+| --- | --- | --- |
+| Base-to-tuned scores by model size | Four complete Distil score pairs at 5,000 training rows on the same 300 notes, with the two GLM teacher scores | A paired dot plot shows each Qwen student's movement after fine-tuning. A vertical line marks the teacher mean and a band shows the observed spread between the two repeats. Base case-level comparisons require prediction exports. [Figure](results/base-to-tuned.svg) |
+| Critical errors by semantic distinction | Blinded GPT OSS 120B verdicts across 284 model-note pairs from the locked 60 cases | A heatmap counts audited notes with at least one coded critical error per category. It distinguishes negation, family attribution, medication status, uncertainty, observations, and other errors. A note may appear in several columns. The rows give their usable verdict denominators, including 45 of 60 for 4B. [Figure](results/critical-errors.svg) |
+| ACI-BENCH versus challenge scores | Matched teacher and tuned exports on the 200 public-source and 100 generated notes | Grouped bars show each tuned checkpoint and the teacher average within each source. The Distil base export supplies aggregate scores. [Figure](results/source-slices.svg) |
+| Supervised fine-tuning loss | 89 logged loss samples per completed Qwen model at 5,000 rows | Fractional epoch on the horizontal axis and logged loss on the vertical axis show how each student fits the training responses. A detail panel covers epochs 0.25 to 2. Run averages and source hashes accompany the samples. [Figure](results/training-loss.svg) · [Series](results/training-loss.json) |
+| Performance by training-set size | The 4B and 2B Qwen finalists at 5,000, 7,000, and 10,000 rows on the original 300 test notes. A secondary comparison covers the 100 fresh notes seen by both larger training runs per model | Training rows on the horizontal axis and reference-based judge score on the vertical axis show whether rankings and directions agree on the two test populations. The GLM baseline is drawn for the original test only. Score changes and paired intervals use the same notes within each comparison. [Follow-up record](evidence-ledger.md#dataset-size-follow-up) |
+
+## Evidence to collect before publication
+
+- Record itemized billed costs when available, the dry-run prices, live balance snapshots, failed jobs, elapsed times, final model IDs, training settings, and split hashes. Include the effective sampler and checkpoint revisions where Distil exposes them.
+- Repeat training seeds to estimate variation across runs. Use matched source scenarios at several note lengths to separate note length from source and style. The four measured Qwen students at 5,000 rows have source-stratified intervals against the teacher.
+- Fix a source-fact inventory before grading each model on a locked subset. Measure clinician agreement and assessor agreement against that inventory, with special attention to omissions and unsupported assertions. The automated judge selected different critical-fact counts across ratings for all 60 notes. A source-grounded audit at 7,000 and 10,000 would show whether reference score changes track the originally observed omissions.
+- In a subsequent laptop study, measure latency distributions, peak RAM, artifact size, and quality after export from the same checkpoint. Record CPU, runtime revision, prompt, decoding, quantization, output-token count, and failed cases. Compare both input sources.
+
+[Distil result exports](https://www.distillabs.ai/docs/build/model-training/) · [Evidence ledger](evidence-ledger.md)

@@ -1,0 +1,198 @@
+{
+  "teacher": {
+    "teacher-1": {
+      "score": 0.8846666667,
+      "export": {
+        "rows": 300,
+        "json": {
+          "valid": 296,
+          "malformed": 4,
+          "missing": 0
+        },
+        "reference_based": {
+          "mean": 0.8846666666666667,
+          "n": 300
+        },
+        "by_source": {
+          "aci_bench": {
+            "mean": 0.868,
+            "n": 200
+          },
+          "synthetic_challenge": {
+            "mean": 0.918,
+            "n": 100
+          }
+        }
+      }
+    },
+    "teacher-2": {
+      "score": 0.8739333333,
+      "export": {
+        "rows": 300,
+        "json": {
+          "valid": 296,
+          "malformed": 4,
+          "missing": 0
+        },
+        "reference_based": {
+          "mean": 0.8739333333333333,
+          "n": 300
+        },
+        "by_source": {
+          "aci_bench": {
+            "mean": 0.86715,
+            "n": 200
+          },
+          "synthetic_challenge": {
+            "mean": 0.8875,
+            "n": 100
+          }
+        }
+      }
+    }
+  },
+  "students": {
+    "Qwen3.5-4B": {
+      "base": 0.4403333333,
+      "tuned": 0.7764333333,
+      "gain_pp": 33.60999999999999,
+      "export": {
+        "rows": 300,
+        "json": {
+          "valid": 296,
+          "malformed": 4,
+          "missing": 0
+        },
+        "reference_based": {
+          "mean": 0.7764333333333333,
+          "n": 300
+        },
+        "by_source": {
+          "aci_bench": {
+            "mean": 0.7,
+            "n": 200
+          },
+          "synthetic_challenge": {
+            "mean": 0.9293,
+            "n": 100
+          }
+        }
+      },
+      "tuned_minus_teacher_pp": -10.286666669999999,
+      "paired_teacher_gap": {
+        "n": 300,
+        "confidence_interval_95_pp": [
+          -13.341708333333333,
+          -7.344875000000002
+        ]
+      }
+    },
+    "Qwen3.5-2B": {
+      "base": 0.1153333333,
+      "tuned": 0.5954,
+      "gain_pp": 48.00666667,
+      "export": {
+        "rows": 300,
+        "json": {
+          "valid": 282,
+          "malformed": 18,
+          "missing": 0
+        },
+        "reference_based": {
+          "mean": 0.5954,
+          "n": 300
+        },
+        "by_source": {
+          "aci_bench": {
+            "mean": 0.46425,
+            "n": 200
+          },
+          "synthetic_challenge": {
+            "mean": 0.8577,
+            "n": 100
+          }
+        }
+      },
+      "tuned_minus_teacher_pp": -28.389999999999993,
+      "paired_teacher_gap": {
+        "n": 300,
+        "confidence_interval_95_pp": [
+          -32.15170833333333,
+          -24.708208333333335
+        ]
+      }
+    },
+    "Qwen3.5-0.8B": {
+      "base": 0.022,
+      "tuned": 0.5096666667,
+      "gain_pp": 48.766666670000006,
+      "export": {
+        "rows": 300,
+        "json": {
+          "valid": 277,
+          "malformed": 23,
+          "missing": 0
+        },
+        "reference_based": {
+          "mean": 0.5096666666666667,
+          "n": 300
+        },
+        "by_source": {
+          "aci_bench": {
+            "mean": 0.34275,
+            "n": 200
+          },
+          "synthetic_challenge": {
+            "mean": 0.8435,
+            "n": 100
+          }
+        }
+      },
+      "tuned_minus_teacher_pp": -36.96333332999999,
+      "paired_teacher_gap": {
+        "n": 300,
+        "confidence_interval_95_pp": [
+          -40.57533333333333,
+          -33.35154166666667
+        ]
+      }
+    },
+    "Qwen3-0.6B": {
+      "base": 0.112,
+      "tuned": 0.4921666667,
+      "gain_pp": 38.01666667,
+      "export": {
+        "rows": 300,
+        "json": {
+          "valid": 290,
+          "malformed": 10,
+          "missing": 0
+        },
+        "reference_based": {
+          "mean": 0.4921666666666667,
+          "n": 300
+        },
+        "by_source": {
+          "aci_bench": {
+            "mean": 0.322,
+            "n": 200
+          },
+          "synthetic_challenge": {
+            "mean": 0.8325,
+            "n": 100
+          }
+        }
+      },
+      "tuned_minus_teacher_pp": -38.71333333,
+      "paired_teacher_gap": {
+        "n": 300,
+        "confidence_interval_95_pp": [
+          -42.141708333333334,
+          -35.488125000000004
+        ]
+      }
+    }
+  },
+  "test_rows": 300,
+  "teacher_mean": 0.8793
+}

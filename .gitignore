@@ -12,4 +12,6 @@ session.json
 *.gguf
 *.log
 predictions.jsonl
+clinical-handover/**/output/
+clinical-handover/synthetic-data-generation-train/**/input/
 __pycache__/

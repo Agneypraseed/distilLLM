@@ -1,0 +1,28 @@
+base:
+  task: question-answering
+  student_model_name: Qwen3.5-2B
+  teacher_model_name: zai.glm-5.3-low-thinking
+  llm_num_parallel_requests: 32
+tuning:
+  num_train_epochs: 2
+  per_device_train_batch_size: 4
+  gradient_accumulation_steps: 4
+  learning_rate: 0.0002
+evaluation:
+  llm_as_a_judge_model_name: zai.glm-5.3-low-thinking
+synthgen:
+  train_generation_target: 1500
+  output_is_json: true
+  mutators:
+    - name: semantic_focus
+      values:
+        - 'fragmented clinical handover notes with selectively denied and present symptoms'
+        - 'fragmented clinical handover notes with distinguishable patient and family history'
+        - 'fragmented clinical handover notes with current, historical, held or unknown medication use'
+        - 'fragmented clinical handover notes with provisional diagnoses or uncertain allergies'
+        - 'fragmented clinical handover notes with missing observations, pending results, or conflicting source notes'
+      target_distribution: [2, 2, 2, 2, 2]
+  validation_instructions: >
+    Read the note first and derive the seven required arrays. Reject any unsupported
+    clinical claim, changed polarity, incorrect person, incorrect medication timing,
+    lost uncertainty, fabricated measurement, substantive omission, or schema error.

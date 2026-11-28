@@ -11,4 +11,5 @@ session.json
 .venv/
 *.gguf
 *.log
+predictions.jsonl
 __pycache__/

@@ -1,5 +1,7 @@
 # Medical second read
 
+The [Offline Clinical Handover Assistant](../clinical-handover/log.md) superseded this pilot before any upload or charge.
+
 - Entry B uses sourced historical cases in the repository. Backend is the Distil CLI on Ubuntu WSL.
 - Task type is question-answering. Teacher is `zai.glm-5.3-low-thinking`. CPU reference is 4-bit Qwen3.5-2B.
 - Use normalized exact match as the primary metric. Report the `needs_review` cases separately.

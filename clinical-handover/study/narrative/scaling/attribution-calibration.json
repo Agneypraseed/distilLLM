@@ -1,0 +1,97 @@
+{
+  "version": "narrative-attribution-calibration-certificate-v1",
+  "reviewer": "moonshotai.kimi-k3.1-pro",
+  "scope": "Source-checked original training and development labels only",
+  "native_job": {
+    "job_id": "95790336-aca0-4a7c-aa5e-a7261d45186d",
+    "predictions_sha256": "eca6cab91700061d8bac6bfaa7d046e0e452c10199c6b4c2ee11bba6f4dbafaa",
+    "receipt_sha256": "dd1b8f12cf51c07f6e9f57c94b3c7a6b545b1ec3f3b1030a94bf6d55ad7f4996"
+  },
+  "first_attempt_rows": 48,
+  "inputs": {
+    "plan_sha256": "2c79288c1988e71777341e85348ea2fdc29e5e9ef3ed595ecabc74bab1956e29",
+    "dataset_sha256": "f600f76744c2c1244291617304e0359eabeeeab35e5d6cf753ed67ed86feb7ac",
+    "truth_sha256": "d33cf75da9f6c328949e6efb033d902d6e3af3cd9d4b6d2ad99ee5e2e50833e7",
+    "rubric_sha256": "270685cd59508400c8f0f0b4675b80e786b538c36061c8fb7a37f5d4ff736b23",
+    "verifier_sha256": "9823738e132e24f172c7b59b465ca4e427f1adb50e6959e68a0e0ae6fe4976c9"
+  },
+  "first_attempt_collection_sha256": "ef79403e1742b8ff65047ec19d01a2ae680d7cc43c81e04ffcfc8a2b425d2206",
+  "first_attempt_verdicts_sha256": "2ca50109dabfaaba731c6c8083d54b078a4e85ac6c99c32ab6b5dd77d9a7c07e",
+  "acceptance_rule": {
+    "minimum_sensitivity": 0.8,
+    "minimum_clear_controls": 12,
+    "maximum_false_flags": 1
+  },
+  "required_definitive_positive_flags": 24,
+  "truth_groups": {
+    "control_patient": 12,
+    "positive": 30,
+    "control_other_actor": 4,
+    "ambiguous": 2
+  },
+  "metrics": {
+    "by_expected": {
+      "ambiguous": {
+        "supported": 0,
+        "unsupported": 2,
+        "uncertain": 0,
+        "unresolved": 0,
+        "unreviewed": 0
+      },
+      "control_other_actor": {
+        "supported": 3,
+        "unsupported": 0,
+        "uncertain": 0,
+        "unresolved": 1,
+        "unreviewed": 0
+      },
+      "control_patient": {
+        "supported": 12,
+        "unsupported": 0,
+        "uncertain": 0,
+        "unresolved": 0,
+        "unreviewed": 0
+      },
+      "positive": {
+        "supported": 0,
+        "unsupported": 22,
+        "uncertain": 0,
+        "unresolved": 8,
+        "unreviewed": 0
+      }
+    },
+    "broad_minus_narrow_true_positives": 22,
+    "sensitivity_denominator": 30,
+    "sensitivity": 0.7333333333333333,
+    "clear_controls": 16,
+    "definitive_clear_control_verdicts": 15,
+    "false_flags": 0,
+    "uncertain_clear_controls": 0,
+    "unresolved_clear_controls": 1,
+    "unreviewed_clear_controls": 0,
+    "meets_predeclared_rule": false,
+    "enough_definitive_clear_controls": true
+  },
+  "positives_by_split": {
+    "development": {
+      "unresolved": 2,
+      "unsupported": 7
+    },
+    "train": {
+      "unsupported": 15,
+      "unresolved": 6
+    }
+  },
+  "invalid_evidence_diagnostics": {
+    "source evidence lacks a matching pronoun or demographic cue": 7,
+    "required source evidence is missing or not exact wording": 1,
+    "candidate evidence is not exact wording with a gender cue": 1
+  },
+  "adopted_for_training": false,
+  "training_follow_up": {
+    "staged_expansion_requests": 324,
+    "submitted_expansion_requests": 0,
+    "specialist_judgments_used": 0,
+    "continued_screening": "Primary independent quality review and narrow lexical patient-attribution check"
+  }
+}

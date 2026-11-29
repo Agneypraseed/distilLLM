@@ -198,12 +198,13 @@ def freeze(args):
         dataset = cloud_bundle(stage / 'dataset', train=training, test=args.references)
         (stage / 'configs').mkdir()
         models = {}
-        for model in args.students:
+        for model in args.students or ():
             name = f'scale-{args.size}-{model.lower().replace(".", "p")}'
             path = stage / 'configs' / (name + '.yaml')
             write_text(path, config(model))
             models[name] = {'model': model, 'config_sha256': digest(path)}
         write(stage / 'summary.json', {
+            'purpose': 'matched_student_cohort' if models else 'dataset_staging_before_student_selection',
             'train_rows': len(selected), 'train_families': len({c.source_group for c in selected}),
             'train_sources': dict(Counter(c.source_type for c in selected)),
             'fresh_notes': len(fresh_cases), 'fresh_test_source_sha256': digest(args.test_manifest),
@@ -227,9 +228,11 @@ if __name__ == '__main__':
     parser.add_argument('--prefix', type=Path, help='Previously frozen cohort directory')
     parser.add_argument('--test-manifest', type=Path, required=True)
     parser.add_argument('--references', type=Path, required=True)
-    parser.add_argument('--students', nargs=2, choices=STUDENTS, required=True)
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument('--students', nargs=2, choices=STUDENTS)
+    mode.add_argument('--data-only', action='store_true', help='Stage the verified native dataset before selecting finalists')
     parser.add_argument('--out', type=Path, required=True)
     args = parser.parse_args()
-    if len(set(args.students)) != 2:
+    if args.students and len(set(args.students)) != 2:
         parser.error('Pass the two different finalists')
     print(json.dumps(freeze(args)))

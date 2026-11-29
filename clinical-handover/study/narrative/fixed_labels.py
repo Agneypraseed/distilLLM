@@ -62,7 +62,15 @@ def main():
                 accepted[note] = {'messages':[{'role':'user','content':note},{'role':'assistant','content':text}]}
                 rejected.pop(note,None)
             else:
-                rejected[note] = metrics.get('issue','unusable response')
+                issue = metrics['issue']
+                if not issue:
+                    if not metrics['plain_prose']:
+                        issue = 'non-prose paragraph text'
+                    elif not metrics['unique_citations_per_paragraph']:
+                        issue = 'duplicate citation within a paragraph'
+                    else:
+                        issue = 'unexpected prediction role'
+                rejected[note] = issue
     args.out.mkdir(parents=True,exist_ok=False)
     write_rows(args.out/'accepted.jsonl',[accepted[c.numbered] for c in cases if c.numbered in accepted])
     missing=[{'case_id':c.case_id,'issue':rejected.get(c.numbered,'missing prediction')} for c in cases if c.numbered not in accepted]

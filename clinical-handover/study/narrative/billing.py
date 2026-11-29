@@ -48,12 +48,21 @@ def summarize(run, opening, closing):
                'submission_sha256': digest(path), 'quote_sha256': digest(quote_path)}
         manifest = run / 'downloads' / name / 'export-manifest.json'
         failure = receipts / f'{name}-failure.json'
+        terminal = receipts / f'{name}-terminal.json'
         if manifest.exists():
             result = read(manifest)
             if result['job_id'] != job['id'] or result['status'] != 'JOB_SUCCESS':
                 raise ValueError(f'Mismatched download receipt for {name}')
             row['status'] = result['status']
             row['download_manifest_sha256'] = digest(manifest)
+        elif terminal.exists():
+            state = read(terminal)
+            if state['job_id'] != job['id'] or state['status'] not in {'JOB_FAILURE','JOB_FAILED','JOB_CANCELLED','JOB_CANCELED'}:
+                raise ValueError(f'Mismatched terminal receipt for {name}')
+            row['status'] = state['status']
+            row['terminal_receipt_sha256'] = digest(terminal)
+            if failure.exists():
+                row['error_log_sha256'] = digest(failure)
         elif failure.exists():
             row['status'] = 'JOB_FAILURE'
             row['error_log_sha256'] = digest(failure)

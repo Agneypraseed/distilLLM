@@ -20,6 +20,6 @@ Keep the first two comparisons and the clearest diagnostic result in the article
 - Archive reviewer and rubric identities, rejected or missing verdicts, and disagreement on an independent sample. A clinician review is needed for a clinical claim.
 - Test date and quantity normalization on a fresh set of known equivalents and invalid conversions. Report the mechanical rejection rate, preservation of source meaning and any change in completeness under both checks.
 - Carry the two locked ranking leaders into the 3,000-, 7,000- and 10,000-row comparison. Verify nested training pairs and identical fresh 100-note test bytes for all six runs. The 3,000-row controls use the initial training data unchanged. [Scaling protocol](../../study/narrative/scaling/protocol.md)
-- Record each paid stage’s submitted quote and observed credit movements, including failed and retried jobs. Measure latency, peak RAM and artifact size for the verified local export selected after the data-scale comparison.
+- Record submitted quotes and observed credit movements, including failed and retried jobs. A future deployment study can measure latency and peak RAM for the selected checkpoint.
 
 [Reproducible evaluation and chart commands](../../study/narrative/evaluation/README.md)

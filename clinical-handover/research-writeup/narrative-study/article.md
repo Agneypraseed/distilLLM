@@ -102,8 +102,8 @@ The independent audit advanced Qwen3.5-4B and Qwen3.5-2B. Distil accepted both m
 
 ## Separate actor-dialogue panel
 
-The same mechanical check accepted 18 of the first 20 High Thinking outputs on a separate Google AMIE actor-dialogue panel. In both remaining cases the model wrote a documented numerical rating in words, which the literal check rejected, and assigned unsupported male pronouns. The actor-dialogue panel sits outside the 200-note test and the model-selection audit. [Evidence ledger](evidence-ledger.md)
+The same mechanical check accepted 18 of the first 20 High Thinking outputs on a separate Google AMIE actor-dialogue panel. In both remaining cases the model wrote a documented numerical rating in words, which the literal check rejected, and assigned unsupported male pronouns. This was a teacher-only check. Selection uses the locked cloud evaluations. [Evidence ledger](evidence-ledger.md)
 
 ## Publication status
 
-The initial 200-note comparison and its blinded ranking are verified. The six fresh-holdout runs are in progress. The laptop benchmark and Google AMIE transfer audit follow selection of the scaled checkpoint. [Evidence ledger](evidence-ledger.md) · [Figure plan](chart-plan.md)
+The initial 200-note comparison and its blinded ranking are verified. The six fresh-holdout runs use cloud evaluations for checkpoint selection. The selected prose checkpoint's on-device performance is unmeasured in this study. [Evidence ledger](evidence-ledger.md) · [Figure plan](chart-plan.md)

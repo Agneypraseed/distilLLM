@@ -88,11 +88,11 @@ def normalized(note):
     return " ".join(unicodedata.normalize("NFKC", note).casefold().split())
 
 
-def candidates(source):
+def candidates(source, *, paths=None):
     rows, excluded = [], Counter()
     input_hash = sha256()
     families = set()
-    for path in sorted(source.glob("*.txt")):
+    for path in sorted(source.glob("*.txt") if paths is None else paths):
         raw = path.read_bytes()
         input_hash.update(path.name.encode("ascii") + b"\0" + sha256(raw).digest())
         identity = PATIENT_FILE.fullmatch(path.name)

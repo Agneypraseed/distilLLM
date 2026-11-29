@@ -1,0 +1,142 @@
+{
+  "schema_version": 1,
+  "phase": "source order frozen before scaled student training, with reserve and preview labeling already underway",
+  "training_source_bank": {
+    "rows": 9500,
+    "families": 7361,
+    "prior_approved_labels_carried": 53,
+    "source_counts": {
+      "meddeid": 3877,
+      "simsum": 331,
+      "synthea_native": 4194,
+      "synthetic_hospital": 1098
+    },
+    "new_source_method_counts": {
+      "cached-simsum": 268,
+      "expanded-simsum": 35,
+      "fresh-synthea": 3831,
+      "hospital-visit": 979,
+      "older-synthea": 363
+    },
+    "prior_structured_study_exposure": {
+      "no_prior_case_or_family_match": 5782,
+      "previous_training_family": 227,
+      "previous_training_note": 3491
+    }
+  },
+  "synthea": {
+    "generator_sha256": "8ba04f7d73abadd5a377e41edf24c5c83935a1cb07c6d982cd5db731ef1cf445",
+    "revision": "995cf2fd33e67918d4e33110d9f68ad248002221",
+    "training_inputs": [
+      {
+        "state": "Massachusetts",
+        "patient_seed": 2711617,
+        "clinician_seed": 7731589,
+        "native_source_rows": 3299,
+        "bank_candidates": 363,
+        "bank_candidate_families": 204,
+        "native_files": 17735,
+        "native_set_sha256": "e20781113e02fa58c1dea65e473ab00613b3bcdab4c459bae2dcd03007bf385f"
+      },
+      {
+        "state": "Pennsylvania",
+        "patient_seed": 4367311,
+        "clinician_seed": 8763311,
+        "native_source_rows": 15736,
+        "bank_candidates": 1368,
+        "bank_candidate_families": 848,
+        "native_files": 63881,
+        "native_set_sha256": "900e8cf6cef77b4c80649fb1fc48a739a2cef6751d66410888c71d8ca82b9638"
+      },
+      {
+        "state": "Ohio",
+        "patient_seed": 4367321,
+        "clinician_seed": 8763321,
+        "native_source_rows": 16245,
+        "bank_candidates": 1263,
+        "bank_candidate_families": 794,
+        "native_files": 67259,
+        "native_set_sha256": "36e204cc8c65791eeec1bb441b009219fc449a2f763b19856f2987f15758aa0b"
+      },
+      {
+        "state": "North Carolina",
+        "patient_seed": 4367359,
+        "clinician_seed": 8763359,
+        "native_source_rows": 18958,
+        "bank_candidates": 1200,
+        "bank_candidate_families": 778,
+        "native_files": 68875,
+        "native_set_sha256": "b718c5f717ec9bb04fd11ed90b114afc90c1aba0385101aca7c092862fba4889"
+      }
+    ],
+    "fresh_holdout": {
+      "generator_sha256": "8ba04f7d73abadd5a377e41edf24c5c83935a1cb07c6d982cd5db731ef1cf445",
+      "patient_seed": 74191637,
+      "clinician_seed": 38172461,
+      "region": "Massachusetts",
+      "raw_patient_families": 85,
+      "native_files": 4685,
+      "native_file_set_sha256": "f8f3d33a73bf75e195b33c3bf31f70545f853c405562414376e04666d983feaa"
+    }
+  },
+  "fresh_holdout": {
+    "cases": 100,
+    "families": 100,
+    "source_counts": {
+      "meddeid": 25,
+      "mts_dialog": 25,
+      "synthea_native": 25,
+      "synthetic_hospital": 25
+    },
+    "source_manifest_sha256": "c9e0c5c2b36e4ee281355ba0f0c67667a97d3606d2255e1b0695b26a846bf5b2",
+    "exclusion_sha256": "74a9c08079cf915a923c6250dcf240f264fc54f097842a16baa3d66c48baf770"
+  },
+  "checks": {
+    "baseline_train_sha256": "2cb0b10e32033c4aedf2afb2dd2b4217ee2b7e9033aae742bd8c7eef14ab4d76",
+    "expansion_order_sha256": "795f41e513f118bdccb8e019c0030b47013d76a179a029fcf43f9c50de44bec9",
+    "fresh_exclusion_sha256": "74a9c08079cf915a923c6250dcf240f264fc54f097842a16baa3d66c48baf770",
+    "candidate_rows": 9500,
+    "fresh_heldout_cases": 100,
+    "exhaustive_candidate_to_fresh_checks": 950000,
+    "exact_near_or_family_overlap": 0,
+    "no_repeated_numbered_note": true,
+    "max_training_family_visits": 3,
+    "native_batches_verified": 75,
+    "native_routes": {
+      "existing_trace_roots": 3,
+      "fixed_inputs": 72
+    },
+    "source_totals": {
+      "meddeid": 3877,
+      "simsum": 331,
+      "synthea_native": 4194,
+      "synthetic_hospital": 1098
+    }
+  },
+  "rights": {
+    "meddeid": {
+      "terms": "CC BY 4.0, attribution and disclose masking",
+      "source": "https://huggingface.co/datasets/stighellemans/meddeid-english-synthetic-corpus/tree/ef7e791afe0485babbd15cfc8da4ede81c99577f"
+    },
+    "simsum": {
+      "terms": "CC BY 4.0, one original publisher rendering per included case",
+      "source": "https://huggingface.co/datasets/prabaey/simsum/blob/fc27d1bf701bcda21da58e8c1e5b028ec7cf8b53/README.md"
+    },
+    "synthetic_hospital": {
+      "terms": "Author data-release terms permit research training on official train; exclude clinical decision-making use",
+      "source": "https://github.com/sparkcpark/synthetic_hospital/blob/77cc57e9c595ce731bbdde4fabdcbd25a8458ae2/README.md#license--citation"
+    },
+    "synthea_native": {
+      "terms": "Apache-2.0 generator; MITRE permits research use of simulated records",
+      "source": "https://synthetichealth.github.io/synthea/"
+    },
+    "mts_dialog_fresh_holdout": {
+      "terms": "CC BY 4.0 original Microsoft corpus; 25 official test dialogues in the fresh panel",
+      "source": "https://github.com/microsoft/MTS-Dialog"
+    }
+  },
+  "provenance_sha256": {
+    "source_bank_summary": "05a310b8901eb24bb0694aeee07b633321f8811eaf9aae5a0706ad03b5b3c834",
+    "independent_verification": "12e1462df7118545a9202170d9490e4bc7dcbbde3fe177e85c162d21c887f4e9"
+  }
+}

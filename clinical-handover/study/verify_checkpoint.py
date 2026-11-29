@@ -46,19 +46,19 @@ def document(data):
     return value
 
 
-def check_model(value, model):
+def check_model(value, model=MODEL):
     if value not in (model, "Qwen/" + model):
         raise ValueError(f"Model descriptor differs from the expected {model}")
 
 
-def check_training_config(data, model):
+def check_training_config(data, model=MODEL):
     names = re.findall(r"(?m)^\s*student_model_name\s*:\s*([^#\r\n]+)", data.decode("utf-8-sig"))
     if len(names) != 1:
         raise ValueError("Expected one explicit student_model_name in the native training configuration")
     check_model(names[0].strip().strip("\"'"), model)
 
 
-def check_ids(metadata, job, dataset, model):
+def check_ids(metadata, job, dataset, model=MODEL):
     checked = set()
     for label, expected, fields in (("slm_id", job, ("slm_id", "job_id", "training_job_id")),
                                     ("dataset_id", dataset, ("dataset_id", "training_dataset_id"))):
@@ -72,7 +72,7 @@ def check_ids(metadata, job, dataset, model):
     return checked
 
 
-def adapter_settings(config, checksum, model):
+def adapter_settings(config, checksum, model=MODEL):
     check_model(config["base_model_name_or_path"], model)
     rank, alpha = config["r"], config["lora_alpha"]
     if (config["peft_type"] != "LORA" or type(rank) is not int or rank < 1
@@ -213,7 +213,7 @@ def receipt_path(value):
     return result
 
 
-def verify_download(archive, receipt, job, model):
+def verify_download(archive, receipt, job, model=MODEL):
     directory = archive.parent.resolve(strict=True)
     files = receipt.get("files")
     if directory.name != job or not isinstance(files, list):

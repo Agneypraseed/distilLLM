@@ -102,7 +102,14 @@ def collect(run, kind, name, job_id):
     state = cli(kind, 'status', job_id)
     if state['status'] != 'JOB_SUCCESS':
         if state['status'] in ('JOB_FAILURE', 'JOB_FAILED', 'JOB_CANCELLED', 'JOB_CANCELED'):
-            write(run / 'receipts' / f'{name}-failure.json', cli(kind, 'logs', job_id))
+            receipts = run / 'receipts'
+            write(receipts / f'{name}-terminal.json', {'job_id': job_id, 'status': state['status']})
+            try:
+                logs = cli(kind, 'logs', job_id)
+            except RuntimeError:
+                # A failed evaluation can terminate before the provider creates a worker log.
+                return state
+            write(receipts / f'{name}-failure.json', logs)
         return state
     destination = run / 'downloads' / name
     destination.mkdir(parents=True, exist_ok=True)

@@ -1,4 +1,4 @@
-"""Blind first responses from the external teacher and the primary study's offline winner."""
+"""Blind first responses from the external teacher and the source-ranked offline winner."""
 
 import argparse
 from collections import Counter, defaultdict
@@ -42,14 +42,39 @@ def first_response_rows(cases, results):
 
 
 def bind_winner(args):
-    original, native, artifact = read(args.primary_results), read(args.cloud_export), read(args.artifact / "export-manifest.json")
-    ranking = original["student_selection"]["ranking"]
-    if not ranking or original["source_lock_sha256"] != file_hash(args.run / "audit/source-lock/lock.json"):
-        raise ValueError("Primary source-ranked winner is not yet bound")
-    winner, job = ranking[0], artifact["distil_job_id"]
+    native, artifact = read(args.cloud_export), read(args.artifact / "export-manifest.json")
+    job = artifact["distil_job_id"]
+    scale_selection = getattr(args, "scale_selection", None)
+    if scale_selection:
+        selection = read(scale_selection)
+        chosen = selection["winner"]
+        winner, size, arm = chosen["model"], chosen["train_rows"], chosen["arm"]
+        holdout = args.run / "scaling/holdout"
+        if (winner not in evaluate.RANKED_STUDENTS or type(size) is not int or size not in (3000, 7000, 10000) or
+                arm != f'scale-{size}-{winner.lower().replace(".", "p")}' or chosen["job_id"] != job or
+                selection["source_lock_sha256"] != file_hash(holdout / "blind-lock/lock.json") or
+                selection["facts_lock_sha256"] != file_hash(holdout / "facts/facts-lock.json")):
+            raise ValueError("Scaled winner, training size, job or fresh source-first selection lock differs")
+        archive = args.run / "downloads" / arm
+        if (file_hash(archive / "export-manifest.json") != file_hash(args.cloud_export) or
+                file_hash(archive / "predictions.jsonl") != chosen["prediction_export_sha256"] or
+                read(args.run / "receipts" / (arm + "-job.json"))["id"] != job or
+                evaluate.config_fields(archive / "config.yaml", "base", ["student_model_name"])["student_model_name"] != winner):
+            raise ValueError("Scaled result differs from the measured native student archive")
+        export_sha = chosen["prediction_export_sha256"]
+        ranking_proof = {"scale_selection_sha256": file_hash(scale_selection), "scale_arm": arm, "train_rows": size,
+                         "scale_source_lock_sha256": selection["source_lock_sha256"], "scale_facts_lock_sha256": selection["facts_lock_sha256"]}
+    else:
+        original = read(args.primary_results)
+        ranking = original["student_selection"]["ranking"]
+        if not ranking or original["source_lock_sha256"] != file_hash(args.run / "audit/source-lock/lock.json"):
+            raise ValueError("Primary source-ranked winner is not yet bound")
+        winner = ranking[0]
+        export_sha = original["arms"][winner]["prediction_export_sha256"]
+        ranking_proof = {"primary_ranking_sha256": file_hash(args.primary_results)}
     if (artifact["base_repo"] != f"Qwen/{winner}" or (native["job_id"], native["kind"], native["status"]) != (job, "slm", "JOB_SUCCESS") or
-            native["files"]["predictions.jsonl"] != original["arms"][winner]["prediction_export_sha256"]):
-        raise ValueError("Primary model selection and measured checkpoint do not match")
+            native["files"]["predictions.jsonl"] != export_sha):
+        raise ValueError("Source-ranked model selection and measured checkpoint do not match")
     descriptor, model = args.artifact / "job_description.json", args.artifact / "narrative-Q4_K_M.gguf"
     if (model.name != artifact["model"]["filename"] or model.stat().st_size != artifact["model"]["bytes"] or
             file_hash(model) != artifact["model"]["sha256"] or file_hash(descriptor) != artifact["job_description_sha256"] or
@@ -63,7 +88,7 @@ def bind_winner(args):
     return summary, {"architecture": winner, "distil_job_id": job, "q4_sha256": artifact["model"]["sha256"],
                      "q4_bytes": artifact["model"]["bytes"], "raw_local_batch_sha256": file_hash(args.batch),
                      "cpu_batch_receipt_sha256": file_hash(args.batch.with_suffix(args.batch.suffix + ".summary.json")),
-                     "primary_ranking_sha256": file_hash(args.primary_results), "cloud_model_export_sha256": file_hash(args.cloud_export)}
+                     **ranking_proof, "cloud_model_export_sha256": file_hash(args.cloud_export)}
 
 
 def pack(args):
@@ -178,8 +203,11 @@ def main():
     parser.add_argument("--run", type=Path, default=study.DEFAULT_OUT.parent)
     modes = parser.add_subparsers(dest="mode", required=True)
     prepare = modes.add_parser("pack")
-    for arg in ("batch", "artifact", "primary-results", "cloud-export"):
+    for arg in ("batch", "artifact", "cloud-export"):
         prepare.add_argument(f"--{arg}", type=Path, required=True)
+    selection = prepare.add_mutually_exclusive_group(required=True)
+    selection.add_argument("--scale-selection", type=Path, help="Final six-student ranking on the independent scaling test")
+    selection.add_argument("--primary-results", type=Path, help="Original 3,000-row study ranking for historical replay")
     report = modes.add_parser("collect")
     report.add_argument("jobs", nargs="+")
     args = parser.parse_args()

@@ -31,4 +31,13 @@ python $builder verify --run $priorStudy --out "$narrativeRun/inputs"
 
 `cohort.py` freezes a single checked upload and creates a separate config for each student size. After checkpoint selection, the CPU tools build the Q4_K_M model, run the timing panel and accept a note from a file or stdin. [Offline handover commands](offline/README.md)
 
+The paired comparison resamples the same held-out case families within each of the four test sources. It reports a 95% interval for each tuned student's judge-score difference from the first teacher run. To reproduce it from the verified private per-case scores, run the following from the repository root.
+
+```powershell
+$study = 'clinical-handover/study/narrative'
+$results = 'clinical-handover/research-writeup/narrative-study/results'
+python "$study/evaluation/paired_intervals.py" --measure $measuredDirectory `
+  --teacher-baseline "$results/teacher-baseline.json" --native "$results/native-scores.json" --out "$scratch/paired-intervals.json"
+```
+
 The earlier 18,319-row checkpoint learned seven-section extraction. Its [published report](../../research-writeup/article.md) and [six-note narrative check](../../research-writeup/results/offline-narrative-smoke.json) describe that checkpoint. This study measures direct training on cited prose. All clinical accuracy estimates depend on the measured cases and named reviewer.

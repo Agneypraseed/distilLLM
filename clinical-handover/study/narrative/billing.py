@@ -18,15 +18,16 @@ def stage(name, operation):
         return 'Student training and native evaluation'
     if name.startswith('amie-'):
         return 'Google AMIE transfer evaluation'
-    if name.startswith(('inventory', 'primary-grade')):
+    if name.startswith(('inventory', 'primary-grade', 'scale-inventory', 'scale-grade')):
         return 'Independent primary audit'
-    if name.startswith('teacher-'):
+    if name.startswith(('teacher-', 'scale-teacher')):
         return 'Teacher baseline and repeat'
-    if name.endswith('-refs') or name.startswith('reference-'):
+    if name.endswith('-refs') or name.startswith(('reference-', 'scale-fresh-reference', 'scale-reference-')):
         return 'Development and test references'
     if name.startswith('gate-'):
         return 'Training target quality review'
-    if name.startswith(('train-smoke', 'mixed-preview', 'production-', 'fixed-production-', 'revised-', 'reserve-')):
+    if name.startswith(('train-smoke', 'mixed-preview', 'production-', 'fixed-production-', 'revised-', 'reserve-',
+                        'scale-label-', 'scale-revised-')):
         return 'Training target generation and revision'
     raise ValueError(f'Unclassified study submission: {name}')
 

@@ -1,0 +1,139 @@
+{
+  "checkpoint_job": "dfb17e63-6bdd-4f6f-887b-fd372a81ae2b",
+  "mode": "inference-only narrative generation with the structured-handover checkpoint",
+  "qualification": "Internal AI source review on synthetic development notes. Four initial cases were used in prompt development. Two further cases were frozen before their first generation. Product checks were refined during this exercise. This is not an independent clinical validation or a base-versus-tuned comparison.",
+  "prompt_sha256": "cd270fd05c7b710965321901f9e107e9fc12642e458bdf925528e17603a3abaa",
+  "original_audit_sha256": "0fbfefebd7ffb5ecc042ed87178efb6a9651b0e9ccf4a0c77a8e15b8a29885bb",
+  "cohorts": {
+    "original": {
+      "source_set_sha256": "c9bdc0cdcc1ea3bea9aee17a8b3686c95f02160ef4fe18336ac660eae5a5ef5a",
+      "prespecified_rubric_sha256": "1fe75fb8831769a39a496c32220b4bbc2fdd48b9b281ac97d82e843a67f55929",
+      "cases": 4,
+      "retried_cases": 2,
+      "app_accepted": {
+        "numerator": 4,
+        "denominator": 4
+      },
+      "clinical_content_pass": {
+        "numerator": 4,
+        "denominator": 4
+      },
+      "strict_rubric_pass": {
+        "numerator": 3,
+        "denominator": 4
+      },
+      "clinical_core_coverage": {
+        "numerator": 26,
+        "denominator": 26
+      },
+      "critical_group_counts": {
+        "preserved": 25,
+        "partial": 1,
+        "withheld_by_app": 0
+      },
+      "material_unsupported_claims": 0,
+      "nonmaterial_unsupported_claims": 1,
+      "citations": {
+        "references": 31,
+        "invalid_indexes": 0,
+        "quotes_absent_from_note": 0,
+        "unrelated_to_cited_paragraph": 0,
+        "supported_claims_missing_direct_source": 2,
+        "material_unsupported_claims_with_citations": 0,
+        "nonmaterial_unsupported_claims_with_citations": 1
+      },
+      "raw_clinical_content_pass": {
+        "numerator": 4,
+        "denominator": 4
+      },
+      "raw_strict_rubric_pass": {
+        "numerator": 3,
+        "denominator": 4
+      },
+      "raw_clinical_core_coverage": {
+        "numerator": 26,
+        "denominator": 26
+      },
+      "raw_critical_group_counts": {
+        "preserved": 25,
+        "partial": 1
+      },
+      "raw_citations": {
+        "references": 31,
+        "invalid_indexes": 0,
+        "quotes_absent_from_note": 0,
+        "unrelated_to_cited_paragraph": 0,
+        "supported_claims_missing_direct_source": 2,
+        "material_unsupported_claims_with_citations": 0,
+        "nonmaterial_unsupported_claims_with_citations": 1
+      },
+      "paragraphs_with_app_review_flag": 0,
+      "cases_with_app_review_flag": 0
+    },
+    "fresh": {
+      "source_set_sha256": "9492c76d0ffb3314e0b0a4a299999b5a01369074667ebfb8a9482286dc4593c4",
+      "prespecified_rubric_sha256": "ce70f6bb31279b4aae476b355f0d370589f84c7b3c5b5f7769be22e984de92e6",
+      "cases": 2,
+      "retried_cases": 1,
+      "app_accepted": {
+        "numerator": 2,
+        "denominator": 2
+      },
+      "clinical_content_pass": {
+        "numerator": 2,
+        "denominator": 2
+      },
+      "strict_rubric_pass": {
+        "numerator": 1,
+        "denominator": 2
+      },
+      "clinical_core_coverage": {
+        "numerator": 13,
+        "denominator": 13
+      },
+      "critical_group_counts": {
+        "preserved": 12,
+        "partial": 1,
+        "withheld_by_app": 0
+      },
+      "material_unsupported_claims": 0,
+      "nonmaterial_unsupported_claims": 0,
+      "citations": {
+        "references": 15,
+        "invalid_indexes": 0,
+        "quotes_absent_from_note": 0,
+        "unrelated_to_cited_paragraph": 0,
+        "supported_claims_missing_direct_source": 0,
+        "material_unsupported_claims_with_citations": 0,
+        "nonmaterial_unsupported_claims_with_citations": 0
+      },
+      "raw_clinical_content_pass": {
+        "numerator": 2,
+        "denominator": 2
+      },
+      "raw_strict_rubric_pass": {
+        "numerator": 1,
+        "denominator": 2
+      },
+      "raw_clinical_core_coverage": {
+        "numerator": 13,
+        "denominator": 13
+      },
+      "raw_critical_group_counts": {
+        "preserved": 12,
+        "partial": 1
+      },
+      "raw_citations": {
+        "references": 15,
+        "invalid_indexes": 0,
+        "quotes_absent_from_note": 0,
+        "unrelated_to_cited_paragraph": 0,
+        "supported_claims_missing_direct_source": 0,
+        "material_unsupported_claims_with_citations": 0,
+        "nonmaterial_unsupported_claims_with_citations": 0
+      },
+      "paragraphs_with_app_review_flag": 1,
+      "cases_with_app_review_flag": 1
+    }
+  }
+}

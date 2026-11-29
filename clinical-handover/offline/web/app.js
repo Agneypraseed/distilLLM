@@ -3,7 +3,8 @@
 const examples = {
   dizzy: "Dizzy since this morning. Denies chest pain. BP 108/68. ECG ordered, result pending.",
   meds: "Walk-in visit for light-headedness on standing for two days. No fainting or chest pain. Her father has type 2 diabetes; she reports she has never been diagnosed with diabetes. Takes amlodipine 5 mg every morning. She stopped hydrochlorothiazide last month. Says she used to take iron; unsure when she last took it. Seated BP 112/70, pulse 82. Standing BP was not recorded. Blood count sent, result pending.",
-  allergy: "Seen for an itchy rash on both forearms since yesterday. Denies wheeze or lip swelling. Temperature 36.8 C. Oxygen saturation was not measured. Patient recalls a rash as a child after an antibiotic; thinks it may have been penicillin. No records to confirm the drug. New detergent at home; clinician documented possible contact dermatitis."
+  allergy: "Seen for an itchy rash on both forearms since yesterday. Denies wheeze or lip swelling. Temperature 36.8 C. Oxygen saturation was not measured. Patient recalls a rash as a child after an antibiotic; thinks it may have been penicillin. No records to confirm the drug. New detergent at home; clinician documented possible contact dermatitis.",
+  postop: 'Evening handoff, first postoperative day. The bedside nurse measured BP 108/68 at 18:20 and pulse 88. The patient reports light-headedness when standing and denies chest pain. Her partner reports she fainted at home last month; the patient cannot recall that event. Surgical note documents an uncomplicated appendectomy yesterday. The chart says home metformin is held for this admission. The medication record shows ondansetron 4 mg IV once at 17:10. Lab says haemoglobin is 112 g/L; creatinine was drawn at 18:00 and is pending. The on-call clinician wrote "possible dehydration." No ECG has been performed. The patient denies drug allergies, while an old chart lists "penicillin? rash"; the discrepancy remains unresolved.'
 };
 
 const find = (id) => document.getElementById(id);
@@ -47,6 +48,9 @@ function setFeedback(message, error = false) {
 function resetDraft() {
   reportText = "";
   draft.replaceChildren();
+  find("excerpts").replaceChildren();
+  find("evidence").open = false;
+  find("evidence").hidden = true;
   draft.hidden = true;
   draftPlaceholder.hidden = false;
   draftPlaceholder.textContent = "Your draft will appear here after you generate a handover.";
@@ -62,36 +66,47 @@ function onEdit() {
 
 // Keep all model-supplied text as text nodes, including strings that resemble markup.
 function showDraft(report) {
-  if (!report || !Array.isArray(report.sections) || report.sections.length !== 7 ||
+  if (!report || !Array.isArray(report.paragraphs) || !report.paragraphs.length ||
       typeof report.text !== "string" || !report.text.trim()) {
     throw new Error("The local model returned an incomplete handover. Please try again.");
   }
-  const rows = document.createDocumentFragment();
-  for (const section of report.sections) {
-    if (!section || typeof section.title !== "string" || !Array.isArray(section.items) ||
-        !section.items.every((item) => typeof item === "string")) {
+  const paragraphs = document.createDocumentFragment();
+  const evidence = document.createDocumentFragment();
+  const reviewNotes = [];
+  for (const [index, item] of report.paragraphs.entries()) {
+    if (!item || typeof item.text !== "string" || !item.text.trim() || !Array.isArray(item.evidence) ||
+        !item.evidence.length || !item.evidence.every((text) => typeof text === "string")) {
       throw new Error("The local model returned an unreadable handover. Please try again.");
     }
-    const row = document.createElement("div");
-    row.className = "report-row";
-    const heading = document.createElement("dt");
-    heading.textContent = section.title;
-    const contents = document.createElement("dd");
-    if (section.items.length) {
-      for (const item of section.items) {
-        const paragraph = document.createElement("p");
-        paragraph.textContent = item;
-        contents.append(paragraph);
-      }
-    } else {
-      contents.className = "empty";
-      contents.textContent = "No item extracted.";
+    const paragraph = document.createElement("p");
+    paragraph.textContent = item.text;
+    paragraphs.append(paragraph);
+    if (item.review) {
+      const warning = document.createElement("aside");
+      warning.className = "review-note";
+      warning.textContent = "Review needed. " + item.review;
+      paragraphs.append(warning);
+      reviewNotes.push("Paragraph " + (index + 1) + " — " + item.review);
     }
-    row.append(heading, contents);
-    rows.append(row);
+    if (report.paragraphs.length > 1) {
+      const heading = document.createElement("h3");
+      heading.textContent = "Paragraph " + (index + 1);
+      evidence.append(heading);
+    }
+    const list = document.createElement("ul");
+    for (const quote of item.evidence) {
+      const entry = document.createElement("li");
+      entry.textContent = quote;
+      list.append(entry);
+    }
+    evidence.append(list);
   }
-  draft.replaceChildren(rows);
+  draft.replaceChildren(paragraphs);
+  find("excerpts").replaceChildren(evidence);
+  find("evidence").hidden = false;
+  find("evidence").open = reviewNotes.length > 0;
   reportText = report.text;
+  if (reviewNotes.length) reportText += "\n\nApp review notes\n" + reviewNotes.join("\n");
   draftPlaceholder.hidden = true;
   draft.hidden = false;
   find("announcement").textContent = "Handover draft ready.";
@@ -125,7 +140,7 @@ form.addEventListener("submit", async (event) => {
     generate.textContent = "Generating… " + seconds + " s";
   }, 1000);
   try {
-    const response = await fetch("/api/handover", {
+    const response = await fetch("/api/report", {
       method: "POST",
       headers: {"Content-Type": "application/json"},
       cache: "no-store",

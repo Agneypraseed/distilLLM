@@ -1,6 +1,8 @@
 # Offline Clinical Handover Assistant
 
-Paste an English clinical note into the offline workspace to generate a seven-section handover you can read and copy as text. The selected model is **Qwen3.5-4B**, trained on **18,319 pairs** and quantized to **Q4_K_M**. The screen keeps the source note beside the draft so a reviewer can check symptoms, history, observations, medications, allergies, uncertainty and missing information. [Task and examples](use-case.md)
+Paste an English clinical note into the offline workspace. The local **Qwen3.5-4B** writes a clinician-to-clinician handover in connected prose. The screen keeps the original note beside the draft, lets you inspect the source excerpts cited for each paragraph, and copies the report as plain text. [Setup and usage](clinical-handover/offline/README.md)
+
+The selected **Q4_K_M** checkpoint was trained on **18,319 note-to-structured-handover pairs**. Those targets teach clinical distinctions such as family attribution, denied symptoms, stopped medicines and pending tests. The demo asks the same checkpoint to compose a narrative at inference time. The completed cloud study measured structured handovers. A separate, prepared experiment targets narrative report writing directly. [Original study task](use-case.md) · [Narrative distillation task](clinical-handover/study/narrative/README.md)
 
 ## Open the offline app
 
@@ -10,7 +12,7 @@ On a Windows laptop with the model and runtime already set up, run this from the
 .\clinical-handover\offline\start.cmd
 ```
 
-Choose **Load example** or paste a note, then select **Generate handover**. The app supplies the trained instructions on every request. The interface, model and formatter run on the same computer. GitHub contains the app, setup code, checksum manifest and study results. The tuned weights require a separately authorized local copy. [Setup and usage](clinical-handover/offline/README.md) · [Model card and availability](clinical-handover/offline/MODEL_CARD.md)
+Choose **Load example** or paste a note, then select **Generate handover**. The app supplies the report instructions automatically. The interface, model and evidence checks run on the same computer. GitHub contains the app, setup code, checksum manifest and study results. The tuned weights require a separately authorized local copy. [Model card and availability](clinical-handover/offline/MODEL_CARD.md)
 
 ## Study results
 

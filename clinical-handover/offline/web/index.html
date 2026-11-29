@@ -32,6 +32,7 @@
               <button type="button" data-example="dizzy">Dizziness and pending ECG</button>
               <button type="button" data-example="meds">Family history and stopped medication</button>
               <button type="button" data-example="allergy">Uncertain allergy and missing observations</button>
+              <button type="button" data-example="postop">Postoperative evening handover</button>
             </div>
           </details>
         </div>
@@ -51,7 +52,11 @@
           <button id="copy" class="secondary" type="button" disabled>Copy text</button>
         </div>
         <p id="draft-placeholder" class="draft-placeholder">Your draft will appear here after you generate a handover.</p>
-        <dl id="draft" hidden></dl>
+        <article id="draft" aria-label="Model-written handover" hidden></article>
+        <details id="evidence" class="evidence" hidden>
+          <summary>Review source excerpts</summary>
+          <div id="excerpts"></div>
+        </details>
         <p class="sr-only" id="announcement" role="status"></p>
       </section>
     </div>

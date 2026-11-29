@@ -1,6 +1,6 @@
 # Run the clinical handover workspace
 
-The workspace shows the English source note and a seven-section, plain-text handover side by side. The laptop runs the 18,319-pair Qwen3.5-4B checkpoint through llama.cpp on its CPU. The browser, prompt, examples, scripts and styles all load locally. The app has no cloud inference fallback.
+The workspace shows the English source note beside a handover written by the local model in connected clinical prose. The laptop runs the 18,319-pair Qwen3.5-4B checkpoint through llama.cpp on its CPU. The report instructions, examples, scripts and styles all load locally.
 
 ## Start on a prepared laptop
 
@@ -13,10 +13,14 @@ Double-click `start.cmd` in this directory, or run the following from the reposi
 The launcher opens [the local workspace](http://127.0.0.1:8320/). A second launch opens the existing workspace. Keep the terminal running while using it. Press **Ctrl+C** in the launch terminal to stop the app and release the model's memory.
 
 1. Choose **Load example** or paste an English note into **Source note**. The examples are fictional and include family history, stopped medication, and uncertain allergies.
-2. Select **Generate handover**. Each note starts a fresh inference request. The app supplies the system prompt and its training-time chat template automatically.
-3. Compare the draft with the source and select **Copy text** to put the handover on the system clipboard. An empty section reads *No item extracted.* Editing or clearing the source also clears the draft.
+2. Select **Generate handover**. Each note starts a fresh inference request. The app supplies the narrative instructions and the checkpoint's chat template automatically.
+3. Open **Review source excerpts** to check which lines the model cited for each paragraph. Select **Copy text** to put the report on the system clipboard. Editing or clearing the source clears both the draft and its excerpts.
 
-The app makes loopback requests and does not write note or report text to disk. It validates the model's internal JSON and formats the values locally. A truncated or malformed response produces a message asking for another attempt or a shorter note. The note limit is 8,000 characters and the model context is 4,096 tokens including instructions and output space.
+The app numbers excerpts from the source and asks the 4B to generate report paragraphs and source indices in one request. It displays the model's paragraph text verbatim. It checks the response structure, that the cited excerpts exist, and that digit-based measurements in a paragraph occur in its cited text. These checks can miss an incorrect attribution, a change in meaning or an omission. A truncated or malformed response produces an error. Inference uses loopback, and the app does not log note or report text. The note limit is 8,000 characters within a 4,096-token context shared with instructions and output space.
+
+The original training and cloud evaluation used seven-array structured handovers. Their local extraction endpoint remains available at `POST /api/handover`. The visible workspace uses `POST /api/report`. A new teacher–student training task is prepared for measuring improvement in narrative reports. [Training objective and planned comparison](../study/narrative/README.md)
+
+A repeated sentence or wording that compares different accounts can trigger one local redraft. If the second draft still uses a relationship the app cannot verify from the wording alone, **Review needed** appears beside that paragraph, its excerpts open, and the clipboard text includes a labeled app review note. Both drafts are written by the same local model.
 
 ## Prepare another authorized Windows laptop
 
@@ -36,6 +40,16 @@ python .\clinical-handover\offline\setup.py --verify
 ```
 
 Setup verifies the GGUF and runtime, extracts the exact embedded chat template, and installs them in the Git-ignored `assets` directory. The base Qwen model has different weights. Availability of this tuned checkpoint depends on the applicable Distil job terms. [Checksums](release-manifest.json) · [Model card](MODEL_CARD.md) · [License notice](licenses/NOTICE.md)
+
+### Recover the owner's model backup
+
+The project owner can use the encrypted checkpoint backup in the repository's unpublished GitHub draft release. Download the four numbered parts, `backup-manifest.json` and `restore_backup.py` into one folder. On the owner's machine, install or locate GnuPG 2.2 or later. From that folder, use the recovery key stored separately from GitHub.
+
+```powershell
+python .\restore_backup.py --key-file "E:\owner-keys\recovery-key.txt" --output ".\clinical-handover-qwen3.5-4b-18319-Q4_K_M.gguf"
+```
+
+The helper checks the encrypted parts and the restored model's SHA-256 before writing the final GGUF. Pass this file to the installer above. The recovery key is required even if someone obtains the encrypted files. Leave the draft unpublished while the trained model's third-party distribution terms are unresolved.
 
 ## Research scope
 

@@ -4,6 +4,7 @@ import argparse
 from contextlib import closing, contextmanager
 from http.client import HTTPConnection, HTTPException
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -24,9 +25,11 @@ PORT = 8320
 MODEL_ALIAS = "Clinical-Handover-4B"
 NATIVE_BUILD = "b11669-620d2225c"
 APP_HEADER = "X-Clinical-Handover-App"
+APP_VERSION = "2"
 CHAT = "/v1/chat/completions"
 CONTEXT_TOKENS = 4096
 OUTPUT_TOKENS = 768
+MAX_REPORT_TOKENS = 1200
 MAX_NOTE_CHARS = 8000
 MAX_BODY_BYTES = MAX_NOTE_CHARS * 12 + 64
 MAX_BACKEND_BYTES = 256 * 1024
@@ -142,8 +145,7 @@ def render_handover(report):
     return {"sections": sections, "text": "\n\n".join(text)}
 
 
-def response_report(response):
-    invalid = "The local model did not produce a complete handover. Try again."
+def completion_text(response):
     try:
         choices = response["choices"]
         if not isinstance(choices, list) or len(choices) != 1:
@@ -157,9 +159,16 @@ def response_report(response):
         content = message["content"]
         if message.get("tool_calls") or message.get("refusal") or not isinstance(content, str):
             raise ValueError("A textual report is required")
-        return render_handover(decode_json(content))
-    except (TypeError, ValueError, KeyError, AttributeError, RecursionError):
-        raise AppError(502, invalid) from None
+        return content
+    except (TypeError, ValueError, KeyError, AttributeError):
+        raise AppError(502, "The local model did not produce a complete handover. Try again.") from None
+
+
+def response_report(response):
+    try:
+        return render_handover(decode_json(completion_text(response)))
+    except (ValueError, RecursionError):
+        raise AppError(502, "The local model did not produce a complete handover. Try again.") from None
 
 
 class NativeBackend:
@@ -209,43 +218,85 @@ class NativeBackend:
 
 
 class HandoverApp:
-    def __init__(self, backend, system_prompt):
+    def __init__(self, backend, system_prompt, narrative):
         self.backend = backend
         self.system_prompt = system_prompt
+        self.narrative = narrative
         self.inference_lock = Lock()
 
-    def generate(self, note):
+    @contextmanager
+    def inference_slot(self):
         if not self.inference_lock.acquire(blocking=False):
             raise AppError(429, "A handover is already being generated. Try again when it finishes.")
         try:
             if not self.backend.ready():
                 raise AppError(503, "The local model is unavailable. Restart the handover app.")
-            payload = {
-                "model": MODEL_ALIAS,
+            yield
+        finally:
+            self.inference_lock.release()
+
+    def complete(self, request):
+        output_tokens = request.get("max_tokens") if isinstance(request, dict) else None
+        if type(output_tokens) is not int or not 1 <= output_tokens <= MAX_REPORT_TOKENS:
+            raise AppError(500, "The local model request could not be prepared.")
+        payload = {
+            **request,
+            "model": MODEL_ALIAS,
+            "tools": [],
+            "chat_template_kwargs": {"enable_thinking": False},
+            "stream": False,
+            "cache_prompt": False,
+        }
+        budget = self.backend.call(f"{CHAT}/input_tokens", payload, timeout=10)
+        tokens = budget.get("input_tokens") if isinstance(budget, dict) else None
+        if type(tokens) is not int or tokens < 1:
+            raise AppError(502, "The local model could not check the note length. Try again.")
+        if tokens + output_tokens >= self.backend.context:
+            raise AppError(413, "This note exceeds the model's context. Shorten the note and try again.")
+        return self.backend.call(CHAT, payload, timeout=240)
+
+    def generate(self, note):
+        with self.inference_slot():
+            return response_report(self.complete({
                 "messages": [
                     {"role": "system", "content": self.system_prompt},
                     {"role": "user", "content": note},
                 ],
-                "tools": [],
                 "response_format": {"type": "json_object"},
-                "chat_template_kwargs": {"enable_thinking": False},
                 "max_tokens": OUTPUT_TOKENS,
                 "temperature": 0.7,
                 "top_p": 0.8,
                 "top_k": 20,
                 "seed": 42,
-                "stream": False,
-                "cache_prompt": False,
-            }
-            budget = self.backend.call(f"{CHAT}/input_tokens", payload, timeout=10)
-            tokens = budget.get("input_tokens") if isinstance(budget, dict) else None
-            if type(tokens) is not int or tokens < 1:
-                raise AppError(502, "The local model could not check the note length. Try again.")
-            if tokens + OUTPUT_TOKENS >= self.backend.context:
-                raise AppError(413, "This note exceeds the model's context. Shorten the note and try again.")
-            return response_report(self.backend.call(CHAT, payload, timeout=240))
-        finally:
-            self.inference_lock.release()
+            }))
+
+    def generate_report(self, note):
+        with self.inference_slot():
+            try:
+                payload, source_spans = self.narrative.request_for_note(note)
+            except ValueError:
+                raise AppError(422, "The app could not identify usable source text for a report. Check the note and try again.") from None
+            if not source_spans:
+                raise AppError(422, "The note has no usable source text for a report. Enter more clinical detail.")
+            for attempt in range(2):
+                response = self.complete(payload)
+                completion_text(response)
+                try:
+                    return self.narrative.format_response(response, source_spans, review_relationships=attempt == 1)
+                except self.narrative.NeedsRevision as error:
+                    if attempt == 1:
+                        break
+                    original_source = payload["messages"][1].copy()
+                    try:
+                        revision = self.narrative.revision_request(payload, str(error))
+                        if revision["messages"][1:] != [original_source]:
+                            break
+                    except (KeyError, TypeError, ValueError):
+                        break
+                    payload = revision
+                except (ValueError, RecursionError):
+                    break
+            raise AppError(502, "The local model did not return a valid report with matching source evidence. Try again.") from None
 
 
 class HandoverHandler(BaseHTTPRequestHandler):
@@ -262,7 +313,7 @@ class HandoverHandler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", f"{content_type}; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
-        self.send_header(APP_HEADER, "1")
+        self.send_header(APP_HEADER, APP_VERSION)
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "no-referrer")
         self.send_header("Content-Security-Policy", (
@@ -326,11 +377,15 @@ class HandoverHandler(BaseHTTPRequestHandler):
     def do_POST(self):
         if not self.allowed():
             return
-        if self.path != "/api/handover":
+        if self.path == "/api/report":
+            generate = self.server.app.generate_report
+        elif self.path == "/api/handover":
+            generate = self.server.app.generate
+        else:
             self.send_json(404, {"error": "Page not found."})
             return
         try:
-            result = self.server.app.generate(self.read_note())
+            result = generate(self.read_note())
         except AppError as error:
             self.send_json(error.status, {"error": str(error)})
         else:
@@ -394,8 +449,11 @@ def reopen_existing(port, no_browser):
         with closing(HTTPConnection(HOST, port, timeout=8)) as conn:
             conn.request("GET", "/api/status")
             response = conn.getresponse()
-            if response.status != 200 or response.getheader(APP_HEADER) != "1":
+            version = response.getheader(APP_HEADER)
+            if response.status != 200 or not version:
                 return False
+            if version != APP_VERSION:
+                raise RuntimeError("Another handover app version is running. Press Ctrl+C in its window, then start this app again.")
     except (OSError, HTTPException):
         return False
     url = f"http://{HOST}:{port}/"
@@ -456,6 +514,14 @@ def open_backend(args):
         stop_native(process)
 
 
+def load_narrative():
+    # Resolve the sibling directly for both the CLI and the legacy runpy launcher.
+    spec = importlib.util.spec_from_file_location("clinical_handover_narrative", ROOT / "narrative.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", type=Path, default=ASSETS / "model.gguf")
@@ -472,6 +538,7 @@ def main():
     prompt = description.get("task_description") if isinstance(description, dict) else None
     if not isinstance(prompt, str) or not prompt.strip():
         raise RuntimeError("The trained task description is missing.")
+    narrative = load_narrative()
 
     try:
         server = LocalServer((HOST, args.port), HandoverHandler)
@@ -482,7 +549,7 @@ def main():
     with server:
         print("Starting the local handover model…", flush=True)
         with open_backend(args) as backend:
-            server.app = HandoverApp(backend, prompt)
+            server.app = HandoverApp(backend, prompt, narrative)
             url = f"http://{HOST}:{server.server_port}/"
             print(f"Open {url} in your browser. Press Ctrl+C to stop.", flush=True)
             if not args.no_browser:

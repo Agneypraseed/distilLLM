@@ -18,4 +18,6 @@ predictions.jsonl
 clinical-handover/**/output/
 clinical-handover/synthetic-data-generation-train/**/input/
 clinical-handover/offline/assets/
+recovery-key.txt
+handover-*.owner-backup.gpg.*
 __pycache__/

@@ -261,6 +261,14 @@ On the Ryzen 5 5500U with 16 GiB installed RAM, the standalone GGUF occupied **2
 
 The scores describe the benchmark and automated audit. Clinical use would require evidence of clinician agreement on critical facts, evaluation in the intended workflow, and training-data rights covering that use. Synthetic Hospital explicitly limits its intended use to research and excludes clinical decision-making. [Synthetic Hospital data card](https://github.com/sparkcpark/synthetic_hospital/blob/77cc57e9c595ce731bbdde4fabdcbd25a8458ae2/DATA_CARD.md) · [DECIDE-AI reporting guideline](https://pmc.ncbi.nlm.nih.gov/articles/PMC9116198/)
 
+### Can the same 4B write a handover in prose?
+
+We kept the selected weights fixed and changed the inference task. Given numbered excerpts of an English note, the local model writes one to three connected paragraphs and cites excerpts for each. The app displays those paragraphs verbatim, alongside the source. A local check can request one new draft for repeated sentences or an unsupported comparison between accounts. If a comparison remains ambiguous after the second draft, the app identifies that paragraph for source review. An invalid reference or an unmatched numerical finding still prevents display. The original 84.84% cloud score applies to seven-section structured generation.
+
+We used four synthetic notes during development and froze two additional notes before running them. Internal AI review compared the six final reports with the source. The strict rubric passed **3/4** initial reports and **1/2** additional reports. All **39/39** prespecified clinical facts appeared, but two reports dropped who had recorded a fact. For example, the postoperative report retained the ondansetron dose, route and time while omitting its attribution to the medication record. All **46** displayed excerpts were verbatim. Two supported statements lacked the most relevant source excerpt for their paragraph. One minor unsupported workflow phrase remained. These cases informed development and cannot establish clinical accuracy or the effect of distillation on report writing. [Aggregate source review](results/offline-narrative-smoke.json)
+
+Measuring that effect requires training on teacher-written reports and comparing the resulting student with the untouched base under the same prompt on held-out cases. We prepared a separate Distil task and three training seeds for that comparison. [Narrative training objective and evaluation design](../study/narrative/README.md)
+
 ## Reproducing the figures
 
 The score plots use grades attached to Distil's exported predictions. The training curves use the workers' numeric loss records. The audit plot counts structured judgments about source facts and candidate items. We preserved the underlying aggregates and generated all figures with Matplotlib. From the repository root, the following command redraws the six final figures locally from the published JSON.

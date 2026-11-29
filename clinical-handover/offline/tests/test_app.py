@@ -10,9 +10,54 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from app import (  # noqa: E402
-    APP_HEADER, CHAT, CONTEXT_TOKENS, OUTPUT_TOKENS, SECTIONS, HandoverApp, HandoverHandler, backend_port,
-    reopen_existing,
+    APP_HEADER, APP_VERSION, CHAT, CONTEXT_TOKENS, MODEL_ALIAS, OUTPUT_TOKENS, SECTIONS, HandoverApp, HandoverHandler,
+    backend_port, reopen_existing,
 )
+
+
+class StubNarrative:
+    class NeedsRevision(ValueError):
+        pass
+
+    def __init__(self):
+        self.max_tokens = 1160
+        self.use_source = True
+        self.reject_model_output = False
+        self.ambiguous_relationship = False
+        self.fmt_calls = []
+        self.failed_drafts = 0
+        self.revision_reasons = []
+
+    def request_for_note(self, note):
+        return {
+            "messages": [{"role": "system", "content": "separate prose prompt"}, {"role": "user", "content": note}],
+            "max_tokens": self.max_tokens,
+            "response_format": {"type": "json_schema", "json_schema": {"schema": {"type": "object"}}},
+            "temperature": 0.15,
+        }, [note] if self.use_source else []
+
+    def format_response(self, response, source_spans, *, review_relationships=False):
+        self.fmt_calls.append((response, source_spans, review_relationships))
+        if self.failed_drafts:
+            self.failed_drafts -= 1
+            raise self.NeedsRevision("repeated details")
+        if self.reject_model_output:
+            raise ValueError("Private diagnostic must not be sent to the renderer")
+        if self.ambiguous_relationship and not review_relationships:
+            raise self.NeedsRevision("ambiguous relationship")
+        text = json.loads(response["choices"][0]["message"]["content"])["report"]
+        paragraph = {"text": text, "evidence": source_spans}
+        if self.ambiguous_relationship:
+            paragraph["review"] = "Confirm this relationship against the cited sources."
+        return {"text": text, "paragraphs": [paragraph]}
+
+    def revision_request(self, original_payload, reason):
+        self.revision_reasons.append(reason)
+        system, user = original_payload["messages"]
+        return {
+            **original_payload,
+            "messages": [{**system, "content": f"{system['content']}\nRevision required: {reason}."}, user.copy()],
+        }
 
 
 class StubBackend:
@@ -22,6 +67,8 @@ class StubBackend:
         self.calls = []
         self.tokens = 640
         self.finish_reason = "stop"
+        self.initial_prose = "Chest pain is denied, with ECG still pending."
+        self.revised_prose = "The patient denies chest pain. An ECG is pending."
         self.report = {section: [] for section in reversed(SECTIONS)}
         self.report["symptoms"] = [{"finding": "chest pain", "status": "absent"}]
         self.report["history"] = [{"finding": "diabetes", "subject": "father", "status": "reported"}]
@@ -36,9 +83,13 @@ class StubBackend:
         self.calls.append((path, payload))
         if path.endswith("/input_tokens"):
             return {"input_tokens": self.tokens}
+        report = self.report
+        if payload["response_format"]["type"] == "json_schema":
+            revised = "Revision required:" in payload["messages"][0]["content"]
+            report = {"report": self.revised_prose if revised else self.initial_prose}
         return {"choices": [{
             "finish_reason": self.finish_reason,
-            "message": {"content": json.dumps(self.report)},
+            "message": {"content": json.dumps(report)},
         }]}
 
 
@@ -54,7 +105,9 @@ class MemoryHandler(HandoverHandler):
 class HandoverAppTests(unittest.TestCase):
     def setUp(self):
         self.backend = StubBackend()
-        self.server = SimpleNamespace(app=HandoverApp(self.backend, "fixed system prompt"), server_port=8320)
+        self.narrative = StubNarrative()
+        app = HandoverApp(self.backend, "fixed system prompt", self.narrative)
+        self.server = SimpleNamespace(app=app, server_port=8320)
 
     def request(self, method, path, body=None, media="application/json", host="127.0.0.1:8320", origin=None):
         headers = [f"{method} {path} HTTP/1.1", f"Host: {host}"]
@@ -68,8 +121,8 @@ class HandoverAppTests(unittest.TestCase):
         status = int(raw_headers.split(b"\r\n", 1)[0].split()[1])
         return status, json.loads(result)
 
-    def post_note(self, note, **kwargs):
-        return self.request("POST", "/api/handover", json.dumps({"note": note}).encode(), **kwargs)
+    def post_note(self, note, path="/api/handover", **kwargs):
+        return self.request("POST", path, json.dumps({"note": note}).encode(), **kwargs)
 
     def test_grounded_shape_and_tool_free_model_request(self):
         note = "  Denies chest pain. BP 108/68 mmHg.\r\nECG pending.   "
@@ -135,9 +188,98 @@ class HandoverAppTests(unittest.TestCase):
             self.assertFalse(reopen_existing(8320, no_browser=False))
             open_browser.assert_not_called()
             response.getheader.return_value = "1"
+            with self.assertRaisesRegex(RuntimeError, "Another handover app version"):
+                reopen_existing(8320, no_browser=False)
+            open_browser.assert_not_called()
+            response.getheader.return_value = APP_VERSION
             self.assertTrue(reopen_existing(8320, no_browser=False))
             response.getheader.assert_called_with(APP_HEADER)
             open_browser.assert_called_once_with("http://127.0.0.1:8320/")
+
+    def test_report_endpoint_returns_validated_model_prose(self):
+        note = "Denies chest pain. ECG pending."
+        status, report = self.post_note(note, "/api/report", origin="http://127.0.0.1:8320")
+        self.assertEqual(status, 200)
+        text = "Chest pain is denied, with ECG still pending."
+        self.assertEqual(report, {"text": text, "paragraphs": [{"text": text, "evidence": [note]}]})
+        preflight, completion = [payload for _, payload in self.backend.calls]
+        self.assertEqual(preflight, completion)
+        self.assertEqual(completion["messages"][0]["content"], "separate prose prompt")
+        self.assertEqual(completion["max_tokens"], self.narrative.max_tokens)
+        self.assertEqual(completion["temperature"], 0.15)
+        self.assertEqual(completion["model"], MODEL_ALIAS)
+        self.assertEqual(completion["tools"], [])
+        self.assertEqual(completion["chat_template_kwargs"], {"enable_thinking": False})
+        self.assertFalse(completion["cache_prompt"])
+
+    def test_report_budget_counts_its_own_output_tokens_and_shares_the_slot(self):
+        self.backend.tokens = CONTEXT_TOKENS - self.narrative.max_tokens
+        status, report = self.post_note("fixture", "/api/report")
+        self.assertEqual(status, 413)
+        self.assertEqual(set(report), {"error"})
+        self.assertEqual([path for path, _ in self.backend.calls], [f"{CHAT}/input_tokens"])
+        with self.server.app.inference_lock:
+            for path in ("/api/handover", "/api/report"):
+                self.assertEqual(self.post_note("fixture", path)[0], 429)
+
+    def test_report_distinguishes_absent_evidence_truncation_and_invalid_output(self):
+        self.narrative.use_source = False
+        status, missing = self.post_note("fixture", "/api/report")
+        self.assertEqual(status, 422)
+        self.assertEqual(self.backend.calls, [])
+        self.narrative.use_source = True
+        self.backend.finish_reason = "length"
+        status, truncated = self.post_note("fixture", "/api/report")
+        self.assertEqual(status, 502)
+        self.assertEqual(self.narrative.fmt_calls, [])
+        self.backend.finish_reason = "stop"
+        self.narrative.reject_model_output = True
+        status, invalid = self.post_note("fixture", "/api/report")
+        self.assertEqual(status, 502)
+        for result in (missing, truncated, invalid):
+            self.assertEqual(set(result), {"error"})
+        self.assertEqual(len({missing["error"], truncated["error"], invalid["error"]}), 3)
+        self.assertNotIn("diagnostic", invalid["error"])
+        self.assertEqual([path for path, _ in self.backend.calls], [f"{CHAT}/input_tokens", CHAT] * 2)
+        self.assertEqual(self.narrative.revision_reasons, [])
+
+    def test_report_revises_once_with_identical_source_text(self):
+        note = "Denies chest pain. ECG pending."
+        self.narrative.failed_drafts = 1
+        status, report = self.post_note(note, "/api/report")
+        self.assertEqual(status, 200)
+        self.assertEqual(report["text"], "The patient denies chest pain. An ECG is pending.")
+        self.assertEqual([path for path, _ in self.backend.calls], [f"{CHAT}/input_tokens", CHAT] * 2)
+        initial_preflight, initial, revision_preflight, revision = [payload for _, payload in self.backend.calls]
+        self.assertEqual(initial_preflight, initial)
+        self.assertEqual(revision_preflight, revision)
+        self.assertEqual(initial["messages"][1:], revision["messages"][1:])
+        self.assertEqual(revision["messages"][1], {"role": "user", "content": note})
+        self.assertNotEqual(initial["messages"][0], revision["messages"][0])
+        self.assertEqual(self.narrative.revision_reasons, ["repeated details"])
+
+    def test_report_failure_after_one_revision_returns_only_error(self):
+        self.narrative.failed_drafts = 3
+        status, report = self.post_note("Denies chest pain. ECG pending.", "/api/report")
+        self.assertEqual(status, 502)
+        self.assertEqual(set(report), {"error"})
+        self.assertEqual(self.narrative.failed_drafts, 1)
+        self.assertEqual([path for path, _ in self.backend.calls], [f"{CHAT}/input_tokens", CHAT] * 2)
+        self.assertEqual(self.narrative.revision_reasons, ["repeated details"])
+
+    def test_report_only_allows_unresolved_relationships_with_a_second_pass_review_flag(self):
+        note = "The transfer note records the dose as given. The administration record marks it withheld."
+        prose = "The transfer note and administration record disagree on whether the dose was given."
+        self.narrative.ambiguous_relationship = True
+        self.backend.revised_prose = prose
+        status, report = self.post_note(note, "/api/report")
+        self.assertEqual(status, 200)
+        self.assertEqual(report, {
+            "text": prose,
+            "paragraphs": [{"text": prose, "evidence": [note], "review": "Confirm this relationship against the cited sources."}],
+        })
+        self.assertEqual([review for _, _, review in self.narrative.fmt_calls], [False, True])
+        self.assertEqual([path for path, _ in self.backend.calls], [f"{CHAT}/input_tokens", CHAT] * 2)
 
 
 if __name__ == "__main__":

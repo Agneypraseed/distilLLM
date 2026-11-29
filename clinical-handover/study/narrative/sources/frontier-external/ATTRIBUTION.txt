@@ -1,0 +1,5 @@
+Original work © The Author(s) 2026.
+Valentin Liévin, Anil Palepu, Wei-Hung Weng et al., “Towards conversational artificial intelligence for disease management,” Nature (2026). https://doi.org/10.1038/s41586-026-10764-5
+Source: Supplementary Data 3, 2026 AMIE clinical management OSCE, Visit 1 AMIE Conversation, patient-actor contributions. https://pmc-oa-opendata.s3.amazonaws.com/PMC13421318.1/41586_2026_10764_MOESM5_ESM.csv
+License: Creative Commons Attribution 4.0 International. https://creativecommons.org/licenses/by/4.0/
+Changes: Selected complete simulated patient turns from 20 published first visits, omitted intervening interviewer turns, and added speaker labels, excerpt numbers and provenance. Original utterances retain their published spelling. The authors and institutions have not endorsed this adaptation.

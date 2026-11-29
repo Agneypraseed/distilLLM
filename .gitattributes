@@ -9,4 +9,9 @@ clinical-handover/study/narrative/job_description.json text eol=lf
 clinical-handover/study/narrative/train.jsonl text eol=lf
 clinical-handover/research-writeup/results/*.svg text eol=lf
 clinical-handover/research-writeup/results/*.json text eol=lf
+clinical-handover/research-writeup/narrative-study/results/*.svg text eol=lf
+clinical-handover/research-writeup/narrative-study/results/*.json text eol=lf
+# These two certificates were hashed with CRLF in the cloud study record.
+clinical-handover/research-writeup/narrative-study/results/scale-native.json -text !eol whitespace=cr-at-eol
+clinical-handover/research-writeup/narrative-study/results/scale-selection.json -text !eol whitespace=cr-at-eol
 clinical-handover/offline/licenses/QWEN-LICENSE.txt -text whitespace=cr-at-eol

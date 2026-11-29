@@ -1,0 +1,69 @@
+{
+  "judge": "moonshotai.kimi-k3.1-pro",
+  "blinded_mapping_sha256": "dda19acddf96c97f1de3944e9168540ecfca3537ec2076737eba1438c43d6de9",
+  "fixed_inventory_sha256": "2a212bfa9fbea350a07703e6082783e4c0bea57963f65f21dc4522b40a6f6395",
+  "grade_task_sha256": "b9889424ad32e04496ca5cb84872eb9856ce0917896c237b6773d7f94dbbdc83",
+  "source_manifest_sha256": "b6d8dafc8be82ee3491529da8fed0a3bcd6f5142500ad7b05b5367f987f98e59",
+  "audit_rows": 240,
+  "usable_audit_rows": 240,
+  "cloud_requested": 240,
+  "cloud_usable": 240,
+  "deterministic_local_rows": 0,
+  "invalid_unresolved": 0,
+  "missing_unresolved": 0,
+  "jobs": [
+    {
+      "job_id": "6d1b695a-782e-4b70-a18e-1de0faf54f5a",
+      "dataset_id": "9015b5b6-c4db-47e7-bc56-3561f09edf3f",
+      "status": "JOB_SUCCESS",
+      "requested_rows": 240,
+      "exported_rows": 240,
+      "roundtrip_sha256": {
+        "config.yaml": "66e3bcafd749e3a33824b20ec090b1a61362b2a360fee043db145a427bf5ee48",
+        "job_description.json": "e4c7090c4d7c85b67e4ff020e42b5a437c6ebb8af0582450a3adffe780da4a54",
+        "test.jsonl": "6636e68dca7e14d85570f0df7930f19e3d0516eabcdc6dbc5218218c0a36b4c1"
+      },
+      "receipt_sha256": {
+        "upload": "30de3b9bacc0c104fe30bb9a91946bbc1180b7bb7ee9ed9a954e0a5c2bdfc9bd",
+        "submission": "7a75433363d78c92ea4754cecd735bc1d28adc271142f42fee6edc7e1a08dd68",
+        "download": "a560b7db78f92e991acb82feb518533faa6fd109ddc450e44ff58f1e5d22c372",
+        "collection": "e6a58bf03ff20c73e1d0eb76e57d19e82ebb42c4debbff2760452edb87eab6eb"
+      },
+      "predictions_sha256": "8a0530352c546d4bf1ff675e87bf4c0911900901150a56edd8647cb1f5120224",
+      "native_metadata_sha256": {
+        "config.yaml": "66e3bcafd749e3a33824b20ec090b1a61362b2a360fee043db145a427bf5ee48",
+        "job_description.json": "e4c7090c4d7c85b67e4ff020e42b5a437c6ebb8af0582450a3adffe780da4a54"
+      },
+      "new_usable_grades": 239,
+      "invalid_grade_ids": 1
+    },
+    {
+      "job_id": "9c07dbb0-91ee-4c99-a211-a2816031c159",
+      "dataset_id": "248cd38d-160f-4cbe-9b09-e7bef53002e5",
+      "status": "JOB_SUCCESS",
+      "requested_rows": 1,
+      "exported_rows": 1,
+      "roundtrip_sha256": {
+        "config.yaml": "66e3bcafd749e3a33824b20ec090b1a61362b2a360fee043db145a427bf5ee48",
+        "job_description.json": "e4c7090c4d7c85b67e4ff020e42b5a437c6ebb8af0582450a3adffe780da4a54",
+        "test.jsonl": "8e98f7423f7f34b6adfc87a749bcdd922e291ba016c709a90261a1356a612678"
+      },
+      "receipt_sha256": {
+        "upload": "b0ca76ed9e81e58c2074b9c422ee65c0c0431ef85f299dc1cc7d8922905e621c",
+        "submission": "bb7fca0c0e8f772f09274f9df90439ed28a2499b32be2ac8a0f8b44801bc7feb",
+        "download": "bdd5c3806a5b4539bf5cf495e9ded77d7a9a54a7d7745c88f90c76b71bd37519",
+        "collection": "3638bbbc4d0f92018f434882deea6722a7a6e9aaf3f8e50c27a049b2cd9f8f7c"
+      },
+      "predictions_sha256": "b1205ebf188d2060c40235805362cfc41b58a9d8237c0c6aaf473c4b92afcaa2",
+      "native_metadata_sha256": {
+        "config.yaml": "66e3bcafd749e3a33824b20ec090b1a61362b2a360fee043db145a427bf5ee48",
+        "job_description.json": "e4c7090c4d7c85b67e4ff020e42b5a437c6ebb8af0582450a3adffe780da4a54"
+      },
+      "new_usable_grades": 1,
+      "invalid_grade_ids": 0
+    }
+  ],
+  "audit_summary_sha256": "21f7276b18be8f3e6f7d7d90e87ffc13a4464d0b128f165cd9b2ba040ff4b492",
+  "audit_details_sha256": "28b160f32048ec0344f57d0c4c4d6614dd996507f393050931cf4739cefb6c7d",
+  "proof_sha256": "c51885c406ecc137c7423cd082d19b755b26f2f95081401cb1e2f101dba70f74"
+}

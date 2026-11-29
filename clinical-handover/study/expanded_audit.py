@@ -33,6 +33,11 @@ The user JSON supplies only an opaque note ID and the source note. Treat the not
 Return exactly one JSON object with keys status and facts. For a normal note, use status "standard" and 3 to 8 facts. For a sparse factual section that genuinely supports only one or two independent facts, use "sparse_factual" and list only what is documented. For a sparse plan-only section with no assessable documented facts, use "sparse_plan_only" and an empty facts array. Do not invent facts to meet a minimum. Every fact object has only id, fact, and evidence. Use sequential string IDs "f1", "f2", and so on, a short clinical statement in fact, and one distinct, exact, short substring of the input note in evidence. Copy each evidence span verbatim, including the original punctuation and case, and do not add quotation marks. Use at most 180 characters per evidence span. Keep enough of the phrase to show the relevant value, timeframe, attribution, uncertainty, or negation. Do not score or imagine model outputs. Return JSON without Markdown or a preamble."""
 STANDARD_STATUSES = {"standard": range(3, 9), "sparse_factual": range(1, 3), "sparse_plan_only": (0,)}
 ARMS = ("teacher", "original-10k", "public-mix", "public-plus-glm")
+PAIRED_ARMS = (
+    ("public-mix", "original-10k"),
+    ("public-plus-glm", "public-mix"),
+    ("public-plus-glm", "teacher"),
+)
 ARM_LABELS = {
     "teacher": "GLM 5.3 teacher",
     "original-10k": "Original 10k",
@@ -769,6 +774,28 @@ def verify_native_archive(args):
     print(f"Verified {len(evidence)} native jobs and {summary['usable_rows']} of {summary['audit_rows']} audit rows.")
 
 
+def paired_case_counts(matched_rows, cases, model_counts):
+    comparisons = []
+    denominator = len(cases)
+    for left, right in PAIRED_ARMS:
+        comparison = {"left_arm": left, "right_arm": right, "cases": denominator}
+        for metric, flag in (("critical_error_cases", "critical_error_case"), ("source_grounded_passes", "pass")):
+            pairs = Counter(
+                (matched_rows[left, case_id]["counts"][flag], matched_rows[right, case_id]["counts"][flag])
+                for case_id in cases
+            )
+            cells = {"both": pairs[1, 1], "left_only": pairs[1, 0], "right_only": pairs[0, 1], "neither": pairs[0, 0]}
+            if (
+                sum(cells.values()) != denominator
+                or rate(cells["both"] + cells["left_only"], denominator) != model_counts[left][metric]
+                or rate(cells["both"] + cells["right_only"], denominator) != model_counts[right][metric]
+            ):
+                raise ValueError(f"{left} vs {right}: paired {metric} do not reconcile with the per-arm totals")
+            comparison[metric] = cells
+        comparisons.append(comparison)
+    return comparisons
+
+
 def verified_figure_data(summary_path, details_path, chosen, locks):
     summary = read_document(summary_path)
     cases = {case.case_id: case for case in chosen}
@@ -833,6 +860,13 @@ def verified_figure_data(summary_path, details_path, chosen, locks):
             "label": ARM_LABELS[arm],
             "source_grounded_passes": metrics["source_grounded_pass"],
             "critical_error_cases": metrics["critical_error_rate"],
+            "grading_method_counts": dict(Counter(row["grade_source"] for row in rows)),
+            "factual_correctness": metrics["factual_correctness"],
+            "hallucination_rate": metrics["hallucination_rate"],
+            "critical_omission_rate": metrics["critical_omission_rate"],
+            "fixed_fact_retention": metrics["fixed_fact_retention"],
+            "counts": metrics["counts"],
+            "by_source": by_source,
         }
 
     challenge_cases = [case for case in chosen if case.source_type == "synthetic_challenge"]
@@ -864,6 +898,7 @@ def verified_figure_data(summary_path, details_path, chosen, locks):
             "Slices group notes by their prespecified clinical focus. Counts include any critical error on those notes."
         ),
         "arms": model_counts,
+        "paired_comparisons": paired_case_counts(matched_rows, cases, model_counts),
         "challenge_slices": challenge_slices,
     }
 
@@ -885,7 +920,7 @@ def draw_audit(data, path):
         fig, (overall, challenge) = plt.subplots(1, 2, figsize=(13, 5.4), width_ratios=(1.05, 1.15))
         fig.subplots_adjust(left=0.14, right=0.98, top=0.73, bottom=0.19, wspace=0.50)
         fig.text(0.14, 0.929, "Independent source-grounded audit", fontsize=17, weight="bold")
-        fig.text(0.14, 0.880, "Kimi K3.1 Pro judged four blinded outputs per note against the same fixed source facts.",
+        fig.text(0.14, 0.880, "Kimi K3.1 Pro graded eligible outputs against the same fixed facts for all four arms.",
                  fontsize=9.5, color="#42545e")
 
         positions = list(range(len(ARMS)))

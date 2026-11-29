@@ -7,6 +7,7 @@ import math
 from pathlib import Path
 import re
 from statistics import mean
+from tempfile import TemporaryDirectory
 from uuid import UUID
 
 from audit.study_audit import load_cases, read_document, validated_predictions
@@ -14,7 +15,7 @@ from prepare import write_json
 from report import METRIC, export_summary, paired_interval, save_svg, score_chart
 from scale_report import subset_scores
 from scale_study import fingerprint as content_fingerprint
-from training_loss import STYLES, extract
+from training_loss import STYLES, extract, numeric
 
 
 MODEL = "Qwen3.5-4B"
@@ -185,6 +186,11 @@ def native_score(metrics, kind, label):
     return score
 
 
+def supplementary_metrics(group):
+    return {key: group[key] for key in ("rouge", "binary", "llm-as-a-judge-reference-free")
+            if type(group.get(key)) in (int, float) and math.isfinite(group[key])}
+
+
 def count_schema(predictions, cases):
     counts = Counter(predictions[key][1] for key in cases)
     n = len(cases)
@@ -245,6 +251,9 @@ def checkpoints(runs, cases, arms, subsets, by_source, training_configuration):
             "training": arms[label],
             "native_base": base,
             "native_tuned": tuned,
+            "supplementary_native_metrics": {
+                kind: supplementary_metrics(metrics[f"{kind}_model_performance"]) for kind in ("base", "tuned")
+            },
             "native_test_rows": len(cases),
             "base_to_tuned_pp": 100 * (tuned - base),
             "matched": scored_slices(per_case, subsets, predictions),
@@ -268,11 +277,13 @@ def teacher_results(runs, cases, subsets, by_source, *, expected_metadata=None):
             raise ValueError(f"{label}: teacher configuration, task or judge rubric differs from the frozen dataset")
         metrics_path = directory / "metrics.json"
         predictions_path = directory / "predictions.jsonl"
-        native = native_score(read_document(metrics_path), "teacher", label)
+        metrics = read_document(metrics_path)
+        native = native_score(metrics, "teacher", label)
         per_case, predictions = verified_export(directory, cases, native, label)
         predictions_by_repeat.append(per_case)
         repeats[label] = {
             "native_score": native,
+            "supplementary_native_metrics": supplementary_metrics(metrics["teacher_performance"]),
             "native_test_rows": len(cases),
             "matched": scored_slices(per_case, subsets, predictions),
             "by_source": scored_slices(per_case, by_source, predictions),
@@ -637,6 +648,94 @@ def draw_loss(losses, arms, path):
         plt.close(fig)
 
 
+def published_loss_data(study, artifact):
+    runs, summaries = artifact["runs"], study["training_loss"]
+    if (study["training_loss_points_artifact"] != "expanded-training-loss.json"
+            or artifact["source"] != "Distil Labs SLM worker logs" or artifact["model"] != MODEL
+            or artifact["point_fields"] != ["logged_epoch", "training_loss"]
+            or set(runs) != set(ARMS) or set(summaries) != set(ARMS)):
+        raise ValueError("published loss data must cover all three final training arms")
+
+    job_ids, trace_hashes = set(), set()
+    for label in ARMS:
+        trace, arm = runs[label], study["arms"][label]
+        job_id, trace_hash = trace["run_id"], trace["raw_log_sha256"]
+        metadata = {key: value for key, value in trace.items() if key not in {"points", "training_rows"}}
+        if (job_id != arm["distil_job_id"] or str(UUID(job_id)) != job_id or job_id in job_ids
+                or re.fullmatch(r"[0-9a-f]{64}", trace_hash) is None or trace_hash in trace_hashes
+                or trace["training_rows"] != arm["training"]["rows"] or metadata != summaries[label]):
+            raise ValueError(f"{label} published loss trace, job ID, or training count differs from the study aggregate")
+        job_ids.add(job_id)
+        trace_hashes.add(trace_hash)
+        points = trace["points"]
+        if (not isinstance(points, list) or not points or type(trace["unique_points"]) is not int
+                or len(points) != trace["unique_points"]
+                or any(not isinstance(point, list) or len(point) != 2 or not all(map(numeric, point))
+                       or point[0] <= 0 or point[1] < 0 for point in points)
+                or any(left[0] >= right[0] for left, right in zip(points, points[1:]))
+                or points[0][0] != trace["first_logged_epoch"] or points[-1][0] != trace["last_logged_epoch"]
+                or not numeric(trace["completed_epoch"]) or points[-1][0] > trace["completed_epoch"]):
+            raise ValueError(f"{label} published loss points do not match the reported count and epoch span")
+    return {label: runs[label] for label in ARMS}
+
+
+def plot_published(directory, out):
+    from expanded_audit import ARMS as AUDIT_ARMS, CHALLENGE_LABELS, JUDGE as AUDIT_JUDGE, draw_audit
+    from expanded_cloud import training_figure
+
+    study_path = directory / "expanded-study.json"
+    loss_path = directory / "expanded-training-loss.json"
+    composition_path = directory / "expanded-data.json"
+    audit_path = directory / "expanded-independent-audit.json"
+    inputs = (study_path, loss_path, composition_path, audit_path)
+    missing = [path.name for path in inputs if not path.is_file()]
+    if missing:
+        raise ValueError(f"missing final aggregate files in {directory} ({', '.join(missing)})")
+    study, loss, composition, audit = (read_document(path) for path in inputs)
+
+    counts = {"all": 585, "common": 400, "additional": 185, **{key: n for key, (_, n) in SOURCES.items()}}
+    teacher = study["teacher"]
+    if (study["model"] != MODEL or study["metric"] != METRIC or study["evaluation_counts"] != counts
+            or set(study["arms"]) != set(ARMS) or teacher["model"] != JUDGE
+            or set(teacher["repeats"]) != set(TEACHER_REPEATS)
+            or [(row["variant"], row["baseline"]) for row in study["comparisons"]] != [(a, b) for a, b, _ in COMPARISONS]):
+        raise ValueError("expanded-study.json does not describe the final three-arm study and teacher repeats")
+    training = {label: study["arms"][label]["training"] for label in ARMS}
+    shared_test = study["evaluation_artifacts"]["combined_test"]
+    for label, (name, _, _) in ARMS.items():
+        assembly = composition["assembled"]["arms"][name]
+        cloud = composition["verified_cloud_datasets"][name]
+        if (training[label] != assembly["train"] or assembly["train"] != cloud["train"]
+                or shared_test != assembly["test"] or assembly["test"] != cloud["test"]
+                or study["arms"][label]["distil_job_id"] != cloud["slm_id"]):
+            raise ValueError(f"{label} does not bind the same training, test and model across the published aggregates")
+
+    if (audit["judge"] != AUDIT_JUDGE or audit["cases_per_arm"] != 60 or set(audit["arms"]) != set(AUDIT_ARMS)
+            or set(audit["challenge_slices"]) != set(CHALLENGE_LABELS)
+            or audit["source_manifest_sha256"] != study["evaluation_artifacts"]["combined_manifest"]["sha256"]
+            or audit["teacher_prediction_export_sha256"] != teacher["repeats"][TEACHER_REPEATS[0]]["export_sha256"]["predictions"]):
+        raise ValueError("expanded-independent-audit.json does not match the study's held-out cases and teacher export")
+    audit_rates = [(row[key], 60) for row in audit["arms"].values()
+                   for key in ("source_grounded_passes", "critical_error_cases")]
+    audit_rates += [(row["critical_error_cases"][label], 4) for row in audit["challenge_slices"].values() for label in AUDIT_ARMS]
+    if any(metric["denominator"] != n or type(metric["numerator"]) is not int or not 0 <= metric["numerator"] <= n
+           for metric, n in audit_rates):
+        raise ValueError("expanded-independent-audit.json contains invalid audit numerators or denominators")
+    losses = published_loss_data(study, loss)
+
+    out.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(prefix=".plot-published-", dir=out.resolve()) as temporary:
+        stage = Path(temporary)
+        draw_full_scores(study, stage / "expanded-study-base-to-tuned.svg")
+        draw_source_scores(study, stage / "expanded-study-sources.svg")
+        draw_differences(study, stage / "expanded-study-paired.svg")
+        draw_loss(losses, training, stage / "expanded-training-loss.svg")
+        training_figure(argparse.Namespace(evidence=composition_path, out=stage / "expanded-training-data.svg"))
+        draw_audit(audit, stage / "expanded-independent-audit.svg")
+        for figure in stage.glob("*.svg"):
+            figure.replace(out / figure.name)
+
+
 def read_job_ids(entries):
     jobs = {}
     for entry in entries:
@@ -661,11 +760,21 @@ def main():
                               help="verify and compare glm-reference-1 and glm-reference-2 beneath --runs")
     teacher_mode.add_argument("--teacher-only", action="store_true",
                               help="render the interim GLM report using --runs and its sibling collected receipts")
+    teacher_mode.add_argument("--plot-published", type=Path, metavar="RESULTS_DIRECTORY",
+                              help="redraw the six final figures from published aggregate JSON")
     parser.add_argument("--logs", type=Path, help="directory containing each <variant>.log worker log")
     parser.add_argument("--job-id", action="append", default=[], help="VARIANT=UUID")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     try:
+        if args.plot_published is not None:
+            if args.logs or args.student_config or args.job_id:
+                raise ValueError("--logs, --student-config and --job-id apply to native training exports")
+            try:
+                plot_published(args.plot_published, args.out)
+            except (TypeError, AttributeError) as error:
+                raise ValueError("published aggregate has an invalid structure") from error
+            return
         jobs = read_job_ids(args.job_id)
         if args.teacher_only:
             if args.logs or args.student_config:

@@ -2,7 +2,11 @@
 
 This research project distills an English note-to-handover task into a small Qwen model. A healthcare worker supplies observations in free text. The model drafts seven JSON sections covering symptoms, history, observations, medications, allergies, uncertainty and missing information. A receiving clinician can trace the draft back to the note. [Task and examples](use-case.md)
 
-We train and evaluate in the Distil Labs cloud. GLM 5.3 Low Thinking supplies the training targets. Qwen3.5-4B led the four completed Qwen size comparisons, so we selected it for the final study and a later CPU benchmark on a Ryzen 5 5500U laptop with 16 GB RAM. The reported scores measure agreement with an automated judge. [Research report and figures](clinical-handover/research-writeup/article.md)
+We trained and evaluated in the Distil Labs cloud. GLM 5.3 Low Thinking supplied the targets. Qwen3.5-4B led the four completed Qwen size comparisons, so we selected it for a larger study and a later CPU benchmark on a Ryzen 5 5500U laptop with 16 GB RAM. [Model-size results and final report](clinical-handover/research-writeup/article.md)
+
+On 585 held-out notes, the 10,000-pair student scored **76.69%** on reference agreement. Adding 8,319 notes from four published sources raised its score to **84.84%**. Adding another 1,524 GLM-generated pairs yielded **84.59%** and valid JSON on **585/585** notes. The GLM teacher averaged **85.03%** across two evaluations. [Verified scores](clinical-handover/research-writeup/results/expanded-study.json) · [Training-data composition](clinical-handover/research-writeup/results/expanded-training-data.svg)
+
+On the locked 60-note source audit, Kimi found critical errors in **38/60** handovers for each larger student, and **22/60** were fully source-grounded. Both trained research adapters were downloaded for a future offline benchmark. Clinical validation remains open. [Independent audit](clinical-handover/research-writeup/results/expanded-independent-audit.json) · [Largest checkpoint record](clinical-handover/research-writeup/results/expanded-checkpoint.json)
 
 | Explore the study | Contents |
 | --- | --- |

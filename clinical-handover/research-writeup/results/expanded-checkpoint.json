@@ -1,0 +1,53 @@
+{
+  "archive": {
+    "bytes": 359823360,
+    "sha256": "812872625a5e1d6a9edbe8d99946d524234311480fbe08a58a71577ad5f3de5f"
+  },
+  "adapter_config": {
+    "sha256": "feb3d0787dfd6b096e2181fab37e02378a555bfed82ead74f9ca04bf003bcb62",
+    "peft_type": "LORA",
+    "r": 64,
+    "lora_alpha": 64,
+    "configured_ranks": [
+      64
+    ]
+  },
+  "adapter_weights": {
+    "bytes": 339776632,
+    "sha256": "c60b153e57caaca7d3484f8e3d5adf40984dcd56196ba275b6d122cee89ab3d5",
+    "tensor_data_bytes": 339738624,
+    "tensor_count": 256,
+    "lora_matrix_pairs": 128,
+    "lora_matrix_parameters": 84934656,
+    "lora_b_nonzero_bytes_observed": true,
+    "matrix_ranks": [
+      64
+    ],
+    "tensor_dtypes": {
+      "F32": 256
+    }
+  },
+  "ids_verified_inside_archive": [],
+  "archive_sha256_matched_to_receipt": false,
+  "base_model": "Qwen/Qwen3.5-4B",
+  "slm_id": "69f58fc5-12e3-455b-9b90-5234291699da",
+  "training_dataset_id": "3d481916-a583-458b-bed7-c67f5f5f7385",
+  "collected_status": "JOB_SUCCESS",
+  "receipt_sha256": {
+    "submission": "876c05bda362183a20894e98f36440d37add0b7f88e81b0e0b0109e3852cca00",
+    "collection": "4cbfb352f3c7adaff1383b04c237c4eb901aade4e2f6aa56d1237cb23e703bcc",
+    "dataset_upload": "bf39b1554d93a6cf19be24ea2b9a67bbb6189d8094b83cc5f4d8969ae1e53976",
+    "download": "f0945b016353598a73ac1bf6368e18ef7d2ffbd08a8d89ad33a7d144f3ecbf36"
+  },
+  "collected_training_config_sha256": "82deacc08250087be952e13c343009602c47e38d400f5ec596eec836ffb2db66",
+  "download_provenance": {
+    "listed_files": [
+      "model.tar",
+      "config.yaml"
+    ],
+    "slm_uuid_directory_verified": true,
+    "sibling_training_config_sha256": "82deacc08250087be952e13c343009602c47e38d400f5ec596eec836ffb2db66",
+    "collection_config_path_verified": true,
+    "sibling_config_matches_collected_bytes": true
+  }
+}

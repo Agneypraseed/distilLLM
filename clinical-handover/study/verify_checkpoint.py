@@ -5,7 +5,7 @@ from collections import Counter, defaultdict
 from hashlib import sha256
 import json
 import math
-from pathlib import Path, PurePosixPath
+from pathlib import Path, PurePosixPath, PureWindowsPath
 import re
 import struct
 import tarfile
@@ -199,15 +199,64 @@ def inspect_archive(path, job, dataset):
     return result
 
 
+def receipt_path(value):
+    """Compare absolute paths reported by either the Windows or the WSL CLI."""
+    if not isinstance(value, str):
+        raise ValueError("Expected an absolute filename in the Distil download receipt")
+    path = value.replace("\\", "/")
+    drive = re.fullmatch(r"/mnt/([A-Za-z])(/.*)", path)
+    if drive:
+        path = drive[1] + ":" + drive[2]
+    result = PureWindowsPath(path) if re.match(r"^[A-Za-z]:/", path) else PurePosixPath(path)
+    if not result.is_absolute() or ".." in result.parts:
+        raise ValueError("Unexpected path in the Distil download receipt")
+    return result
+
+
+def verify_download(archive, receipt, job):
+    directory = archive.parent.resolve(strict=True)
+    files = receipt.get("files")
+    if directory.name != job or not isinstance(files, list):
+        raise ValueError("Expected the native download file list and a destination named for the submitted SLM")
+    names = ("model.tar", "config.yaml")
+    expected = {receipt_path((directory / name).as_posix()) for name in names}
+    listed = [receipt_path(path) for path in files]
+    if len(listed) != len(expected) or set(listed) != expected:
+        raise ValueError("Distil's listed files do not match the archive and configuration in this SLM directory")
+    for name in names:
+        path = directory / name
+        if not path.is_file() or path.resolve(strict=True) != path:
+            raise ValueError("A listed checkpoint file is missing or redirects to a different file")
+    data = (directory / "config.yaml").read_bytes()
+    check_training_config(data)
+    return data, {"listed_files": list(names), "slm_uuid_directory_verified": True,
+                  "sibling_training_config_sha256": sha256(data).hexdigest()}
+
+
+def collection_config(collected, receipt_file):
+    output = collected.get("output")
+    if not output:
+        return None
+    prediction = PurePosixPath(output.replace("\\", "/"))
+    if (prediction.is_absolute() or ".." in prediction.parts
+        or prediction.parts != ("results", collected.get("name"), "predictions.jsonl")):
+        raise ValueError("Expected the terminal SLM receipt to identify its run-specific prediction export")
+    return receipt_file.parent.parent.joinpath(*prediction.parts).with_name("config.yaml")
+
+
 def verify(args):
     paths = {"submission": args.submission, "collection": args.collected, "dataset_upload": args.dataset_receipt}
     inputs = [args.archive, *paths.values()]
+    download_path = getattr(args, "download_receipt", None)
+    if download_path:
+        paths["download"] = download_path
+        inputs.extend((download_path, args.archive.with_name("config.yaml")))
     if args.trained_config:
         inputs.append(args.trained_config)
     if args.archive.name != "model.tar" or args.out.resolve() in {p.resolve() for p in inputs}:
         raise ValueError("Expected a model.tar input and a separate manifest output")
     data = {key: path.read_bytes() for key, path in paths.items()}
-    submission, collected, upload = (document(data[key]) for key in paths)
+    submission, collected, upload = (document(data[key]) for key in ("submission", "collection", "dataset_upload"))
     job, dataset = str(UUID(submission["id"])), str(UUID(upload["id"]))
     if (submission.get("source") != "dataset" or str(UUID(submission["dataset_id"])) != dataset
         or upload.get("operation") != "direct_upload" or upload.get("status") != "JOB_SUCCESS"
@@ -216,9 +265,27 @@ def verify(args):
         raise ValueError("Expected a successful SLM collection for the submitted job and training dataset upload")
     check_ids(submission, job, dataset)
     check_ids(collected, job, dataset)
+    receipts = [submission, collected]
+    trained_config = args.trained_config
+    download_provenance = None
+    if download_path:
+        downloaded = document(data["download"])
+        receipts.append(downloaded)
+        check_ids(downloaded, job, dataset)
+        sibling, download_provenance = verify_download(args.archive, downloaded, job)
+        native_path = collection_config(collected, args.collected)
+        if native_path:
+            if trained_config and trained_config.resolve() != native_path.resolve():
+                raise ValueError("The supplied training config is outside the collected SLM's prediction export")
+            if native_path.is_file():
+                trained_config = native_path
+        if trained_config:
+            if trained_config.resolve() == args.out.resolve() or trained_config.samefile(args.archive.with_name("config.yaml")):
+                raise ValueError("Expected a separate training configuration from the native results collection")
+            download_provenance["collection_config_path_verified"] = native_path is not None
     result = inspect_archive(args.archive, job, dataset)
     result["archive_sha256_matched_to_receipt"] = False
-    for receipt in (submission, collected):
+    for receipt in receipts:
         for key in ("archive_sha256", "model_tar_sha256"):
             if key in receipt:
                 if receipt[key] != result["archive"]["sha256"]:
@@ -226,10 +293,14 @@ def verify(args):
                 result["archive_sha256_matched_to_receipt"] = True
     result.update(base_model="Qwen/" + MODEL, slm_id=job, training_dataset_id=dataset, collected_status="JOB_SUCCESS",
                   receipt_sha256={key: sha256(value).hexdigest() for key, value in data.items()})
-    if args.trained_config:
-        native = args.trained_config.read_bytes()
+    if trained_config:
+        native = trained_config.read_bytes()
         check_training_config(native)
         result["collected_training_config_sha256"] = sha256(native).hexdigest()
+        if download_provenance:
+            download_provenance["sibling_config_matches_collected_bytes"] = sibling == native
+    if download_provenance:
+        result["download_provenance"] = download_provenance
     write_json(args.out, result)
     return result
 
@@ -240,6 +311,7 @@ if __name__ == "__main__":
     parser.add_argument("--submission", type=Path, required=True, help="Distil create-from-dataset submission receipt")
     parser.add_argument("--collected", type=Path, required=True, help="terminal SLM collection receipt")
     parser.add_argument("--dataset-receipt", type=Path, required=True, help="training input direct-upload receipt")
+    parser.add_argument("--download-receipt", type=Path, help="Distil file-list response for download into the SLM UUID directory")
     parser.add_argument("--trained-config", type=Path, help="native config.yaml collected with the SLM results")
     parser.add_argument("--out", type=Path, required=True, help="destination for the aggregate verification manifest")
     print(json.dumps(verify(parser.parse_args()), indent=2))

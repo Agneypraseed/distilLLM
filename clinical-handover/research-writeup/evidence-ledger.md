@@ -170,6 +170,8 @@ Dry-run quotes were $2.58909273 for GPT-OSS, $0.05824791 for the diagnostic pilo
 
 Distil round-trip downloads reproduced each training file and the shared 585-note test byte-for-byte. Each training set preserves the preceding set as an exact prefix. The three jobs were submitted at 03:38 UTC on November 29 using the same two-epoch configuration with microbatch one, 16 gradient accumulation steps and a `2e-4` learning rate. Their combined dry-run quote was **$12.741458**. Across these submissions the observed prepaid balance fell from **$198.85157975 to $186.11012175**, matching the combined quote to the cent. The per-job column records the prices returned by the three dry runs. [Training configuration](../study/final-4b.yaml) · [Data composition](results/expanded-training-data.svg) · [Verified uploads](results/expanded-data.json)
 
+Distil quoted 7,717,722, 20,808,338 and 22,439,772 SFT tokens for the three datasets. Training on the extra 1,524 generated pairs raised the single-run quote by $0.4078585. Producing and screening those pairs had separate quotes, including $50.240620 for generation and $74.226240 for the second review.
+
 ### Expanded teacher score records
 
 | Distil teacher job | Matched predictions | GLM reference score | Valid JSON | Dry-run quote |
@@ -179,8 +181,65 @@ Distil round-trip downloads reproduced each training file and the shared 585-not
 
 Both jobs reached `JOB_SUCCESS`. The check joined each exported prediction to its original note and reference, then reproduced the native aggregate from all per-note scores. [Source-level repeats and export hashes](results/expanded-glm-reference-interim.json)
 
+### Expanded student scores and training loss
+
+All three Qwen3.5-4B jobs reached `JOB_SUCCESS`. Each of the 1,755 tuned predictions joined its frozen note and reference, and each run's mean matched its native tuned score. Valid JSON meets the required seven-array schema. Each gain uses that job's own aggregate base score. Gaps give the tuned score minus the mean of the two GLM runs, **85.0274%**. [Verified native scores and export hashes](results/expanded-study.json)
+
+| Training arm | Distil job ID | Joined predictions | Base | Tuned | Gain (pp) | Gap to GLM (pp), with 95% interval | Valid JSON |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Original 10k | `2a6facd6-cc1d-4342-bac2-559108cc39b8` | 585/585 | 48.4103% | 76.6906% | +28.2803 | −8.3368 [−10.4787, −6.2316] | 584/585 |
+| Public mix | `dfb17e63-6bdd-4f6f-887b-fd372a81ae2b` | 585/585 | 47.3368% | 84.8444% | +37.5077 | −0.1829 [−2.1855, 1.7171] | 584/585 |
+| Public + GLM | `69f58fc5-12e3-455b-9b90-5234291699da` | 585/585 | 49.1316% | 84.5949% | +35.4632 | −0.4325 [−2.2128, 1.3188] | 585/585 |
+
+Across all 585 matched cases, the public mix gained **8.1538 pp** over the original (95% interval [5.9897, 10.3692]). The additional GLM pairs changed the score by **−0.2496 pp** versus the public mix ([−2.0547, 1.5419]). The intervals use 10,000 paired bootstrap resamples stratified by source. The largest public-mix gain was +15.90 pp on 50 MedDeID notes, followed by +15.30 pp on 50 NHS Silver notes. [Paired differences and source denominators](results/expanded-study.json) · [Paired comparison](results/expanded-study-paired.svg)
+
+| Distil job ID | Distinct loss points | Logged SFT runtime | Run mean training loss |
+| --- | ---: | ---: | ---: |
+| `2a6facd6-cc1d-4342-bac2-559108cc39b8` | 96 | 4,357.538 s | 0.087201 |
+| `dfb17e63-6bdd-4f6f-887b-fd372a81ae2b` | 99 | 6,390.6152 s | 0.088231 |
+| `69f58fc5-12e3-455b-9b90-5234291699da` | 99 | 7,042.1889 s | 0.087791 |
+
+The worker summaries recorded two completed epochs per job. The numeric series and raw-log hashes accompany the plotted traces. [Training loss](results/expanded-training-loss.svg) · [Logged values and timing](results/expanded-training-loss.json)
+
+### Downloaded research adapters
+
+| Training rows | Distil SLM | Local SHA-256 of the downloaded model.tar |
+| ---: | --- | --- |
+| 18,319 | `dfb17e63-6bdd-4f6f-887b-fd372a81ae2b` | `4905267e1b2653b817bb0160fded89e9ae14683091f5362016b9bad7f098e0dd` |
+| 19,843 | `69f58fc5-12e3-455b-9b90-5234291699da` | `812872625a5e1d6a9edbe8d99946d524234311480fbe08a58a71577ad5f3de5f` |
+
+Each archive was 359,823,360 bytes. We verified 256 F32 LoRA tensors in 128 rank-64 matrix pairs and matched the downloaded config to the independently collected config for the same SLM. Distil's download receipts list the files in a directory named for each SLM. The tar checksums above were computed locally. The receipts supply file paths, and the archives identify the Qwen base. [18,319-pair verification](results/expanded-public-mix-checkpoint.json) · [19,843-pair verification](results/expanded-checkpoint.json) · [Archive verifier](../study/verify_checkpoint.py)
+
 ### Training capacity on longer notes
 
 Distil job `9727c18e-7c50-461a-b5ee-70ef97fcfe22` requested one training epoch on the 128 longest available original and public pairs, with 32 test notes. Its terminal status was `JOB_FAILURE`. The cloud worker reported a CUDA out-of-memory exception on a 79.18 GiB GPU when requesting another 198 MiB. The one-epoch retry under `0c20c403-a6b5-4d44-b530-c1888ea7012f` used the same dataset and a per-device microbatch of one with 16 accumulation steps. It reached `JOB_SUCCESS` and exported 32/32 predictions. The native configuration confirms that Distil applied the revised batch settings. Each capacity test had a $0.05267625 quote. The maximum combined input and target length in the public pool was 10,601 UTF-8 bytes, compared with 3,269 in the original training pool. These measurements concern cloud training. [Capacity test builder](../study/expanded_cloud.py) · [Four-by-four dataset configuration](../study/dataset-4b.yaml) · [One-by-sixteen student configuration](../study/final-4b.yaml)
 
 The expanded phase opened with $190.456072 in prepaid credit. The billing dashboard subsequently attributed two refunds of $3.88 and $4.57 to the failed labeling jobs. At 00:53 UTC on November 29 it displayed $198.85 remaining and $13.31 consumed across the account. These observations have a different scope from a per-job price quote. [Distil billing documentation](https://www.distillabs.ai/docs/getting-started/billing/)
+
+### Expanded source-first audit
+
+Kimi K3.1 Pro graded four anonymized handovers on each of 60 locked notes, covering 40 published cases, 20 synthetic challenges and 445 fixed facts per model. The source notes, fact inventory and rubric were locked before the outputs were graded. Both Distil jobs reached `JOB_SUCCESS`. [Grading receipts, task hashes and export hashes](results/expanded-independent-audit-provenance.json)
+
+| Distil grading job | Dataset ID | Exported | Newly usable | Dry-run quote |
+| --- | --- | ---: | ---: | ---: |
+| `6d1b695a-782e-4b70-a18e-1de0faf54f5a` | `9015b5b6-c4db-47e7-bc56-3561f09edf3f` | 240 | 239 | $6.692544 |
+| `9c07dbb0-91ee-4c99-a211-a2816031c159` | `248cd38d-160f-4cbe-9b09-e7bef53002e5` | 1 | 1 | $0.036384 |
+
+One verdict marked two fixed facts as contradicted yet classified 22 candidate items as supported, two as ordinarily unsupported and zero as critically unsupported. The consistency check rejected it. Kimi regraded that single prompt with the same rubric. All 240 final verdicts came from Kimi. The final private verdict-file SHA-256 is `28b160f32048ec0344f57d0c4c4d6614dd996507f393050931cf4739cefb6c7d`. [Audit code](../study/expanded_audit.py) · [Source-level counts and paired transitions](results/expanded-independent-audit.json)
+
+| Model | Cases with a critical error | Full passes | Fixed facts preserved | Fixed facts omitted |
+| --- | ---: | ---: | ---: | ---: |
+| GLM, first repeat | 35/60 | 23/60 | 389/445 | 51/445 |
+| Qwen, 10,000 pairs | 45/60 | 15/60 | 356/445 | 88/445 |
+| Qwen, 18,319 pairs | 38/60 | 22/60 | 375/445 | 69/445 |
+| Qwen, 19,843 pairs | 38/60 | 22/60 | 378/445 | 65/445 |
+
+The remaining fixed facts were contradicted. Moving from 18,319 to 19,843 pairs cleared a critical error on two notes and introduced one on two others. Thirty-six notes had a critical error in both outputs, and twenty had none in either. These are automated judgments. [Audit figure](results/expanded-independent-audit.svg)
+
+For the article we selected the first locked synthetic case by ID where the largest student omitted or contradicted a fixed fact that the first teacher repeat preserved. Case `challenge-family_attribution-2a3ed3b590b0`, fact `f2`, reads “No fever, eating and drinking normally.” Inspection of both complete native reports confirmed that the student recorded absent fever and omitted normal intake. The teacher recorded both observations. Kimi marked `f2` omitted for the student and preserved for the teacher. The source SHA-256 is `398d029b3e1d7c1b6143fe06578a3a13ea40642ceb6356b9765bf81e4999e809`. The corresponding report hashes are `b4df3b69177e43252bae66f1752ae0eeafea802610832543837c88e79c184dc0` for the student and `abd3fe69ecff17d2180fae623fb01e1c495170892e125085aa18169fc5aa6927` for the teacher.
+
+### Expanded billing reconciliation
+
+Distil returned dry-run prices totaling **$236.06666307** for the 60 jobs we submitted across data preparation, capacity tests, training and assessment. Fifty-seven succeeded. Two labeling jobs failed with an upstream provider error, and one training capacity test exhausted its GPU memory. The three full training submissions produced an observed debit of **$12.741458**, exactly matching their combined quote. The account held **$198.85157975** immediately before those submissions and **$186.11012175** immediately after them.
+
+The final balance after the Kimi retry was **$186.11012175**. Across the expanded phase the opening-to-closing net draw was **$4.34595025**, including intervening account movements. The dashboard identified the two labeling refunds above. The available billing records did not provide final itemized charges for every generation and grading job. [Per-job quotes, terminal statuses and native balance receipts](results/expanded-billing.json)

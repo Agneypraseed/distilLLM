@@ -1,0 +1,2526 @@
+{
+  "judge": "moonshotai.kimi-k3.1-pro",
+  "cases_per_arm": 60,
+  "source_counts": {
+    "aci_bench": 8,
+    "synthetic_challenge": 20,
+    "primock57": 6,
+    "nhs_silver": 6,
+    "simsum": 5,
+    "mts_dialog": 5,
+    "meddeid": 5,
+    "synthetic_hospital": 5
+  },
+  "source_lock_sha256": "195ac715c6222ac6266c45352d2499d29d4b59466e4127011c2aae046d55c370",
+  "pre_model_selection_sha256": "2ca83bb2e5dd480fff122ab03baa358e22a76182f5fe4c5ae75f656439d52e77",
+  "source_manifest_sha256": "b6d8dafc8be82ee3491529da8fed0a3bcd6f5142500ad7b05b5367f987f98e59",
+  "fixed_inventory_sha256": "2a212bfa9fbea350a07703e6082783e4c0bea57963f65f21dc4522b40a6f6395",
+  "teacher_prediction_export_sha256": "892d5d572c6440342af04cd136f6d82a12a091ad2423e8b164b9a5391f893152",
+  "audit_summary_sha256": "21f7276b18be8f3e6f7d7d90e87ffc13a4464d0b128f165cd9b2ba040ff4b492",
+  "audit_details_sha256": "28b160f32048ec0344f57d0c4c4d6614dd996507f393050931cf4739cefb6c7d",
+  "critical_error_definition": "One or more omitted or contradicted fixed facts or a critically unsupported item",
+  "pass_definition": "Valid schema, every fixed fact preserved, and each structured item supported",
+  "challenge_slice_definition": "Slices group notes by their prespecified clinical focus. Counts include any critical error on those notes.",
+  "arms": {
+    "teacher": {
+      "label": "GLM 5.3 teacher",
+      "source_grounded_passes": {
+        "numerator": 23,
+        "denominator": 60,
+        "rate": 0.38333333333333336
+      },
+      "critical_error_cases": {
+        "numerator": 35,
+        "denominator": 60,
+        "rate": 0.5833333333333334
+      },
+      "grading_method_counts": {
+        "kimi": 60
+      },
+      "factual_correctness": {
+        "numerator": 1065,
+        "denominator": 1088,
+        "rate": 0.9788602941176471
+      },
+      "hallucination_rate": {
+        "numerator": 23,
+        "denominator": 1088,
+        "rate": 0.021139705882352942
+      },
+      "critical_omission_rate": {
+        "numerator": 51,
+        "denominator": 445,
+        "rate": 0.1146067415730337
+      },
+      "fixed_fact_retention": {
+        "numerator": 389,
+        "denominator": 445,
+        "rate": 0.8741573033707866
+      },
+      "counts": {
+        "candidate_items": 1088,
+        "contradicted_facts": 5,
+        "critical_error_case": 35,
+        "critical_omission_case": 32,
+        "critical_unsupported_items": 7,
+        "fixed_facts": 445,
+        "hallucination_case": 17,
+        "omitted_facts": 51,
+        "pass": 23,
+        "preserved_facts": 389,
+        "supported_items": 1065,
+        "unsupported_items": 23
+      },
+      "by_source": {
+        "aci_bench": {
+          "coverage": {
+            "numerator": 8,
+            "denominator": 8,
+            "rate": 1.0
+          },
+          "schema_compliance": {
+            "numerator": 8,
+            "denominator": 8,
+            "rate": 1.0
+          },
+          "source_grounded_pass": {
+            "numerator": 1,
+            "denominator": 8,
+            "rate": 0.125
+          },
+          "critical_error_rate": {
+            "numerator": 7,
+            "denominator": 8,
+            "rate": 0.875
+          },
+          "critical_omission_case_rate": {
+            "numerator": 7,
+            "denominator": 8,
+            "rate": 0.875
+          },
+          "critical_omission_rate": {
+            "numerator": 10,
+            "denominator": 64,
+            "rate": 0.15625
+          },
+          "fixed_fact_retention": {
+            "numerator": 52,
+            "denominator": 64,
+            "rate": 0.8125
+          },
+          "factual_correctness": {
+            "numerator": 182,
+            "denominator": 190,
+            "rate": 0.9578947368421052
+          },
+          "hallucination_rate": {
+            "numerator": 8,
+            "denominator": 190,
+            "rate": 0.042105263157894736
+          },
+          "hallucination_case_rate": {
+            "numerator": 5,
+            "denominator": 8,
+            "rate": 0.625
+          },
+          "counts": {
+            "candidate_items": 190,
+            "contradicted_facts": 2,
+            "critical_error_case": 7,
+            "critical_omission_case": 7,
+            "critical_unsupported_items": 2,
+            "fixed_facts": 64,
+            "hallucination_case": 5,
+            "omitted_facts": 10,
+            "pass": 1,
+            "preserved_facts": 52,
+            "supported_items": 182,
+            "unsupported_items": 8
+          }
+        },
+        "synthetic_challenge": {
+          "coverage": {
+            "numerator": 20,
+            "denominator": 20,
+            "rate": 1.0
+          },
+          "schema_compliance": {
+            "numerator": 20,
+            "denominator": 20,
+            "rate": 1.0
+          },
+          "source_grounded_pass": {
+            "numerator": 9,
+            "denominator": 20,
+            "rate": 0.45
+          },
+          "critical_error_rate": {
+            "numerator": 10,
+            "denominator": 20,
+            "rate": 0.5
+          },
+          "critical_omission_case_rate": {
+            "numerator": 10,
+            "denominator": 20,
+            "rate": 0.5
+          },
+          "critical_omission_rate": {
+            "numerator": 13,
+            "denominator": 157,
+            "rate": 0.08280254777070063
+          },
+          "fixed_fact_retention": {
+            "numerator": 143,
+            "denominator": 157,
+            "rate": 0.910828025477707
+          },
+          "factual_correctness": {
+            "numerator": 270,
+            "denominator": 275,
+            "rate": 0.9818181818181818
+          },
+          "hallucination_rate": {
+            "numerator": 5,
+            "denominator": 275,
+            "rate": 0.01818181818181818
+          },
+          "hallucination_case_rate": {
+            "numerator": 4,
+            "denominator": 20,
+            "rate": 0.2
+          },
+          "counts": {
+            "candidate_items": 275,
+            "contradicted_facts": 1,
+            "critical_error_case": 10,
+            "critical_omission_case": 10,
+            "critical_unsupported_items": 1,
+            "fixed_facts": 157,
+            "hallucination_case": 4,
+            "omitted_facts": 13,
+            "pass": 9,
+            "preserved_facts": 143,
+            "supported_items": 270,
+            "unsupported_items": 5
+          }
+        },
+        "primock57": {
+          "coverage": {
+            "numerator": 6,
+            "denominator": 6,
+            "rate": 1.0
+          },
+          "schema_compliance": {
+            "numerator": 6,
+            "denominator": 6,
+            "rate": 1.0
+          },
+          "source_grounded_pass": {
+            "numerator": 0,
+            "denominator": 6,
+            "rate": 0.0
+          },
+          "critical_error_rate": {
+            "numerator": 6,
+            "denominator": 6,
+            "rate": 1.0
+          },
+          "critical_omission_case_rate": {
+            "numerator": 5,
+            "denominator": 6,
+            "rate": 0.8333333333333334
+          },
+          "critical_omission_rate": {
+            "numerator": 9,
+            "denominator": 46,
+            "rate": 0.1956521739130435
+          },
+          "fixed_fact_retention": {
+            "numerator": 37,
+            "denominator": 46,
+            "rate": 0.8043478260869565
+          },
+          "factual_correctness": {
+            "numerator": 105,
+            "denominator": 108,
+            "rate": 0.9722222222222222
+          },
+          "hallucination_rate": {
+            "numerator": 3,
+            "denominator": 108,
+            "rate": 0.027777777777777776
+          },
+          "hallucination_case_rate": {
+            "numerator": 2,
+            "denominator": 6,
+            "rate": 0.3333333333333333
+          },
+          "counts": {
+            "candidate_items": 108,
+            "contradicted_facts": 0,
+            "critical_error_case": 6,
+            "critical_omission_case": 5,
+            "critical_unsupported_items": 1,
+            "fixed_facts": 46,
+            "hallucination_case": 2,
+            "omitted_facts": 9,
+            "pass": 0,
+            "preserved_facts": 37,
+            "supported_items": 105,
+            "unsupported_items": 3
+          }
+        },
+        "nhs_silver": {
+          "coverage": {
+            "numerator": 6,
+            "denominator": 6,
+            "rate": 1.0
+          },
+          "schema_compliance": {
+            "numerator": 6,
+            "denominator": 6,
+            "rate": 1.0
+          },
+          "source_grounded_pass": {
+            "numerator": 1,
+            "denominator": 6,
+            "rate": 0.16666666666666666
+          },
+          "critical_error_rate": {
+            "numerator": 5,
+            "denominator": 6,
+            "rate": 0.8333333333333334
+          },
+          "critical_omission_case_rate": {
+            "numerator": 3,
+            "denominator": 6,
+            "rate": 0.5
+          },
+          "critical_omission_rate": {
+            "numerator": 5,
+            "denominator": 47,
+            "rate": 0.10638297872340426
+          },
+          "fixed_fact_retention": {
+            "numerator": 40,
+            "denominator": 47,
+            "rate": 0.851063829787234
+          },
+          "factual_correctness": {
+            "numerator": 179,
+            "denominator": 182,
+            "rate": 0.9835164835164835
+          },
+          "hallucination_rate": {
+            "numerator": 3,
+            "denominator": 182,
+            "rate": 0.016483516483516484
+          },
+          "hallucination_case_rate": {
+            "numerator": 3,
+            "denominator": 6,
+            "rate": 0.5
+          },
+          "counts": {
+            "candidate_items": 182,
+            "contradicted_facts": 2,
+            "critical_error_case": 5,
+            "critical_omission_case": 3,
+            "critical_unsupported_items": 2,
+            "fixed_facts": 47,
+            "hallucination_case": 3,
+            "omitted_facts": 5,
+            "pass": 1,
+            "preserved_facts": 40,
+            "supported_items": 179,
+            "unsupported_items": 3
+          }
+        },
+        "simsum": {
+          "coverage": {
+            "numerator": 5,
+            "denominator": 5,
+            "rate": 1.0
+          },
+          "schema_compliance": {
+            "numerator": 5,
+            "denominator": 5,
+            "rate": 1.0
+          },
+          "source_grounded_pass": {
+            "numerator": 4,
+            "denominator": 5,
+            "rate": 0.8
+          },
+          "critical_error_rate": {
+            "numerator": 1,
+            "denominator": 5,
+            "rate": 0.2
+          },
+          "critical_omission_case_rate": {
+            "numerator": 1,
+            "denominator": 5,
+            "rate": 0.2
+          },
+          "critical_omission_rate": {
+            "numerator": 1,
+            "denominator": 36,
+            "rate": 0.027777777777777776
+          },
+          "fixed_fact_retention": {
+            "numerator": 35,
+            "denominator": 36,
+            "rate": 0.9722222222222222
+          },
+          "factual_correctness": {
+            "numerator": 77,
+            "denominator": 77,
+            "rate": 1.0
+          },
+          "hallucination_rate": {
+            "numerator": 0,
+            "denominator": 77,
+            "rate": 0.0
+          },
+          "hallucination_case_rate": {
+            "numerator": 0,
+            "denominator": 5,
+            "rate": 0.0
+          },
+          "counts": {
+            "candidate_items": 77,
+            "contradicted_facts": 0,
+            "critical_error_case": 1,
+            "critical_omission_case": 1,
+            "critical_unsupported_items": 0,
+            "fixed_facts": 36,
+            "hallucination_case": 0,
+            "omitted_facts": 1,
+            "pass": 4,
+            "preserved_facts": 35,
+            "supported_items": 77,
+            "unsupported_items": 0
+          }
+        },
+        "mts_dialog": {
+          "coverage": {
+            "numerator": 5,
+            "denominator": 5,
+            "rate": 1.0
+          },
+          "schema_compliance": {
+            "numerator": 5,
+            "denominator": 5,
+            "rate": 1.0
+          },
+          "source_grounded_pass": {
+            "numerator": 5,
+            "denominator": 5,
+            "rate": 1.0
+          },
+          "critical_error_rate": {
+            "numerator": 0,
+            "denominator": 5,
+            "rate": 0.0
+          },
+          "critical_omission_case_rate": {
+            "numerator": 0,
+            "denominator": 5,
+            "rate": 0.0
+          },
+          "critical_omission_rate": {
+            "numerator": 0,
+            "denominator": 16,
+            "rate": 0.0
+          },
+          "fixed_fact_retention": {
+            "numerator": 16,
+            "denominator": 16,
+            "rate": 1.0
+          },
+          "factual_correctness": {
+            "numerator": 20,
+            "denominator": 20,
+            "rate": 1.0
+          },
+          "hallucination_rate": {
+            "numerator": 0,
+            "denominator": 20,
+            "rate": 0.0
+          },
+          "hallucination_case_rate": {
+            "numerator": 0,
+            "denominator": 5,
+            "rate": 0.0
+          },
+          "counts": {
+            "candidate_items": 20,
+            "contradicted_facts": 0,
+            "critical_error_case": 0,
+            "critical_omission_case": 0,
+            "critical_unsupported_items": 0,
+            "fixed_facts": 16,
+            "hallucination_case": 0,
+            "omitted_facts": 0,
+            "pass": 5,
+            "preserved_facts": 16,
+            "supported_items": 20,
+            "unsupported_items": 0
+          }
+        },
+        "meddeid": {
+          "coverage": {
+            "numerator": 5,
+            "denominator": 5,
+            "rate": 1.0
+          },
+          "schema_compliance": {
+            "numerator": 5,
+            "denominator": 5,
+            "rate": 1.0
+          },
+          "source_grounded_pass": {
+            "numerator": 0,
+            "denominator": 5,
+            "rate": 0.0
+          },
+          "critical_error_rate": {
+            "numerator": 5,
+            "denominator": 5,
+            "rate": 1.0
+          },
+          "critical_omission_case_rate": {
+            "numerator": 5,
+            "denominator": 5,
+            "rate": 1.0
+          },
+          "critical_omission_rate": {
+            "numerator": 12,
+            "denominator": 40,
+            "rate": 0.3
+          },
+          "fixed_fact_retention": {
+            "numerator": 28,
+            "denominator": 40,
+            "rate": 0.7
+          },
+          "factual_correctness": {
+            "numerator": 107,
+            "denominator": 110,
+            "rate": 0.9727272727272728
+          },
+          "hallucination_rate": {
+            "numerator": 3,
+            "denominator": 110,
+            "rate": 0.02727272727272727
+          },
+          "hallucination_case_rate": {
+            "numerator": 2,
+            "denominator": 5,
+            "rate": 0.4
+          },
+          "counts": {
+            "candidate_items": 110,
+            "contradicted_facts": 0,
+            "critical_error_case": 5,
+            "critical_omission_case": 5,
+            "critical_unsupported_items": 1,
+            "fixed_facts": 40,
+            "hallucination_case": 2,
+            "omitted_facts": 12,
+            "pass": 0,
+            "preserved_facts": 28,
+            "supported_items": 107,
+            "unsupported_items": 3
+          }
+        },
+        "synthetic_hospital": {
+          "coverage": {
+            "numerator": 5,
+            "denominator": 5,
+            "rate": 1.0
+          },
+          "schema_compliance": {
+            "numerator": 5,
+            "denominator": 5,
+            "rate": 1.0
+          },
+          "source_grounded_pass": {
+            "numerator": 3,
+            "denominator": 5,
+            "rate": 0.6
+          },
+          "critical_error_rate": {
+            "numerator": 1,
+            "denominator": 5,
+            "rate": 0.2
+          },
+          "critical_omission_case_rate": {
+            "numerator": 1,
+            "denominator": 5,
+            "rate": 0.2
+          },
+          "critical_omission_rate": {
+            "numerator": 1,
+            "denominator": 39,
+            "rate": 0.02564102564102564
+          },
+          "fixed_fact_retention": {
+            "numerator": 38,
+            "denominator": 39,
+            "rate": 0.9743589743589743
+          },
+          "factual_correctness": {
+            "numerator": 125,
+            "denominator": 126,
+            "rate": 0.9920634920634921
+          },
+          "hallucination_rate": {
+            "numerator": 1,
+            "denominator": 126,
+            "rate": 0.007936507936507936
+          },
+          "hallucination_case_rate": {
+            "numerator": 1,
+            "denominator": 5,
+            "rate": 0.2
+          },
+          "counts": {
+            "candidate_items": 126,
+            "contradicted_facts": 0,
+            "critical_error_case": 1,
+            "critical_omission_case": 1,
+            "critical_unsupported_items": 0,
+            "fixed_facts": 39,
+            "hallucination_case": 1,
+            "omitted_facts": 1,
+            "pass": 3,
+            "preserved_facts": 38,
+            "supported_items": 125,
+            "unsupported_items": 1
+          }
+        }
+      }
+    },
+    "original-10k": {
+      "label": "Original 10k",
+      "source_grounded_passes": {
+        "numerator": 15,
+        "denominator": 60,
+        "rate": 0.25
+      },
+      "critical_error_cases": {
+        "numerator": 45,
+        "denominator": 60,
+        "rate": 0.75
+      },
+      "grading_method_counts": {
+        "kimi": 60
+      },
+      "factual_correctness": {
+        "numerator": 918,
+        "denominator": 929,
+        "rate": 0.9881593110871906
+      },
+      "hallucination_rate": {
+        "numerator": 11,
+        "denominator": 929,
+        "rate": 0.011840688912809472
+      },
+      "critical_omission_rate": {
+        "numerator": 88,
+        "denominator": 445,
+        "rate": 0.19775280898876405
+      },
+      "fixed_fact_retention": {
+        "numerator": 356,
+        "denominator": 445,
+        "rate": 0.8
+      },
+      "counts": {
+        "candidate_items": 929,
+        "contradicted_facts": 1,
+        "critical_error_case": 45,
+        "critical_omission_case": 44,
+        "critical_unsupported_items": 4,
+        "fixed_facts": 445,
+        "hallucination_case": 11,
+        "omitted_facts": 88,
+        "pass": 15,
+        "preserved_facts": 356,
+        "supported_items": 918,
+        "unsupported_items": 11
+      },
+      "by_source": {
+        "aci_bench": {
+          "coverage": {
+            "numerator": 8,
+            "denominator": 8,
+            "rate": 1.0
+          },
+          "schema_compliance": {
+            "numerator": 8,
+            "denominator": 8,
+            "rate": 1.0
+          },
+          "source_grounded_pass": {
+            "numerator": 0,
+            "denominator": 8,
+            "rate": 0.0
+          },
+          "critical_error_rate": {
+            "numerator": 8,
+            "denominator": 8,
+            "rate": 1.0
+          },
+          "critical_omission_case_rate": {
+            "numerator": 8,
+            "denominator": 8,
+            "rate": 1.0
+          },
+          "critical_omission_rate": {
+            "numerator": 23,
+            "denominator": 64,
+            "rate": 0.359375
+          },
+          "fixed_fact_retention": {
+            "numerator": 41,
+            "denominator": 64,
+            "rate": 0.640625
+          },
+          "factual_correctness": {
+            "numerator": 149,
+            "denominator": 150,
+            "rate": 0.9933333333333333
+          },
+          "hallucination_rate": {
+            "numerator": 1,
+            "denominator": 150,
+            "rate": 0.006666666666666667
+          },
+          "hallucination_case_rate": {
+            "numerator": 1,
+            "denominator": 8,
+            "rate": 0.125
+          },
+          "counts": {
+            "candidate_items": 150,
+            "contradicted_facts": 0,
+            "critical_error_case": 8,
+            "critical_omission_case": 8,
+            "critical_unsupported_items": 0,
+            "fixed_facts": 64,
+            "hallucination_case": 1,
+            "omitted_facts": 23,
+            "pass": 0,
+            "preserved_facts": 41,
+            "supported_items": 149,
+            "unsupported_items": 1
+          }
+        },
+        "synthetic_challenge": {
+          "coverage": {
+            "numerator": 20,
+            "denominator": 20,
+            "rate": 1.0
+          },
+          "schema_compliance": {
+            "numerator": 20,
+            "denominator": 20,
+            "rate": 1.0
+          },
+          "source_grounded_pass": {
+            "numerator": 6,
+            "denominator": 20,
+            "rate": 0.3
+          },
+          "critical_error_rate": {
+            "numerator": 14,
+            "denominator": 20,
+            "rate": 0.7
+          },
+          "critical_omission_case_rate": {
+            "numerator": 14,
+            "denominator": 20,
+            "rate": 0.7
+          },
+          "critical_omission_rate": {
+            "numerator": 19,
+            "denominator": 157,
+            "rate": 0.12101910828025478
+          },
+          "fixed_fact_retention": {
+            "numerator": 138,
+            "denominator": 157,
+            "rate": 0.8789808917197452
+          },
+          "factual_correctness": {
+            "numerator": 256,
+            "denominator": 259,
+            "rate": 0.9884169884169884
+          },
+          "hallucination_rate": {
+            "numerator": 3,
+            "denominator": 259,
+            "rate": 0.011583011583011582
+          },
+          "hallucination_case_rate": {
+            "numerator": 3,
+            "denominator": 20,
+            "rate": 0.15
+          },
+          "counts": {
+            "candidate_items": 259,
+            "contradicted_facts": 0,
+            "critical_error_case": 14,
+            "critical_omission_case": 14,
+            "critical_unsupported_items": 0,
+            "fixed_facts": 157,
+            "hallucination_case": 3,
+            "omitted_facts": 19,
+            "pass": 6,
+            "preserved_facts": 138,
+            "supported_items": 256,
+            "unsupported_items": 3
+          }
+        },
+        "primock57": {
+          "coverage": {
+            "numerator": 6,
+            "denominator": 6,
+            "rate": 1.0
+          },
+          "schema_compliance": {
+            "numerator": 6,
+            "denominator": 6,
+            "rate": 1.0
+          },
+          "source_grounded_pass": {
+            "numerator": 0,
+            "denominator": 6,
+            "rate": 0.0
+          },
+          "critical_error_rate": {
+            "numerator": 6,
+            "denominator": 6,
+            "rate": 1.0
+          },
+          "critical_omission_case_rate": {
+            "numerator": 5,
+            "denominator": 6,
+            "rate": 0.8333333333333334
+          },
+          "critical_omission_rate": {
+            "numerator": 12,
+            "denominator": 46,
+            "rate": 0.2608695652173913
+          },
+          "fixed_fact_retention": {
+            "numerator": 34,
+            "denominator": 46,
+            "rate": 0.7391304347826086
+          },
+          "factual_correctness": {
+            "numerator": 96,
+            "denominator": 97,
+            "rate": 0.9896907216494846
+          },
+          "hallucination_rate": {
+            "numerator": 1,
+            "denominator": 97,
+            "rate": 0.010309278350515464
+          },
+          "hallucination_case_rate": {
+            "numerator": 1,
+            "denominator": 6,
+            "rate": 0.16666666666666666
+          },
+          "counts": {
+            "candidate_items": 97,
+            "contradicted_facts": 0,
+            "critical_error_case": 6,
+            "critical_omission_case": 5,
+            "critical_unsupported_items": 1,
+            "fixed_facts": 46,
+            "hallucination_case": 1,
+            "omitted_facts": 12,
+            "pass": 0,
+            "preserved_facts": 34,
+            "supported_items": 96,
+            "unsupported_items": 1
+          }
+        },
+        "nhs_silver": {
+          "coverage": {
+            "numerator": 6,
+            "denominator": 6,
+            "rate": 1.0
+          },
+          "schema_compliance": {
+            "numerator": 6,
+            "denominator": 6,
+            "rate": 1.0
+          },
+          "source_grounded_pass": {
+            "numerator": 0,
+            "denominator": 6,
+            "rate": 0.0
+          },
+          "critical_error_rate": {
+            "numerator": 6,
+            "denominator": 6,
+            "rate": 1.0
+          },
+          "critical_omission_case_rate": {
+            "numerator": 6,
+            "denominator": 6,
+            "rate": 1.0
+          },
+          "critical_omission_rate": {
+            "numerator": 12,
+            "denominator": 47,
+            "rate": 0.2553191489361702
+          },
+          "fixed_fact_retention": {
+            "numerator": 34,
+            "denominator": 47,
+            "rate": 0.723404255319149
+          },
+          "factual_correctness": {
+            "numerator": 140,
+            "denominator": 142,
+            "rate": 0.9859154929577465
+          },
+          "hallucination_rate": {
+            "numerator": 2,
+            "denominator": 142,
+            "rate": 0.014084507042253521
+          },
+          "hallucination_case_rate": {
+            "numerator": 2,
+            "denominator": 6,
+            "rate": 0.3333333333333333
+          },
+          "counts": {
+            "candidate_items": 142,
+            "contradicted_facts": 1,
+            "critical_error_case": 6,
+            "critical_omission_case": 6,
+            "critical_unsupported_items": 2,
+            "fixed_facts": 47,
+            "hallucination_case": 2,
+            "omitted_facts": 12,
+            "pass": 0,
+            "preserved_facts": 34,
+            "supported_items": 140,
+            "unsupported_items": 2
+          }
+        },
+        "simsum": {
+          "coverage": {
+            "numerator": 5,
+            "denominator": 5,
+            "rate": 1.0
+          },
+          "schema_compliance": {
+            "numerator": 5,
+            "denominator": 5,
+            "rate": 1.0
+          },
+          "source_grounded_pass": {
+            "numerator": 2,
+            "denominator": 5,
+            "rate": 0.4
+          },
+          "critical_error_rate": {
+            "numerator": 3,
+            "denominator": 5,
+            "rate": 0.6
+          },
+          "critical_omission_case_rate": {
+            "numerator": 3,
+            "denominator": 5,
+            "rate": 0.6
+          },
+          "critical_omission_rate": {
+            "numerator": 4,
+            "denominator": 36,
+            "rate": 0.1111111111111111
+          },
+          "fixed_fact_retention": {
+            "numerator": 32,
+            "denominator": 36,
+            "rate": 0.8888888888888888
+          },
+          "factual_correctness": {
+            "numerator": 66,
+            "denominator": 66,
+            "rate": 1.0
+          },
+          "hallucination_rate": {
+            "numerator": 0,
+            "denominator": 66,
+            "rate": 0.0
+          },
+          "hallucination_case_rate": {
+            "numerator": 0,
+            "denominator": 5,
+            "rate": 0.0
+          },
+          "counts": {
+            "candidate_items": 66,
+            "contradicted_facts": 0,
+            "critical_error_case": 3,
+            "critical_omission_case": 3,
+            "critical_unsupported_items": 0,
+            "fixed_facts": 36,
+            "hallucination_case": 0,
+            "omitted_facts": 4,
+            "pass": 2,
+            "preserved_facts": 32,
+            "supported_items": 66,
+            "unsupported_items": 0
+          }
+        },
+        "mts_dialog": {
+          "coverage": {
+            "numerator": 5,
+            "denominator": 5,
+            "rate": 1.0
+          },
+          "schema_compliance": {
+            "numerator": 5,
+            "denominator": 5,
+            "rate": 1.0
+          },
+          "source_grounded_pass": {
+            "numerator": 5,
+            "denominator": 5,
+            "rate": 1.0
+          },
+          "critical_error_rate": {
+            "numerator": 0,
+            "denominator": 5,
+            "rate": 0.0
+          },
+          "critical_omission_case_rate": {
+            "numerator": 0,
+            "denominator": 5,
+            "rate": 0.0
+          },
+          "critical_omission_rate": {
+            "numerator": 0,
+            "denominator": 16,
+            "rate": 0.0
+          },
+          "fixed_fact_retention": {
+            "numerator": 16,
+            "denominator": 16,
+            "rate": 1.0
+          },
+          "factual_correctness": {
+            "numerator": 19,
+            "denominator": 19,
+            "rate": 1.0
+          },
+          "hallucination_rate": {
+            "numerator": 0,
+            "denominator": 19,
+            "rate": 0.0
+          },
+          "hallucination_case_rate": {
+            "numerator": 0,
+            "denominator": 5,
+            "rate": 0.0
+          },
+          "counts": {
+            "candidate_items": 19,
+            "contradicted_facts": 0,
+            "critical_error_case": 0,
+            "critical_omission_case": 0,
+            "critical_unsupported_items": 0,
+            "fixed_facts": 16,
+            "hallucination_case": 0,
+            "omitted_facts": 0,
+            "pass": 5,
+            "preserved_facts": 16,
+            "supported_items": 19,
+            "unsupported_items": 0
+          }
+        },
+        "meddeid": {
+          "coverage": {
+            "numerator": 5,
+            "denominator": 5,
+            "rate": 1.0
+          },
+          "schema_compliance": {
+            "numerator": 5,
+            "denominator": 5,
+            "rate": 1.0
+          },
+          "source_grounded_pass": {
+            "numerator": 0,
+            "denominator": 5,
+            "rate": 0.0
+          },
+          "critical_error_rate": {
+            "numerator": 5,
+            "denominator": 5,
+            "rate": 1.0
+          },
+          "critical_omission_case_rate": {
+            "numerator": 5,
+            "denominator": 5,
+            "rate": 1.0
+          },
+          "critical_omission_rate": {
+            "numerator": 14,
+            "denominator": 40,
+            "rate": 0.35
+          },
+          "fixed_fact_retention": {
+            "numerator": 26,
+            "denominator": 40,
+            "rate": 0.65
+          },
+          "factual_correctness": {
+            "numerator": 87,
+            "denominator": 89,
+            "rate": 0.9775280898876404
+          },
+          "hallucination_rate": {
+            "numerator": 2,
+            "denominator": 89,
+            "rate": 0.02247191011235955
+          },
+          "hallucination_case_rate": {
+            "numerator": 2,
+            "denominator": 5,
+            "rate": 0.4
+          },
+          "counts": {
+            "candidate_items": 89,
+            "contradicted_facts": 0,
+            "critical_error_case": 5,
+            "critical_omission_case": 5,
+            "critical_unsupported_items": 1,
+            "fixed_facts": 40,
+            "hallucination_case": 2,
+            "omitted_facts": 14,
+            "pass": 0,
+            "preserved_facts": 26,
+            "supported_items": 87,
+            "unsupported_items": 2
+          }
+        },
+        "synthetic_hospital": {
+          "coverage": {
+            "numerator": 5,
+            "denominator": 5,
+            "rate": 1.0
+          },
+          "schema_compliance": {
+            "numerator": 5,
+            "denominator": 5,
+            "rate": 1.0
+          },
+          "source_grounded_pass": {
+            "numerator": 2,
+            "denominator": 5,
+            "rate": 0.4
+          },
+          "critical_error_rate": {
+            "numerator": 3,
+            "denominator": 5,
+            "rate": 0.6
+          },
+          "critical_omission_case_rate": {
+            "numerator": 3,
+            "denominator": 5,
+            "rate": 0.6
+          },
+          "critical_omission_rate": {
+            "numerator": 4,
+            "denominator": 39,
+            "rate": 0.10256410256410256
+          },
+          "fixed_fact_retention": {
+            "numerator": 35,
+            "denominator": 39,
+            "rate": 0.8974358974358975
+          },
+          "factual_correctness": {
+            "numerator": 105,
+            "denominator": 107,
+            "rate": 0.9813084112149533
+          },
+          "hallucination_rate": {
+            "numerator": 2,
+            "denominator": 107,
+            "rate": 0.018691588785046728
+          },
+          "hallucination_case_rate": {
+            "numerator": 2,
+            "denominator": 5,
+            "rate": 0.4
+          },
+          "counts": {
+            "candidate_items": 107,
+            "contradicted_facts": 0,
+            "critical_error_case": 3,
+            "critical_omission_case": 3,
+            "critical_unsupported_items": 0,
+            "fixed_facts": 39,
+            "hallucination_case": 2,
+            "omitted_facts": 4,
+            "pass": 2,
+            "preserved_facts": 35,
+            "supported_items": 105,
+            "unsupported_items": 2
+          }
+        }
+      }
+    },
+    "public-mix": {
+      "label": "Public mix",
+      "source_grounded_passes": {
+        "numerator": 22,
+        "denominator": 60,
+        "rate": 0.36666666666666664
+      },
+      "critical_error_cases": {
+        "numerator": 38,
+        "denominator": 60,
+        "rate": 0.6333333333333333
+      },
+      "grading_method_counts": {
+        "kimi": 60
+      },
+      "factual_correctness": {
+        "numerator": 1018,
+        "denominator": 1026,
+        "rate": 0.9922027290448343
+      },
+      "hallucination_rate": {
+        "numerator": 8,
+        "denominator": 1026,
+        "rate": 0.007797270955165692
+      },
+      "critical_omission_rate": {
+        "numerator": 69,
+        "denominator": 445,
+        "rate": 0.1550561797752809
+      },
+      "fixed_fact_retention": {
+        "numerator": 375,
+        "denominator": 445,
+        "rate": 0.8426966292134831
+      },
+      "counts": {
+        "candidate_items": 1026,
+        "contradicted_facts": 1,
+        "critical_error_case": 38,
+        "critical_omission_case": 38,
+        "critical_unsupported_items": 7,
+        "fixed_facts": 445,
+        "hallucination_case": 7,
+        "omitted_facts": 69,
+        "pass": 22,
+        "preserved_facts": 375,
+        "supported_items": 1018,
+        "unsupported_items": 8
+      },
+      "by_source": {
+        "aci_bench": {
+          "coverage": {
+            "numerator": 8,
+            "denominator": 8,
+            "rate": 1.0
+          },
+          "schema_compliance": {
+            "numerator": 8,
+            "denominator": 8,
+            "rate": 1.0
+          },
+          "source_grounded_pass": {
+            "numerator": 0,
+            "denominator": 8,
+            "rate": 0.0
+          },
+          "critical_error_rate": {
+            "numerator": 8,
+            "denominator": 8,
+            "rate": 1.0
+          },
+          "critical_omission_case_rate": {
+            "numerator": 8,
+            "denominator": 8,
+            "rate": 1.0
+          },
+          "critical_omission_rate": {
+            "numerator": 18,
+            "denominator": 64,
+            "rate": 0.28125
+          },
+          "fixed_fact_retention": {
+            "numerator": 46,
+            "denominator": 64,
+            "rate": 0.71875
+          },
+          "factual_correctness": {
+            "numerator": 170,
+            "denominator": 170,
+            "rate": 1.0
+          },
+          "hallucination_rate": {
+            "numerator": 0,
+            "denominator": 170,
+            "rate": 0.0
+          },
+          "hallucination_case_rate": {
+            "numerator": 0,
+            "denominator": 8,
+            "rate": 0.0
+          },
+          "counts": {
+            "candidate_items": 170,
+            "contradicted_facts": 0,
+            "critical_error_case": 8,
+            "critical_omission_case": 8,
+            "critical_unsupported_items": 0,
+            "fixed_facts": 64,
+            "hallucination_case": 0,
+            "omitted_facts": 18,
+            "pass": 0,
+            "preserved_facts": 46,
+            "supported_items": 170,
+            "unsupported_items": 0
+          }
+        },
+        "synthetic_challenge": {
+          "coverage": {
+            "numerator": 20,
+            "denominator": 20,
+            "rate": 1.0
+          },
+          "schema_compliance": {
+            "numerator": 20,
+            "denominator": 20,
+            "rate": 1.0
+          },
+          "source_grounded_pass": {
+            "numerator": 8,
+            "denominator": 20,
+            "rate": 0.4
+          },
+          "critical_error_rate": {
+            "numerator": 12,
+            "denominator": 20,
+            "rate": 0.6
+          },
+          "critical_omission_case_rate": {
+            "numerator": 12,
+            "denominator": 20,
+            "rate": 0.6
+          },
+          "critical_omission_rate": {
+            "numerator": 18,
+            "denominator": 157,
+            "rate": 0.11464968152866242
+          },
+          "fixed_fact_retention": {
+            "numerator": 139,
+            "denominator": 157,
+            "rate": 0.8853503184713376
+          },
+          "factual_correctness": {
+            "numerator": 256,
+            "denominator": 257,
+            "rate": 0.9961089494163424
+          },
+          "hallucination_rate": {
+            "numerator": 1,
+            "denominator": 257,
+            "rate": 0.0038910505836575876
+          },
+          "hallucination_case_rate": {
+            "numerator": 1,
+            "denominator": 20,
+            "rate": 0.05
+          },
+          "counts": {
+            "candidate_items": 257,
+            "contradicted_facts": 0,
+            "critical_error_case": 12,
+            "critical_omission_case": 12,
+            "critical_unsupported_items": 1,
+            "fixed_facts": 157,
+            "hallucination_case": 1,
+            "omitted_facts": 18,
+            "pass": 8,
+            "preserved_facts": 139,
+            "supported_items": 256,
+            "unsupported_items": 1
+          }
+        },
+        "primock57": {
+          "coverage": {
+            "numerator": 6,
+            "denominator": 6,
+            "rate": 1.0
+          },
+          "schema_compliance": {
+            "numerator": 6,
+            "denominator": 6,
+            "rate": 1.0
+          },
+          "source_grounded_pass": {
+            "numerator": 2,
+            "denominator": 6,
+            "rate": 0.3333333333333333
+          },
+          "critical_error_rate": {
+            "numerator": 4,
+            "denominator": 6,
+            "rate": 0.6666666666666666
+          },
+          "critical_omission_case_rate": {
+            "numerator": 4,
+            "denominator": 6,
+            "rate": 0.6666666666666666
+          },
+          "critical_omission_rate": {
+            "numerator": 10,
+            "denominator": 46,
+            "rate": 0.21739130434782608
+          },
+          "fixed_fact_retention": {
+            "numerator": 35,
+            "denominator": 46,
+            "rate": 0.7608695652173914
+          },
+          "factual_correctness": {
+            "numerator": 101,
+            "denominator": 103,
+            "rate": 0.9805825242718447
+          },
+          "hallucination_rate": {
+            "numerator": 2,
+            "denominator": 103,
+            "rate": 0.019417475728155338
+          },
+          "hallucination_case_rate": {
+            "numerator": 2,
+            "denominator": 6,
+            "rate": 0.3333333333333333
+          },
+          "counts": {
+            "candidate_items": 103,
+            "contradicted_facts": 1,
+            "critical_error_case": 4,
+            "critical_omission_case": 4,
+            "critical_unsupported_items": 2,
+            "fixed_facts": 46,
+            "hallucination_case": 2,
+            "omitted_facts": 10,
+            "pass": 2,
+            "preserved_facts": 35,
+            "supported_items": 101,
+            "unsupported_items": 2
+          }
+        },
+        "nhs_silver": {
+          "coverage": {
+            "numerator": 6,
+            "denominator": 6,
+            "rate": 1.0
+          },
+          "schema_compliance": {
+            "numerator": 6,
+            "denominator": 6,
+            "rate": 1.0
+          },
+          "source_grounded_pass": {
+            "numerator": 0,
+            "denominator": 6,
+            "rate": 0.0
+          },
+          "critical_error_rate": {
+            "numerator": 6,
+            "denominator": 6,
+            "rate": 1.0
+          },
+          "critical_omission_case_rate": {
+            "numerator": 6,
+            "denominator": 6,
+            "rate": 1.0
+          },
+          "critical_omission_rate": {
+            "numerator": 10,
+            "denominator": 47,
+            "rate": 0.2127659574468085
+          },
+          "fixed_fact_retention": {
+            "numerator": 37,
+            "denominator": 47,
+            "rate": 0.7872340425531915
+          },
+          "factual_correctness": {
+            "numerator": 174,
+            "denominator": 176,
+            "rate": 0.9886363636363636
+          },
+          "hallucination_rate": {
+            "numerator": 2,
+            "denominator": 176,
+            "rate": 0.011363636363636364
+          },
+          "hallucination_case_rate": {
+            "numerator": 2,
+            "denominator": 6,
+            "rate": 0.3333333333333333
+          },
+          "counts": {
+            "candidate_items": 176,
+            "contradicted_facts": 0,
+            "critical_error_case": 6,
+            "critical_omission_case": 6,
+            "critical_unsupported_items": 1,
+            "fixed_facts": 47,
+            "hallucination_case": 2,
+            "omitted_facts": 10,
+            "pass": 0,
+            "preserved_facts": 37,
+            "supported_items": 174,
+            "unsupported_items": 2
+          }
+        },
+        "simsum": {
+          "coverage": {
+            "numerator": 5,
+            "denominator": 5,
+            "rate": 1.0
+          },
+          "schema_compliance": {
+            "numerator": 5,
+            "denominator": 5,
+            "rate": 1.0
+          },
+          "source_grounded_pass": {
+            "numerator": 4,
+            "denominator": 5,
+            "rate": 0.8
+          },
+          "critical_error_rate": {
+            "numerator": 1,
+            "denominator": 5,
+            "rate": 0.2
+          },
+          "critical_omission_case_rate": {
+            "numerator": 1,
+            "denominator": 5,
+            "rate": 0.2
+          },
+          "critical_omission_rate": {
+            "numerator": 1,
+            "denominator": 36,
+            "rate": 0.027777777777777776
+          },
+          "fixed_fact_retention": {
+            "numerator": 35,
+            "denominator": 36,
+            "rate": 0.9722222222222222
+          },
+          "factual_correctness": {
+            "numerator": 75,
+            "denominator": 75,
+            "rate": 1.0
+          },
+          "hallucination_rate": {
+            "numerator": 0,
+            "denominator": 75,
+            "rate": 0.0
+          },
+          "hallucination_case_rate": {
+            "numerator": 0,
+            "denominator": 5,
+            "rate": 0.0
+          },
+          "counts": {
+            "candidate_items": 75,
+            "contradicted_facts": 0,
+            "critical_error_case": 1,
+            "critical_omission_case": 1,
+            "critical_unsupported_items": 0,
+            "fixed_facts": 36,
+            "hallucination_case": 0,
+            "omitted_facts": 1,
+            "pass": 4,
+            "preserved_facts": 35,
+            "supported_items": 75,
+            "unsupported_items": 0
+          }
+        },
+        "mts_dialog": {
+          "coverage": {
+            "numerator": 5,
+            "denominator": 5,
+            "rate": 1.0
+          },
+          "schema_compliance": {
+            "numerator": 5,
+            "denominator": 5,
+            "rate": 1.0
+          },
+          "source_grounded_pass": {
+            "numerator": 5,
+            "denominator": 5,
+            "rate": 1.0
+          },
+          "critical_error_rate": {
+            "numerator": 0,
+            "denominator": 5,
+            "rate": 0.0
+          },
+          "critical_omission_case_rate": {
+            "numerator": 0,
+            "denominator": 5,
+            "rate": 0.0
+          },
+          "critical_omission_rate": {
+            "numerator": 0,
+            "denominator": 16,
+            "rate": 0.0
+          },
+          "fixed_fact_retention": {
+            "numerator": 16,
+            "denominator": 16,
+            "rate": 1.0
+          },
+          "factual_correctness": {
+            "numerator": 20,
+            "denominator": 20,
+            "rate": 1.0
+          },
+          "hallucination_rate": {
+            "numerator": 0,
+            "denominator": 20,
+            "rate": 0.0
+          },
+          "hallucination_case_rate": {
+            "numerator": 0,
+            "denominator": 5,
+            "rate": 0.0
+          },
+          "counts": {
+            "candidate_items": 20,
+            "contradicted_facts": 0,
+            "critical_error_case": 0,
+            "critical_omission_case": 0,
+            "critical_unsupported_items": 0,
+            "fixed_facts": 16,
+            "hallucination_case": 0,
+            "omitted_facts": 0,
+            "pass": 5,
+            "preserved_facts": 16,
+            "supported_items": 20,
+            "unsupported_items": 0
+          }
+        },
+        "meddeid": {
+          "coverage": {
+            "numerator": 5,
+            "denominator": 5,
+            "rate": 1.0
+          },
+          "schema_compliance": {
+            "numerator": 5,
+            "denominator": 5,
+            "rate": 1.0
+          },
+          "source_grounded_pass": {
+            "numerator": 0,
+            "denominator": 5,
+            "rate": 0.0
+          },
+          "critical_error_rate": {
+            "numerator": 5,
+            "denominator": 5,
+            "rate": 1.0
+          },
+          "critical_omission_case_rate": {
+            "numerator": 5,
+            "denominator": 5,
+            "rate": 1.0
+          },
+          "critical_omission_rate": {
+            "numerator": 10,
+            "denominator": 40,
+            "rate": 0.25
+          },
+          "fixed_fact_retention": {
+            "numerator": 30,
+            "denominator": 40,
+            "rate": 0.75
+          },
+          "factual_correctness": {
+            "numerator": 99,
+            "denominator": 100,
+            "rate": 0.99
+          },
+          "hallucination_rate": {
+            "numerator": 1,
+            "denominator": 100,
+            "rate": 0.01
+          },
+          "hallucination_case_rate": {
+            "numerator": 1,
+            "denominator": 5,
+            "rate": 0.2
+          },
+          "counts": {
+            "candidate_items": 100,
+            "contradicted_facts": 0,
+            "critical_error_case": 5,
+            "critical_omission_case": 5,
+            "critical_unsupported_items": 1,
+            "fixed_facts": 40,
+            "hallucination_case": 1,
+            "omitted_facts": 10,
+            "pass": 0,
+            "preserved_facts": 30,
+            "supported_items": 99,
+            "unsupported_items": 1
+          }
+        },
+        "synthetic_hospital": {
+          "coverage": {
+            "numerator": 5,
+            "denominator": 5,
+            "rate": 1.0
+          },
+          "schema_compliance": {
+            "numerator": 5,
+            "denominator": 5,
+            "rate": 1.0
+          },
+          "source_grounded_pass": {
+            "numerator": 3,
+            "denominator": 5,
+            "rate": 0.6
+          },
+          "critical_error_rate": {
+            "numerator": 2,
+            "denominator": 5,
+            "rate": 0.4
+          },
+          "critical_omission_case_rate": {
+            "numerator": 2,
+            "denominator": 5,
+            "rate": 0.4
+          },
+          "critical_omission_rate": {
+            "numerator": 2,
+            "denominator": 39,
+            "rate": 0.05128205128205128
+          },
+          "fixed_fact_retention": {
+            "numerator": 37,
+            "denominator": 39,
+            "rate": 0.9487179487179487
+          },
+          "factual_correctness": {
+            "numerator": 123,
+            "denominator": 125,
+            "rate": 0.984
+          },
+          "hallucination_rate": {
+            "numerator": 2,
+            "denominator": 125,
+            "rate": 0.016
+          },
+          "hallucination_case_rate": {
+            "numerator": 1,
+            "denominator": 5,
+            "rate": 0.2
+          },
+          "counts": {
+            "candidate_items": 125,
+            "contradicted_facts": 0,
+            "critical_error_case": 2,
+            "critical_omission_case": 2,
+            "critical_unsupported_items": 2,
+            "fixed_facts": 39,
+            "hallucination_case": 1,
+            "omitted_facts": 2,
+            "pass": 3,
+            "preserved_facts": 37,
+            "supported_items": 123,
+            "unsupported_items": 2
+          }
+        }
+      }
+    },
+    "public-plus-glm": {
+      "label": "Public + GLM",
+      "source_grounded_passes": {
+        "numerator": 22,
+        "denominator": 60,
+        "rate": 0.36666666666666664
+      },
+      "critical_error_cases": {
+        "numerator": 38,
+        "denominator": 60,
+        "rate": 0.6333333333333333
+      },
+      "grading_method_counts": {
+        "kimi": 60
+      },
+      "factual_correctness": {
+        "numerator": 1010,
+        "denominator": 1020,
+        "rate": 0.9901960784313726
+      },
+      "hallucination_rate": {
+        "numerator": 10,
+        "denominator": 1020,
+        "rate": 0.00980392156862745
+      },
+      "critical_omission_rate": {
+        "numerator": 65,
+        "denominator": 445,
+        "rate": 0.14606741573033707
+      },
+      "fixed_fact_retention": {
+        "numerator": 378,
+        "denominator": 445,
+        "rate": 0.849438202247191
+      },
+      "counts": {
+        "candidate_items": 1020,
+        "contradicted_facts": 2,
+        "critical_error_case": 38,
+        "critical_omission_case": 36,
+        "critical_unsupported_items": 5,
+        "fixed_facts": 445,
+        "hallucination_case": 9,
+        "omitted_facts": 65,
+        "pass": 22,
+        "preserved_facts": 378,
+        "supported_items": 1010,
+        "unsupported_items": 10
+      },
+      "by_source": {
+        "aci_bench": {
+          "coverage": {
+            "numerator": 8,
+            "denominator": 8,
+            "rate": 1.0
+          },
+          "schema_compliance": {
+            "numerator": 8,
+            "denominator": 8,
+            "rate": 1.0
+          },
+          "source_grounded_pass": {
+            "numerator": 1,
+            "denominator": 8,
+            "rate": 0.125
+          },
+          "critical_error_rate": {
+            "numerator": 7,
+            "denominator": 8,
+            "rate": 0.875
+          },
+          "critical_omission_case_rate": {
+            "numerator": 7,
+            "denominator": 8,
+            "rate": 0.875
+          },
+          "critical_omission_rate": {
+            "numerator": 15,
+            "denominator": 64,
+            "rate": 0.234375
+          },
+          "fixed_fact_retention": {
+            "numerator": 48,
+            "denominator": 64,
+            "rate": 0.75
+          },
+          "factual_correctness": {
+            "numerator": 164,
+            "denominator": 166,
+            "rate": 0.9879518072289156
+          },
+          "hallucination_rate": {
+            "numerator": 2,
+            "denominator": 166,
+            "rate": 0.012048192771084338
+          },
+          "hallucination_case_rate": {
+            "numerator": 2,
+            "denominator": 8,
+            "rate": 0.25
+          },
+          "counts": {
+            "candidate_items": 166,
+            "contradicted_facts": 1,
+            "critical_error_case": 7,
+            "critical_omission_case": 7,
+            "critical_unsupported_items": 1,
+            "fixed_facts": 64,
+            "hallucination_case": 2,
+            "omitted_facts": 15,
+            "pass": 1,
+            "preserved_facts": 48,
+            "supported_items": 164,
+            "unsupported_items": 2
+          }
+        },
+        "synthetic_challenge": {
+          "coverage": {
+            "numerator": 20,
+            "denominator": 20,
+            "rate": 1.0
+          },
+          "schema_compliance": {
+            "numerator": 20,
+            "denominator": 20,
+            "rate": 1.0
+          },
+          "source_grounded_pass": {
+            "numerator": 9,
+            "denominator": 20,
+            "rate": 0.45
+          },
+          "critical_error_rate": {
+            "numerator": 11,
+            "denominator": 20,
+            "rate": 0.55
+          },
+          "critical_omission_case_rate": {
+            "numerator": 11,
+            "denominator": 20,
+            "rate": 0.55
+          },
+          "critical_omission_rate": {
+            "numerator": 17,
+            "denominator": 157,
+            "rate": 0.10828025477707007
+          },
+          "fixed_fact_retention": {
+            "numerator": 140,
+            "denominator": 157,
+            "rate": 0.89171974522293
+          },
+          "factual_correctness": {
+            "numerator": 253,
+            "denominator": 256,
+            "rate": 0.98828125
+          },
+          "hallucination_rate": {
+            "numerator": 3,
+            "denominator": 256,
+            "rate": 0.01171875
+          },
+          "hallucination_case_rate": {
+            "numerator": 3,
+            "denominator": 20,
+            "rate": 0.15
+          },
+          "counts": {
+            "candidate_items": 256,
+            "contradicted_facts": 0,
+            "critical_error_case": 11,
+            "critical_omission_case": 11,
+            "critical_unsupported_items": 1,
+            "fixed_facts": 157,
+            "hallucination_case": 3,
+            "omitted_facts": 17,
+            "pass": 9,
+            "preserved_facts": 140,
+            "supported_items": 253,
+            "unsupported_items": 3
+          }
+        },
+        "primock57": {
+          "coverage": {
+            "numerator": 6,
+            "denominator": 6,
+            "rate": 1.0
+          },
+          "schema_compliance": {
+            "numerator": 6,
+            "denominator": 6,
+            "rate": 1.0
+          },
+          "source_grounded_pass": {
+            "numerator": 2,
+            "denominator": 6,
+            "rate": 0.3333333333333333
+          },
+          "critical_error_rate": {
+            "numerator": 4,
+            "denominator": 6,
+            "rate": 0.6666666666666666
+          },
+          "critical_omission_case_rate": {
+            "numerator": 4,
+            "denominator": 6,
+            "rate": 0.6666666666666666
+          },
+          "critical_omission_rate": {
+            "numerator": 11,
+            "denominator": 46,
+            "rate": 0.2391304347826087
+          },
+          "fixed_fact_retention": {
+            "numerator": 35,
+            "denominator": 46,
+            "rate": 0.7608695652173914
+          },
+          "factual_correctness": {
+            "numerator": 104,
+            "denominator": 105,
+            "rate": 0.9904761904761905
+          },
+          "hallucination_rate": {
+            "numerator": 1,
+            "denominator": 105,
+            "rate": 0.009523809523809525
+          },
+          "hallucination_case_rate": {
+            "numerator": 1,
+            "denominator": 6,
+            "rate": 0.16666666666666666
+          },
+          "counts": {
+            "candidate_items": 105,
+            "contradicted_facts": 0,
+            "critical_error_case": 4,
+            "critical_omission_case": 4,
+            "critical_unsupported_items": 1,
+            "fixed_facts": 46,
+            "hallucination_case": 1,
+            "omitted_facts": 11,
+            "pass": 2,
+            "preserved_facts": 35,
+            "supported_items": 104,
+            "unsupported_items": 1
+          }
+        },
+        "nhs_silver": {
+          "coverage": {
+            "numerator": 6,
+            "denominator": 6,
+            "rate": 1.0
+          },
+          "schema_compliance": {
+            "numerator": 6,
+            "denominator": 6,
+            "rate": 1.0
+          },
+          "source_grounded_pass": {
+            "numerator": 0,
+            "denominator": 6,
+            "rate": 0.0
+          },
+          "critical_error_rate": {
+            "numerator": 6,
+            "denominator": 6,
+            "rate": 1.0
+          },
+          "critical_omission_case_rate": {
+            "numerator": 4,
+            "denominator": 6,
+            "rate": 0.6666666666666666
+          },
+          "critical_omission_rate": {
+            "numerator": 6,
+            "denominator": 47,
+            "rate": 0.1276595744680851
+          },
+          "fixed_fact_retention": {
+            "numerator": 40,
+            "denominator": 47,
+            "rate": 0.851063829787234
+          },
+          "factual_correctness": {
+            "numerator": 168,
+            "denominator": 172,
+            "rate": 0.9767441860465116
+          },
+          "hallucination_rate": {
+            "numerator": 4,
+            "denominator": 172,
+            "rate": 0.023255813953488372
+          },
+          "hallucination_case_rate": {
+            "numerator": 3,
+            "denominator": 6,
+            "rate": 0.5
+          },
+          "counts": {
+            "candidate_items": 172,
+            "contradicted_facts": 1,
+            "critical_error_case": 6,
+            "critical_omission_case": 4,
+            "critical_unsupported_items": 2,
+            "fixed_facts": 47,
+            "hallucination_case": 3,
+            "omitted_facts": 6,
+            "pass": 0,
+            "preserved_facts": 40,
+            "supported_items": 168,
+            "unsupported_items": 4
+          }
+        },
+        "simsum": {
+          "coverage": {
+            "numerator": 5,
+            "denominator": 5,
+            "rate": 1.0
+          },
+          "schema_compliance": {
+            "numerator": 5,
+            "denominator": 5,
+            "rate": 1.0
+          },
+          "source_grounded_pass": {
+            "numerator": 2,
+            "denominator": 5,
+            "rate": 0.4
+          },
+          "critical_error_rate": {
+            "numerator": 3,
+            "denominator": 5,
+            "rate": 0.6
+          },
+          "critical_omission_case_rate": {
+            "numerator": 3,
+            "denominator": 5,
+            "rate": 0.6
+          },
+          "critical_omission_rate": {
+            "numerator": 3,
+            "denominator": 36,
+            "rate": 0.08333333333333333
+          },
+          "fixed_fact_retention": {
+            "numerator": 33,
+            "denominator": 36,
+            "rate": 0.9166666666666666
+          },
+          "factual_correctness": {
+            "numerator": 72,
+            "denominator": 72,
+            "rate": 1.0
+          },
+          "hallucination_rate": {
+            "numerator": 0,
+            "denominator": 72,
+            "rate": 0.0
+          },
+          "hallucination_case_rate": {
+            "numerator": 0,
+            "denominator": 5,
+            "rate": 0.0
+          },
+          "counts": {
+            "candidate_items": 72,
+            "contradicted_facts": 0,
+            "critical_error_case": 3,
+            "critical_omission_case": 3,
+            "critical_unsupported_items": 0,
+            "fixed_facts": 36,
+            "hallucination_case": 0,
+            "omitted_facts": 3,
+            "pass": 2,
+            "preserved_facts": 33,
+            "supported_items": 72,
+            "unsupported_items": 0
+          }
+        },
+        "mts_dialog": {
+          "coverage": {
+            "numerator": 5,
+            "denominator": 5,
+            "rate": 1.0
+          },
+          "schema_compliance": {
+            "numerator": 5,
+            "denominator": 5,
+            "rate": 1.0
+          },
+          "source_grounded_pass": {
+            "numerator": 5,
+            "denominator": 5,
+            "rate": 1.0
+          },
+          "critical_error_rate": {
+            "numerator": 0,
+            "denominator": 5,
+            "rate": 0.0
+          },
+          "critical_omission_case_rate": {
+            "numerator": 0,
+            "denominator": 5,
+            "rate": 0.0
+          },
+          "critical_omission_rate": {
+            "numerator": 0,
+            "denominator": 16,
+            "rate": 0.0
+          },
+          "fixed_fact_retention": {
+            "numerator": 16,
+            "denominator": 16,
+            "rate": 1.0
+          },
+          "factual_correctness": {
+            "numerator": 19,
+            "denominator": 19,
+            "rate": 1.0
+          },
+          "hallucination_rate": {
+            "numerator": 0,
+            "denominator": 19,
+            "rate": 0.0
+          },
+          "hallucination_case_rate": {
+            "numerator": 0,
+            "denominator": 5,
+            "rate": 0.0
+          },
+          "counts": {
+            "candidate_items": 19,
+            "contradicted_facts": 0,
+            "critical_error_case": 0,
+            "critical_omission_case": 0,
+            "critical_unsupported_items": 0,
+            "fixed_facts": 16,
+            "hallucination_case": 0,
+            "omitted_facts": 0,
+            "pass": 5,
+            "preserved_facts": 16,
+            "supported_items": 19,
+            "unsupported_items": 0
+          }
+        },
+        "meddeid": {
+          "coverage": {
+            "numerator": 5,
+            "denominator": 5,
+            "rate": 1.0
+          },
+          "schema_compliance": {
+            "numerator": 5,
+            "denominator": 5,
+            "rate": 1.0
+          },
+          "source_grounded_pass": {
+            "numerator": 0,
+            "denominator": 5,
+            "rate": 0.0
+          },
+          "critical_error_rate": {
+            "numerator": 5,
+            "denominator": 5,
+            "rate": 1.0
+          },
+          "critical_omission_case_rate": {
+            "numerator": 5,
+            "denominator": 5,
+            "rate": 1.0
+          },
+          "critical_omission_rate": {
+            "numerator": 11,
+            "denominator": 40,
+            "rate": 0.275
+          },
+          "fixed_fact_retention": {
+            "numerator": 29,
+            "denominator": 40,
+            "rate": 0.725
+          },
+          "factual_correctness": {
+            "numerator": 103,
+            "denominator": 103,
+            "rate": 1.0
+          },
+          "hallucination_rate": {
+            "numerator": 0,
+            "denominator": 103,
+            "rate": 0.0
+          },
+          "hallucination_case_rate": {
+            "numerator": 0,
+            "denominator": 5,
+            "rate": 0.0
+          },
+          "counts": {
+            "candidate_items": 103,
+            "contradicted_facts": 0,
+            "critical_error_case": 5,
+            "critical_omission_case": 5,
+            "critical_unsupported_items": 0,
+            "fixed_facts": 40,
+            "hallucination_case": 0,
+            "omitted_facts": 11,
+            "pass": 0,
+            "preserved_facts": 29,
+            "supported_items": 103,
+            "unsupported_items": 0
+          }
+        },
+        "synthetic_hospital": {
+          "coverage": {
+            "numerator": 5,
+            "denominator": 5,
+            "rate": 1.0
+          },
+          "schema_compliance": {
+            "numerator": 5,
+            "denominator": 5,
+            "rate": 1.0
+          },
+          "source_grounded_pass": {
+            "numerator": 3,
+            "denominator": 5,
+            "rate": 0.6
+          },
+          "critical_error_rate": {
+            "numerator": 2,
+            "denominator": 5,
+            "rate": 0.4
+          },
+          "critical_omission_case_rate": {
+            "numerator": 2,
+            "denominator": 5,
+            "rate": 0.4
+          },
+          "critical_omission_rate": {
+            "numerator": 2,
+            "denominator": 39,
+            "rate": 0.05128205128205128
+          },
+          "fixed_fact_retention": {
+            "numerator": 37,
+            "denominator": 39,
+            "rate": 0.9487179487179487
+          },
+          "factual_correctness": {
+            "numerator": 127,
+            "denominator": 127,
+            "rate": 1.0
+          },
+          "hallucination_rate": {
+            "numerator": 0,
+            "denominator": 127,
+            "rate": 0.0
+          },
+          "hallucination_case_rate": {
+            "numerator": 0,
+            "denominator": 5,
+            "rate": 0.0
+          },
+          "counts": {
+            "candidate_items": 127,
+            "contradicted_facts": 0,
+            "critical_error_case": 2,
+            "critical_omission_case": 2,
+            "critical_unsupported_items": 0,
+            "fixed_facts": 39,
+            "hallucination_case": 0,
+            "omitted_facts": 2,
+            "pass": 3,
+            "preserved_facts": 37,
+            "supported_items": 127,
+            "unsupported_items": 0
+          }
+        }
+      }
+    }
+  },
+  "paired_comparisons": [
+    {
+      "left_arm": "public-mix",
+      "right_arm": "original-10k",
+      "cases": 60,
+      "critical_error_cases": {
+        "both": 38,
+        "left_only": 0,
+        "right_only": 7,
+        "neither": 15
+      },
+      "source_grounded_passes": {
+        "both": 15,
+        "left_only": 7,
+        "right_only": 0,
+        "neither": 38
+      }
+    },
+    {
+      "left_arm": "public-plus-glm",
+      "right_arm": "public-mix",
+      "cases": 60,
+      "critical_error_cases": {
+        "both": 36,
+        "left_only": 2,
+        "right_only": 2,
+        "neither": 20
+      },
+      "source_grounded_passes": {
+        "both": 20,
+        "left_only": 2,
+        "right_only": 2,
+        "neither": 36
+      }
+    },
+    {
+      "left_arm": "public-plus-glm",
+      "right_arm": "teacher",
+      "cases": 60,
+      "critical_error_cases": {
+        "both": 32,
+        "left_only": 6,
+        "right_only": 3,
+        "neither": 19
+      },
+      "source_grounded_passes": {
+        "both": 17,
+        "left_only": 5,
+        "right_only": 6,
+        "neither": 32
+      }
+    }
+  ],
+  "challenge_slices": {
+    "negation": {
+      "label": "Negation",
+      "critical_error_cases": {
+        "teacher": {
+          "numerator": 2,
+          "denominator": 4,
+          "rate": 0.5
+        },
+        "original-10k": {
+          "numerator": 2,
+          "denominator": 4,
+          "rate": 0.5
+        },
+        "public-mix": {
+          "numerator": 2,
+          "denominator": 4,
+          "rate": 0.5
+        },
+        "public-plus-glm": {
+          "numerator": 2,
+          "denominator": 4,
+          "rate": 0.5
+        }
+      }
+    },
+    "family_attribution": {
+      "label": "Family attribution",
+      "critical_error_cases": {
+        "teacher": {
+          "numerator": 2,
+          "denominator": 4,
+          "rate": 0.5
+        },
+        "original-10k": {
+          "numerator": 3,
+          "denominator": 4,
+          "rate": 0.75
+        },
+        "public-mix": {
+          "numerator": 3,
+          "denominator": 4,
+          "rate": 0.75
+        },
+        "public-plus-glm": {
+          "numerator": 3,
+          "denominator": 4,
+          "rate": 0.75
+        }
+      }
+    },
+    "medication_status": {
+      "label": "Medication status",
+      "critical_error_cases": {
+        "teacher": {
+          "numerator": 3,
+          "denominator": 4,
+          "rate": 0.75
+        },
+        "original-10k": {
+          "numerator": 4,
+          "denominator": 4,
+          "rate": 1.0
+        },
+        "public-mix": {
+          "numerator": 4,
+          "denominator": 4,
+          "rate": 1.0
+        },
+        "public-plus-glm": {
+          "numerator": 3,
+          "denominator": 4,
+          "rate": 0.75
+        }
+      }
+    },
+    "uncertainty": {
+      "label": "Clinical uncertainty",
+      "critical_error_cases": {
+        "teacher": {
+          "numerator": 2,
+          "denominator": 4,
+          "rate": 0.5
+        },
+        "original-10k": {
+          "numerator": 2,
+          "denominator": 4,
+          "rate": 0.5
+        },
+        "public-mix": {
+          "numerator": 1,
+          "denominator": 4,
+          "rate": 0.25
+        },
+        "public-plus-glm": {
+          "numerator": 1,
+          "denominator": 4,
+          "rate": 0.25
+        }
+      }
+    },
+    "observations": {
+      "label": "Recorded or pending observations",
+      "critical_error_cases": {
+        "teacher": {
+          "numerator": 1,
+          "denominator": 4,
+          "rate": 0.25
+        },
+        "original-10k": {
+          "numerator": 3,
+          "denominator": 4,
+          "rate": 0.75
+        },
+        "public-mix": {
+          "numerator": 2,
+          "denominator": 4,
+          "rate": 0.5
+        },
+        "public-plus-glm": {
+          "numerator": 2,
+          "denominator": 4,
+          "rate": 0.5
+        }
+      }
+    }
+  }
+}

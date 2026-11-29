@@ -1,0 +1,1225 @@
+{
+  "model": "Qwen3.5-4B",
+  "metric": "llm-as-a-judge",
+  "judge_model": "zai.glm-5.3-low-thinking",
+  "native_base_reporting": "Aggregate score for the complete test only",
+  "bootstrap": "10,000 paired bootstrap resamples stratified by source",
+  "evaluation_artifacts": {
+    "combined_test": {
+      "rows": 585,
+      "sha256": "0f1481ea74ae07181a96e323dd353e552e659b6e9d1e78721cdb75487135a507",
+      "bytes": 1946547
+    },
+    "combined_manifest": {
+      "rows": 585,
+      "sha256": "b6d8dafc8be82ee3491529da8fed0a3bcd6f5142500ad7b05b5367f987f98e59",
+      "bytes": 308395
+    },
+    "common_test": {
+      "rows": 400,
+      "sha256": "f82bcbb31e130eb61b757f714be66f0340eefe910b7fc0372b601ad4a7e7aec9",
+      "bytes": 1461836
+    },
+    "common_manifest": {
+      "rows": 400,
+      "sha256": "33e9cee9aef7b1dd5b792eb4a74c72312b72404c791504be1fbe47df162e113a",
+      "bytes": 186490
+    }
+  },
+  "evaluation_counts": {
+    "all": 585,
+    "common": 400,
+    "additional": 185,
+    "aci_bench": 200,
+    "synthetic_challenge": 100,
+    "primock57": 50,
+    "nhs_silver": 50,
+    "simsum": 35,
+    "mts_dialog": 50,
+    "meddeid": 50,
+    "synthetic_hospital": 50
+  },
+  "training_configuration": {
+    "dataset": {
+      "config_sha256": "04ec79cae55f01859e882c9971352a4e518eda91623f5888c238fd59cd660bdb",
+      "tuning": {
+        "per_device_train_batch_size": 4,
+        "gradient_accumulation_steps": 4,
+        "effective_batch_size_per_device": 16
+      }
+    },
+    "requested_student": {
+      "config_sha256": "ee22b348464ec89dc63ac5384803d7d5cb65b431e694fbcfc416ce820cec1a8f",
+      "tuning": {
+        "per_device_train_batch_size": 1,
+        "gradient_accumulation_steps": 16,
+        "effective_batch_size_per_device": 16
+      }
+    },
+    "job_description_sha256": "0e99b72d63c77c62db167c3e0140a0979fb777ca27c0c42c0c22eb565b2fb99a"
+  },
+  "arms": {
+    "original-10k": {
+      "training": {
+        "rows": 10000,
+        "sha256": "06ce0bc636e96885cae3a873f7cf1c79d588b3cfbf07eecd4086d5619bf583dd",
+        "bytes": 17831546
+      },
+      "native_base": 0.4841025641,
+      "native_tuned": 0.7669059829,
+      "supplementary_native_metrics": {
+        "base": {
+          "rouge": 0.6507579645,
+          "binary": 0,
+          "llm-as-a-judge-reference-free": 0.5675213675
+        },
+        "tuned": {
+          "rouge": 0.7673570728,
+          "binary": 0.0085470085,
+          "llm-as-a-judge-reference-free": 0.8533333333
+        }
+      },
+      "native_test_rows": 585,
+      "base_to_tuned_pp": 28.280341879999998,
+      "matched": {
+        "all": {
+          "mean": 0.7669059829059829,
+          "scored": 585,
+          "expected": 585,
+          "schema": {
+            "expected": 585,
+            "valid": 584,
+            "malformed": 1,
+            "empty": 0,
+            "valid_rate": 0.9982905982905983
+          }
+        },
+        "common": {
+          "mean": 0.76135,
+          "scored": 400,
+          "expected": 400,
+          "schema": {
+            "expected": 400,
+            "valid": 399,
+            "malformed": 1,
+            "empty": 0,
+            "valid_rate": 0.9975
+          }
+        },
+        "additional": {
+          "mean": 0.778918918918919,
+          "scored": 185,
+          "expected": 185,
+          "schema": {
+            "expected": 185,
+            "valid": 185,
+            "malformed": 0,
+            "empty": 0,
+            "valid_rate": 1.0
+          }
+        }
+      },
+      "by_source": {
+        "aci_bench": {
+          "mean": 0.7265,
+          "scored": 200,
+          "expected": 200,
+          "schema": {
+            "expected": 200,
+            "valid": 200,
+            "malformed": 0,
+            "empty": 0,
+            "valid_rate": 1.0
+          }
+        },
+        "synthetic_challenge": {
+          "mean": 0.9144,
+          "scored": 100,
+          "expected": 100,
+          "schema": {
+            "expected": 100,
+            "valid": 100,
+            "malformed": 0,
+            "empty": 0,
+            "valid_rate": 1.0
+          }
+        },
+        "primock57": {
+          "mean": 0.685,
+          "scored": 50,
+          "expected": 50,
+          "schema": {
+            "expected": 50,
+            "valid": 49,
+            "malformed": 1,
+            "empty": 0,
+            "valid_rate": 0.98
+          }
+        },
+        "nhs_silver": {
+          "mean": 0.671,
+          "scored": 50,
+          "expected": 50,
+          "schema": {
+            "expected": 50,
+            "valid": 50,
+            "malformed": 0,
+            "empty": 0,
+            "valid_rate": 1.0
+          }
+        },
+        "simsum": {
+          "mean": 0.8314285714285714,
+          "scored": 35,
+          "expected": 35,
+          "schema": {
+            "expected": 35,
+            "valid": 35,
+            "malformed": 0,
+            "empty": 0,
+            "valid_rate": 1.0
+          }
+        },
+        "mts_dialog": {
+          "mean": 0.843,
+          "scored": 50,
+          "expected": 50,
+          "schema": {
+            "expected": 50,
+            "valid": 50,
+            "malformed": 0,
+            "empty": 0,
+            "valid_rate": 1.0
+          }
+        },
+        "meddeid": {
+          "mean": 0.65,
+          "scored": 50,
+          "expected": 50,
+          "schema": {
+            "expected": 50,
+            "valid": 50,
+            "malformed": 0,
+            "empty": 0,
+            "valid_rate": 1.0
+          }
+        },
+        "synthetic_hospital": {
+          "mean": 0.807,
+          "scored": 50,
+          "expected": 50,
+          "schema": {
+            "expected": 50,
+            "valid": 50,
+            "malformed": 0,
+            "empty": 0,
+            "valid_rate": 1.0
+          }
+        }
+      },
+      "native_training_configuration": {
+        "tuning": {
+          "per_device_train_batch_size": 1,
+          "gradient_accumulation_steps": 16,
+          "effective_batch_size_per_device": 16
+        },
+        "serialization": "Verified Distil SLM serialization"
+      },
+      "export_sha256": {
+        "metrics": "abcc3f514ebee358ec45a197aa00f7b2fd9cd500745ee25465a198facaf58209",
+        "predictions": "23756bbb427e1b764434e6c3cab20b9ddfa5bbc34fe938dacd38510ed88df7c8",
+        "effective_config": "82deacc08250087be952e13c343009602c47e38d400f5ec596eec836ffb2db66",
+        "job_description": "0e99b72d63c77c62db167c3e0140a0979fb777ca27c0c42c0c22eb565b2fb99a"
+      },
+      "full_test_teacher_gap": {
+        "student_minus_teacher_pp": -8.336752136752136,
+        "n": 585,
+        "confidence_interval_95_pp": [
+          -10.478653846153847,
+          -6.231602564102564
+        ]
+      },
+      "equal_weight_eight_source_mean": 0.7660410714285715,
+      "distil_job_id": "2a6facd6-cc1d-4342-bac2-559108cc39b8"
+    },
+    "public-mix": {
+      "training": {
+        "rows": 18319,
+        "sha256": "5b61c51cf5d5a8e7c6d945bc0374d84bd6b394a0e46b7570c950d56bbcd64135",
+        "bytes": 49038393
+      },
+      "native_base": 0.4733675214,
+      "native_tuned": 0.8484444444,
+      "supplementary_native_metrics": {
+        "base": {
+          "rouge": 0.6513694168,
+          "binary": 0,
+          "llm-as-a-judge-reference-free": 0.5875213675
+        },
+        "tuned": {
+          "rouge": 0.798997379,
+          "binary": 0.0290598291,
+          "llm-as-a-judge-reference-free": 0.9033333333
+        }
+      },
+      "native_test_rows": 585,
+      "base_to_tuned_pp": 37.5076923,
+      "matched": {
+        "all": {
+          "mean": 0.8484444444444444,
+          "scored": 585,
+          "expected": 585,
+          "schema": {
+            "expected": 585,
+            "valid": 584,
+            "malformed": 1,
+            "empty": 0,
+            "valid_rate": 0.9982905982905983
+          }
+        },
+        "common": {
+          "mean": 0.8286250000000001,
+          "scored": 400,
+          "expected": 400,
+          "schema": {
+            "expected": 400,
+            "valid": 399,
+            "malformed": 1,
+            "empty": 0,
+            "valid_rate": 0.9975
+          }
+        },
+        "additional": {
+          "mean": 0.8912972972972973,
+          "scored": 185,
+          "expected": 185,
+          "schema": {
+            "expected": 185,
+            "valid": 185,
+            "malformed": 0,
+            "empty": 0,
+            "valid_rate": 1.0
+          }
+        }
+      },
+      "by_source": {
+        "aci_bench": {
+          "mean": 0.811,
+          "scored": 200,
+          "expected": 200,
+          "schema": {
+            "expected": 200,
+            "valid": 200,
+            "malformed": 0,
+            "empty": 0,
+            "valid_rate": 1.0
+          }
+        },
+        "synthetic_challenge": {
+          "mean": 0.9,
+          "scored": 100,
+          "expected": 100,
+          "schema": {
+            "expected": 100,
+            "valid": 100,
+            "malformed": 0,
+            "empty": 0,
+            "valid_rate": 1.0
+          }
+        },
+        "primock57": {
+          "mean": 0.761,
+          "scored": 50,
+          "expected": 50,
+          "schema": {
+            "expected": 50,
+            "valid": 50,
+            "malformed": 0,
+            "empty": 0,
+            "valid_rate": 1.0
+          }
+        },
+        "nhs_silver": {
+          "mean": 0.824,
+          "scored": 50,
+          "expected": 50,
+          "schema": {
+            "expected": 50,
+            "valid": 49,
+            "malformed": 1,
+            "empty": 0,
+            "valid_rate": 0.98
+          }
+        },
+        "simsum": {
+          "mean": 0.9411428571428572,
+          "scored": 35,
+          "expected": 35,
+          "schema": {
+            "expected": 35,
+            "valid": 35,
+            "malformed": 0,
+            "empty": 0,
+            "valid_rate": 1.0
+          }
+        },
+        "mts_dialog": {
+          "mean": 0.912,
+          "scored": 50,
+          "expected": 50,
+          "schema": {
+            "expected": 50,
+            "valid": 50,
+            "malformed": 0,
+            "empty": 0,
+            "valid_rate": 1.0
+          }
+        },
+        "meddeid": {
+          "mean": 0.809,
+          "scored": 50,
+          "expected": 50,
+          "schema": {
+            "expected": 50,
+            "valid": 50,
+            "malformed": 0,
+            "empty": 0,
+            "valid_rate": 1.0
+          }
+        },
+        "synthetic_hospital": {
+          "mean": 0.918,
+          "scored": 50,
+          "expected": 50,
+          "schema": {
+            "expected": 50,
+            "valid": 50,
+            "malformed": 0,
+            "empty": 0,
+            "valid_rate": 1.0
+          }
+        }
+      },
+      "native_training_configuration": {
+        "tuning": {
+          "per_device_train_batch_size": 1,
+          "gradient_accumulation_steps": 16,
+          "effective_batch_size_per_device": 16
+        },
+        "serialization": "Verified Distil SLM serialization"
+      },
+      "export_sha256": {
+        "metrics": "a8cc3c511fd7cde687ecd749ee7309c95a11430f92ab24c734f802ad5b8e9b9b",
+        "predictions": "688311c6a664c928441eebb485bafdc8d2b5154c31ee27be22832e0531df1406",
+        "effective_config": "82deacc08250087be952e13c343009602c47e38d400f5ec596eec836ffb2db66",
+        "job_description": "0e99b72d63c77c62db167c3e0140a0979fb777ca27c0c42c0c22eb565b2fb99a"
+      },
+      "full_test_teacher_gap": {
+        "student_minus_teacher_pp": -0.1829059829059787,
+        "n": 585,
+        "confidence_interval_95_pp": [
+          -2.185534188034188,
+          1.717094017094017
+        ]
+      },
+      "equal_weight_eight_source_mean": 0.8595178571428572,
+      "distil_job_id": "dfb17e63-6bdd-4f6f-887b-fd372a81ae2b"
+    },
+    "public-plus-glm": {
+      "training": {
+        "rows": 19843,
+        "sha256": "54b8a0e57285830b2f7dd1fd380fbb6fe31f32068c91dd28234a115ef2a4a56e",
+        "bytes": 52476245
+      },
+      "native_base": 0.4913162393,
+      "native_tuned": 0.8459487179,
+      "supplementary_native_metrics": {
+        "base": {
+          "rouge": 0.6508130744,
+          "binary": 0,
+          "llm-as-a-judge-reference-free": 0.5764957265
+        },
+        "tuned": {
+          "rouge": 0.7939443143,
+          "binary": 0.0290598291,
+          "llm-as-a-judge-reference-free": 0.9022564103
+        }
+      },
+      "native_test_rows": 585,
+      "base_to_tuned_pp": 35.46324786,
+      "matched": {
+        "all": {
+          "mean": 0.845948717948718,
+          "scored": 585,
+          "expected": 585,
+          "schema": {
+            "expected": 585,
+            "valid": 585,
+            "malformed": 0,
+            "empty": 0,
+            "valid_rate": 1.0
+          }
+        },
+        "common": {
+          "mean": 0.833125,
+          "scored": 400,
+          "expected": 400,
+          "schema": {
+            "expected": 400,
+            "valid": 400,
+            "malformed": 0,
+            "empty": 0,
+            "valid_rate": 1.0
+          }
+        },
+        "additional": {
+          "mean": 0.8736756756756757,
+          "scored": 185,
+          "expected": 185,
+          "schema": {
+            "expected": 185,
+            "valid": 185,
+            "malformed": 0,
+            "empty": 0,
+            "valid_rate": 1.0
+          }
+        }
+      },
+      "by_source": {
+        "aci_bench": {
+          "mean": 0.80825,
+          "scored": 200,
+          "expected": 200,
+          "schema": {
+            "expected": 200,
+            "valid": 200,
+            "malformed": 0,
+            "empty": 0,
+            "valid_rate": 1.0
+          }
+        },
+        "synthetic_challenge": {
+          "mean": 0.9195,
+          "scored": 100,
+          "expected": 100,
+          "schema": {
+            "expected": 100,
+            "valid": 100,
+            "malformed": 0,
+            "empty": 0,
+            "valid_rate": 1.0
+          }
+        },
+        "primock57": {
+          "mean": 0.789,
+          "scored": 50,
+          "expected": 50,
+          "schema": {
+            "expected": 50,
+            "valid": 50,
+            "malformed": 0,
+            "empty": 0,
+            "valid_rate": 1.0
+          }
+        },
+        "nhs_silver": {
+          "mean": 0.804,
+          "scored": 50,
+          "expected": 50,
+          "schema": {
+            "expected": 50,
+            "valid": 50,
+            "malformed": 0,
+            "empty": 0,
+            "valid_rate": 1.0
+          }
+        },
+        "simsum": {
+          "mean": 0.9237142857142857,
+          "scored": 35,
+          "expected": 35,
+          "schema": {
+            "expected": 35,
+            "valid": 35,
+            "malformed": 0,
+            "empty": 0,
+            "valid_rate": 1.0
+          }
+        },
+        "mts_dialog": {
+          "mean": 0.888,
+          "scored": 50,
+          "expected": 50,
+          "schema": {
+            "expected": 50,
+            "valid": 50,
+            "malformed": 0,
+            "empty": 0,
+            "valid_rate": 1.0
+          }
+        },
+        "meddeid": {
+          "mean": 0.769,
+          "scored": 50,
+          "expected": 50,
+          "schema": {
+            "expected": 50,
+            "valid": 50,
+            "malformed": 0,
+            "empty": 0,
+            "valid_rate": 1.0
+          }
+        },
+        "synthetic_hospital": {
+          "mean": 0.929,
+          "scored": 50,
+          "expected": 50,
+          "schema": {
+            "expected": 50,
+            "valid": 50,
+            "malformed": 0,
+            "empty": 0,
+            "valid_rate": 1.0
+          }
+        }
+      },
+      "native_training_configuration": {
+        "tuning": {
+          "per_device_train_batch_size": 1,
+          "gradient_accumulation_steps": 16,
+          "effective_batch_size_per_device": 16
+        },
+        "serialization": "Verified Distil SLM serialization"
+      },
+      "export_sha256": {
+        "metrics": "3788bc0cb221db87dca4d61d2b4993960f3827ea9b0fc435cfc030639fa571bb",
+        "predictions": "2dff5af7d036bdbcb4c17d5c03973be6bda8f8c718673dd5a74677f1ac370f19",
+        "effective_config": "82deacc08250087be952e13c343009602c47e38d400f5ec596eec836ffb2db66",
+        "job_description": "0e99b72d63c77c62db167c3e0140a0979fb777ca27c0c42c0c22eb565b2fb99a"
+      },
+      "full_test_teacher_gap": {
+        "student_minus_teacher_pp": -0.43247863247862783,
+        "n": 585,
+        "confidence_interval_95_pp": [
+          -2.2128418803418803,
+          1.3188247863247862
+        ]
+      },
+      "equal_weight_eight_source_mean": 0.8538080357142858,
+      "distil_job_id": "69f58fc5-12e3-455b-9b90-5234291699da"
+    }
+  },
+  "comparisons": [
+    {
+      "variant": "public-mix",
+      "baseline": "original-10k",
+      "label": "Public mix − original 10k",
+      "matched": {
+        "all": {
+          "change_pp": 8.153846153846157,
+          "n": 585,
+          "confidence_interval_95_pp": [
+            5.989700854700855,
+            10.36923076923077
+          ]
+        },
+        "common": {
+          "change_pp": 6.727500000000008,
+          "n": 400,
+          "confidence_interval_95_pp": [
+            4.049875,
+            9.4525
+          ]
+        },
+        "additional": {
+          "change_pp": 11.237837837837839,
+          "n": 185,
+          "confidence_interval_95_pp": [
+            7.394459459459459,
+            15.108108108108109
+          ]
+        },
+        "aci_bench": {
+          "change_pp": 8.450000000000003,
+          "n": 200,
+          "confidence_interval_95_pp": [
+            4.2,
+            12.85
+          ]
+        },
+        "synthetic_challenge": {
+          "change_pp": -1.4399999999999968,
+          "n": 100,
+          "confidence_interval_95_pp": [
+            -4.40025,
+            0.86
+          ]
+        },
+        "primock57": {
+          "change_pp": 7.599999999999996,
+          "n": 50,
+          "confidence_interval_95_pp": [
+            0.3,
+            14.8
+          ]
+        },
+        "nhs_silver": {
+          "change_pp": 15.299999999999992,
+          "n": 50,
+          "confidence_interval_95_pp": [
+            7.1,
+            24.3
+          ]
+        },
+        "simsum": {
+          "change_pp": 10.971428571428577,
+          "n": 35,
+          "confidence_interval_95_pp": [
+            6.257142857142857,
+            17.085714285714285
+          ]
+        },
+        "mts_dialog": {
+          "change_pp": 6.900000000000006,
+          "n": 50,
+          "confidence_interval_95_pp": [
+            0.2999999999999999,
+            15.002499999999964
+          ]
+        },
+        "meddeid": {
+          "change_pp": 15.900000000000002,
+          "n": 50,
+          "confidence_interval_95_pp": [
+            6.4,
+            25.4
+          ]
+        },
+        "synthetic_hospital": {
+          "change_pp": 11.099999999999998,
+          "n": 50,
+          "confidence_interval_95_pp": [
+            5.04,
+            17.20049999999999
+          ]
+        }
+      }
+    },
+    {
+      "variant": "public-plus-glm",
+      "baseline": "public-mix",
+      "label": "Public + GLM − public mix",
+      "matched": {
+        "all": {
+          "change_pp": -0.24957264957264913,
+          "n": 585,
+          "confidence_interval_95_pp": [
+            -2.0547008547008545,
+            1.541880341880342
+          ]
+        },
+        "common": {
+          "change_pp": 0.44999999999999485,
+          "n": 400,
+          "confidence_interval_95_pp": [
+            -1.8875,
+            2.8125
+          ]
+        },
+        "additional": {
+          "change_pp": -1.762162162162162,
+          "n": 185,
+          "confidence_interval_95_pp": [
+            -4.32445945945946,
+            0.8162162162162165
+          ]
+        },
+        "aci_bench": {
+          "change_pp": -0.275000000000003,
+          "n": 200,
+          "confidence_interval_95_pp": [
+            -3.6,
+            3.125
+          ]
+        },
+        "synthetic_challenge": {
+          "change_pp": 1.9499999999999962,
+          "n": 100,
+          "confidence_interval_95_pp": [
+            -2.1,
+            6.2
+          ]
+        },
+        "primock57": {
+          "change_pp": 2.8000000000000025,
+          "n": 50,
+          "confidence_interval_95_pp": [
+            -5.0,
+            10.5
+          ]
+        },
+        "nhs_silver": {
+          "change_pp": -1.9999999999999907,
+          "n": 50,
+          "confidence_interval_95_pp": [
+            -8.8,
+            4.1
+          ]
+        },
+        "simsum": {
+          "change_pp": -1.742857142857146,
+          "n": 35,
+          "confidence_interval_95_pp": [
+            -3.828571428571428,
+            0.2285714285714285
+          ]
+        },
+        "mts_dialog": {
+          "change_pp": -2.400000000000002,
+          "n": 50,
+          "confidence_interval_95_pp": [
+            -5.6,
+            0.30000000000000004
+          ]
+        },
+        "meddeid": {
+          "change_pp": -4.0000000000000036,
+          "n": 50,
+          "confidence_interval_95_pp": [
+            -12.2,
+            4.000000000000001
+          ]
+        },
+        "synthetic_hospital": {
+          "change_pp": 1.100000000000001,
+          "n": 50,
+          "confidence_interval_95_pp": [
+            -2.2,
+            5.600000000000001
+          ]
+        }
+      }
+    }
+  ],
+  "teacher": {
+    "model": "zai.glm-5.3-low-thinking",
+    "repeats": {
+      "glm-reference-1": {
+        "native_score": 0.8556410256,
+        "supplementary_native_metrics": {
+          "rouge": 0.7998142349,
+          "binary": 0.0051282051,
+          "llm-as-a-judge-reference-free": 0.9224786325
+        },
+        "native_test_rows": 585,
+        "matched": {
+          "all": {
+            "mean": 0.8556410256410256,
+            "scored": 585,
+            "expected": 585,
+            "schema": {
+              "expected": 585,
+              "valid": 572,
+              "malformed": 13,
+              "empty": 0,
+              "valid_rate": 0.9777777777777777
+            }
+          },
+          "common": {
+            "mean": 0.876375,
+            "scored": 400,
+            "expected": 400,
+            "schema": {
+              "expected": 400,
+              "valid": 391,
+              "malformed": 9,
+              "empty": 0,
+              "valid_rate": 0.9775
+            }
+          },
+          "additional": {
+            "mean": 0.8108108108108109,
+            "scored": 185,
+            "expected": 185,
+            "schema": {
+              "expected": 185,
+              "valid": 181,
+              "malformed": 4,
+              "empty": 0,
+              "valid_rate": 0.9783783783783784
+            }
+          }
+        },
+        "by_source": {
+          "aci_bench": {
+            "mean": 0.863,
+            "scored": 200,
+            "expected": 200,
+            "schema": {
+              "expected": 200,
+              "valid": 197,
+              "malformed": 3,
+              "empty": 0,
+              "valid_rate": 0.985
+            }
+          },
+          "synthetic_challenge": {
+            "mean": 0.9265,
+            "scored": 100,
+            "expected": 100,
+            "schema": {
+              "expected": 100,
+              "valid": 96,
+              "malformed": 4,
+              "empty": 0,
+              "valid_rate": 0.96
+            }
+          },
+          "primock57": {
+            "mean": 0.835,
+            "scored": 50,
+            "expected": 50,
+            "schema": {
+              "expected": 50,
+              "valid": 50,
+              "malformed": 0,
+              "empty": 0,
+              "valid_rate": 1.0
+            }
+          },
+          "nhs_silver": {
+            "mean": 0.871,
+            "scored": 50,
+            "expected": 50,
+            "schema": {
+              "expected": 50,
+              "valid": 48,
+              "malformed": 2,
+              "empty": 0,
+              "valid_rate": 0.96
+            }
+          },
+          "simsum": {
+            "mean": 0.9,
+            "scored": 35,
+            "expected": 35,
+            "schema": {
+              "expected": 35,
+              "valid": 35,
+              "malformed": 0,
+              "empty": 0,
+              "valid_rate": 1.0
+            }
+          },
+          "mts_dialog": {
+            "mean": 0.83,
+            "scored": 50,
+            "expected": 50,
+            "schema": {
+              "expected": 50,
+              "valid": 50,
+              "malformed": 0,
+              "empty": 0,
+              "valid_rate": 1.0
+            }
+          },
+          "meddeid": {
+            "mean": 0.64,
+            "scored": 50,
+            "expected": 50,
+            "schema": {
+              "expected": 50,
+              "valid": 46,
+              "malformed": 4,
+              "empty": 0,
+              "valid_rate": 0.92
+            }
+          },
+          "synthetic_hospital": {
+            "mean": 0.9,
+            "scored": 50,
+            "expected": 50,
+            "schema": {
+              "expected": 50,
+              "valid": 50,
+              "malformed": 0,
+              "empty": 0,
+              "valid_rate": 1.0
+            }
+          }
+        },
+        "export_sha256": {
+          "metrics": "2dfe4580dc508ba4aecf37ff0e51d7899d8ceccb11d457eacfa8061969f53d40",
+          "predictions": "892d5d572c6440342af04cd136f6d82a12a091ad2423e8b164b9a5391f893152"
+        },
+        "equal_weight_eight_source_mean": 0.8456875,
+        "distil_job_id": "9f5cff61-575a-4e6b-9c73-a8836534ebad"
+      },
+      "glm-reference-2": {
+        "native_score": 0.8449059829,
+        "supplementary_native_metrics": {
+          "rouge": 0.7956236467,
+          "binary": 0.0051282051,
+          "llm-as-a-judge-reference-free": 0.9170940171
+        },
+        "native_test_rows": 585,
+        "matched": {
+          "all": {
+            "mean": 0.844905982905983,
+            "scored": 585,
+            "expected": 585,
+            "schema": {
+              "expected": 585,
+              "valid": 571,
+              "malformed": 14,
+              "empty": 0,
+              "valid_rate": 0.976068376068376
+            }
+          },
+          "common": {
+            "mean": 0.85955,
+            "scored": 400,
+            "expected": 400,
+            "schema": {
+              "expected": 400,
+              "valid": 391,
+              "malformed": 9,
+              "empty": 0,
+              "valid_rate": 0.9775
+            }
+          },
+          "additional": {
+            "mean": 0.8132432432432433,
+            "scored": 185,
+            "expected": 185,
+            "schema": {
+              "expected": 185,
+              "valid": 180,
+              "malformed": 5,
+              "empty": 0,
+              "valid_rate": 0.972972972972973
+            }
+          }
+        },
+        "by_source": {
+          "aci_bench": {
+            "mean": 0.854,
+            "scored": 200,
+            "expected": 200,
+            "schema": {
+              "expected": 200,
+              "valid": 196,
+              "malformed": 4,
+              "empty": 0,
+              "valid_rate": 0.98
+            }
+          },
+          "synthetic_challenge": {
+            "mean": 0.898,
+            "scored": 100,
+            "expected": 100,
+            "schema": {
+              "expected": 100,
+              "valid": 97,
+              "malformed": 3,
+              "empty": 0,
+              "valid_rate": 0.97
+            }
+          },
+          "primock57": {
+            "mean": 0.8194,
+            "scored": 50,
+            "expected": 50,
+            "schema": {
+              "expected": 50,
+              "valid": 49,
+              "malformed": 1,
+              "empty": 0,
+              "valid_rate": 0.98
+            }
+          },
+          "nhs_silver": {
+            "mean": 0.845,
+            "scored": 50,
+            "expected": 50,
+            "schema": {
+              "expected": 50,
+              "valid": 49,
+              "malformed": 1,
+              "empty": 0,
+              "valid_rate": 0.98
+            }
+          },
+          "simsum": {
+            "mean": 0.93,
+            "scored": 35,
+            "expected": 35,
+            "schema": {
+              "expected": 35,
+              "valid": 35,
+              "malformed": 0,
+              "empty": 0,
+              "valid_rate": 1.0
+            }
+          },
+          "mts_dialog": {
+            "mean": 0.8160000000000001,
+            "scored": 50,
+            "expected": 50,
+            "schema": {
+              "expected": 50,
+              "valid": 48,
+              "malformed": 2,
+              "empty": 0,
+              "valid_rate": 0.96
+            }
+          },
+          "meddeid": {
+            "mean": 0.667,
+            "scored": 50,
+            "expected": 50,
+            "schema": {
+              "expected": 50,
+              "valid": 47,
+              "malformed": 3,
+              "empty": 0,
+              "valid_rate": 0.94
+            }
+          },
+          "synthetic_hospital": {
+            "mean": 0.875,
+            "scored": 50,
+            "expected": 50,
+            "schema": {
+              "expected": 50,
+              "valid": 50,
+              "malformed": 0,
+              "empty": 0,
+              "valid_rate": 1.0
+            }
+          }
+        },
+        "export_sha256": {
+          "metrics": "522106f682bd70050c46e0dd3896b8c9dbc8151fc7256f9b559cf6408e333396",
+          "predictions": "4208c9c24b3cbf04572a56eafc0bbd76a33f563a8fc03e9e6fe7c65ceb5449e3"
+        },
+        "equal_weight_eight_source_mean": 0.83805,
+        "distil_job_id": "986537e5-c3cd-4f9d-ad8a-7a2876af4e82"
+      }
+    },
+    "native_mean": 0.85027350425,
+    "matched": {
+      "all": {
+        "mean": 0.8502735042735042,
+        "scored": 585,
+        "expected": 585
+      },
+      "common": {
+        "mean": 0.8679625,
+        "scored": 400,
+        "expected": 400
+      },
+      "additional": {
+        "mean": 0.812027027027027,
+        "scored": 185,
+        "expected": 185
+      }
+    },
+    "by_source": {
+      "aci_bench": {
+        "mean": 0.8585,
+        "scored": 200,
+        "expected": 200
+      },
+      "synthetic_challenge": {
+        "mean": 0.91225,
+        "scored": 100,
+        "expected": 100
+      },
+      "primock57": {
+        "mean": 0.8272,
+        "scored": 50,
+        "expected": 50
+      },
+      "nhs_silver": {
+        "mean": 0.858,
+        "scored": 50,
+        "expected": 50
+      },
+      "simsum": {
+        "mean": 0.915,
+        "scored": 35,
+        "expected": 35
+      },
+      "mts_dialog": {
+        "mean": 0.823,
+        "scored": 50,
+        "expected": 50
+      },
+      "meddeid": {
+        "mean": 0.6535,
+        "scored": 50,
+        "expected": 50
+      },
+      "synthetic_hospital": {
+        "mean": 0.8875,
+        "scored": 50,
+        "expected": 50
+      }
+    },
+    "metadata_sha256": {
+      "config.yaml": "04ec79cae55f01859e882c9971352a4e518eda91623f5888c238fd59cd660bdb",
+      "job_description.json": "0e99b72d63c77c62db167c3e0140a0979fb777ca27c0c42c0c22eb565b2fb99a"
+    },
+    "equal_weight_eight_source_mean": 0.8418687499999999
+  },
+  "secondary_measure": "Descriptive mean of eight source scores with equal weight per source",
+  "training_loss": {
+    "original-10k": {
+      "run_id": "2a6facd6-cc1d-4342-bac2-559108cc39b8",
+      "raw_log_sha256": "b771f5b0ee7987b2921487fb949c95d63fb629b2db618660c4443b1eb4b4cf20",
+      "unique_points": 96,
+      "replayed_numeric_records": 96,
+      "first_logged_epoch": 0.0208,
+      "last_logged_epoch": 1.9968,
+      "completed_epoch": 2.0,
+      "whole_run_train_loss": 0.08720097237825394,
+      "cloud_trainer": {
+        "train_runtime": 4357.538,
+        "train_samples_per_second": 4.59,
+        "train_steps_per_second": 0.287
+      }
+    },
+    "public-mix": {
+      "run_id": "dfb17e63-6bdd-4f6f-887b-fd372a81ae2b",
+      "raw_log_sha256": "0942e3add238806e43274981b645b009b0c21837dc54af35c247e5fd71666d55",
+      "unique_points": 99,
+      "replayed_numeric_records": 99,
+      "first_logged_epoch": 0.020088432774714778,
+      "last_logged_epoch": 1.988700256564223,
+      "completed_epoch": 2.0,
+      "whole_run_train_loss": 0.08823138982968559,
+      "cloud_trainer": {
+        "train_runtime": 6390.6152,
+        "train_samples_per_second": 5.733,
+        "train_steps_per_second": 0.358
+      }
+    },
+    "public-plus-glm": {
+      "run_id": "69f58fc5-12e3-455b-9b90-5234291699da",
+      "raw_log_sha256": "2dafcc4520f0fd93660d5b90c99efbfb2535d048a82b31e5377e998d535908a9",
+      "unique_points": 99,
+      "replayed_numeric_records": 99,
+      "first_logged_epoch": 0.020158242201280048,
+      "last_logged_epoch": 1.9950108350551832,
+      "completed_epoch": 2.0,
+      "whole_run_train_loss": 0.08779066840695528,
+      "cloud_trainer": {
+        "train_runtime": 7042.1889,
+        "train_samples_per_second": 5.635,
+        "train_steps_per_second": 0.352
+      }
+    }
+  },
+  "training_loss_points_artifact": "expanded-training-loss.json"
+}

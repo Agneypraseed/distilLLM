@@ -8,9 +8,19 @@ GLM 5.3 High Thinking writes candidate targets from public source notes on Disti
 
 The final training upload contains **3,000 handovers from distinct case families**, all written by GLM 5.3 High Thinking. We checked paragraph structure and cited numbers against the source note, then used an independent GPT-OSS-120B review to screen the prose for material omissions and unsupported claims. Of the selected targets, 2,546 passed on the first attempt, 276 came from revisions, and 178 came from the frozen reserve. We kept 60 development cases and 200 test cases apart from training. [Verified dataset counts and hashes](../../research-writeup/narrative-study/results/dataset-composition.json) · [Source research and licences](sources/README.md) · [Target screening](label_gate.py)
 
-The held-out sources are Microsoft MTS-Dialog, Synthetic Hospital, MedDeID and fresh MITRE Synthea simulations. The blind audit uses 15 notes per source. Each has a different source family. Judges receive each note with its numbered excerpts, and candidate identities are hidden. A fixed four-note panel from the same sources measures CPU inference after the selected student's export. [Audit protocol](evaluation/README.md) · [Study article](../../research-writeup/narrative-study/article.md)
+The held-out sources are Microsoft MTS-Dialog, Synthetic Hospital, MedDeID and fresh MITRE Synthea simulations. The blind audit uses 15 notes per source. Each has a different source family. Judges receive each note with its numbered excerpts, and candidate identities are hidden. The scaled comparison uses a fresh holdout and the same source-first ranking rule. [Audit protocol](evaluation/README.md) · [Study article](../../research-writeup/narrative-study/article.md)
 
-A separate transfer test uses 20 published simulated visits from Google DeepMind and Google Research’s longitudinal AMIE study. Across five specialties, the panel includes ten cases from Canada and ten from India. Only the simulated patient’s self-contained statements enter the handover prompt. The 63 retained turns were checked against their original speaker and position. [AMIE panel, attribution and reproduction](sources/frontier-external/README.md)
+A separate exploratory teacher check uses 20 published simulated visits from Google DeepMind and Google Research’s longitudinal AMIE study. Across five specialties, the panel includes ten cases from Canada and ten from India. Only the simulated patient’s self-contained statements enter the handover prompt. The 63 retained turns were checked against their original speaker and position. [AMIE panel, attribution and reproduction](sources/frontier-external/README.md)
+
+## Download the selected adapter
+
+The selected prose checkpoint is Qwen3.5-4B trained on 3,000 examples. Its Distil job is `c987fe1e-3034-4a23-a0fa-f37f9121acdb`. With an authenticated Distil Labs account that has access to that job, download its adapter archive and training configuration.
+
+```powershell
+distil slm download --destination .\clinical-handover-narrative c987fe1e-3034-4a23-a0fa-f37f9121acdb
+```
+
+The native archive contains the LoRA adapter, inference client and model licenses. Use the Qwen3.5-4B base and the exact [training task](job_description.json) for reproduction. The archive grant covers noncommercial research within the U.S. and EEA, subject to its terms. Distil's published R&D terms restrict third-party access. The repository publishes the code and aggregate results. [Selected checkpoint and scores](../../research-writeup/narrative-study/results/scale-selection.json) · [Distil download instructions](https://www.distillabs.ai/docs/deployment/local-deployment/) · [Distil terms](https://www.distillabs.ai/terms-and-conditions/)
 
 ## Running the study
 

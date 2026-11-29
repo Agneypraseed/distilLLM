@@ -98,7 +98,43 @@ GPT-OSS accepted 90 of the 100 draft references on first review and flagged four
 
 The expansion also checked an error that the general training-label reviewer often missed. A lexical screen with source rereading confirmed unsupported patient gender attribution in 30 of 192 sampled original GLM drafts. GPT-OSS had approved 26 of those 30. A narrow language check would have held nine. In a separate 48-case training and development calibration, a Kimi specialist flagged 22 of 30 confirmed positives missed by the narrow check. The adoption threshold was 24 of 30. The specialist produced no false flags on 15 resolved clear controls, with one other clear control unresolved. The expanded training uses the general review and narrow check. [Training attribution audit and calibration](../../study/narrative/scaling/attribution.md)
 
-The independent audit advanced Qwen3.5-4B and Qwen3.5-2B. Distil accepted both models' training jobs at all three sizes against the fresh 100-note test. The 3,000-example controls rerun training with the original pairs to obtain outputs on that fresh benchmark. [Comparison protocol](../../study/narrative/scaling/protocol.md)
+The independent audit advanced Qwen3.5-4B and Qwen3.5-2B. Distil trained both models at all three sizes and exported scores for the same 100 notes. The 3,000-example controls reran training with the original pairs to obtain results on that fresh benchmark. [Comparison protocol](../../study/narrative/scaling/protocol.md)
+
+| Model | Training pairs | Base reference score | Tuned reference score | Gain, pp | App-admissible |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Qwen3.5-2B | 3,000 | 8.46% | 82.42% | +73.96 | 92/100 |
+| Qwen3.5-2B | 7,000 | 7.31% | 87.12% | +79.81 | 87/100 |
+| Qwen3.5-2B | 10,000 | 7.39% | 91.27% | +83.88 | 93/100 |
+| Qwen3.5-4B | 3,000 | 50.19% | 96.88% | +46.69 | 99/100 |
+| Qwen3.5-4B | 7,000 | 55.54% | 97.09% | +41.55 | 98/100 |
+| Qwen3.5-4B | 10,000 | 57.155% | 97.22% | +40.065 | 96/100 |
+| GLM 5.3 High Thinking | | | 96.32% | | 76/100 |
+
+The largest training set improved 2B’s mean reference score by 8.85 points over its 3,000-example control, with a paired 95% interval of +3.56 to +14.41 points. The corresponding 4B gain was 0.34 points, with an interval of −0.57 to +1.23. The three 4B runs differed by only 0.34 points in mean score and by three cases in app admissibility. Distil reevaluated the base separately within each job, so the base results are each run’s aggregate. [Verified native results](results/scale-native.json) · [Paired intervals and source scores](results/scale-paired-intervals.json)
+
+At 10,000 examples, MTS-Dialog was the lowest-scoring slice for both models. Its 25 notes averaged 81.64% for 2B and 94.08% for 4B. On Synthetic Hospital’s 25 notes, the scores were 95.60% and 98.68%. These slices describe the observed source mix. Both models reached two epochs at every training size. [3,000-example losses](results/scale-loss-3000.svg) · [7,000-example losses](results/scale-loss-7000.svg) · [10,000-example losses](results/scale-loss-10000.svg)
+
+![Reference judge score for both models and the teacher, across four held-out sources](results/scale-by-source.svg)
+
+## Why the 3,000-example 4B checkpoint won
+
+The blinded source audit evaluated six checkpoints and the teacher on the same 60 notes. Kimi verified 384 verdicts. The other 36 drafts failed the mechanical gate and counted as unusable. Four verdicts resolved after the fixed formatting reminder. The **3,000-example Qwen3.5-4B** had the fewest critical-error or unusable drafts and the most strict passes. [Selection and native job ID](results/scale-selection.json) · [Complete blinded audit](results/scale-audit-summary.json)
+
+| Model | Training pairs | Strict passes | Confirmed critical-error cases | Unusable drafts | Critical error or unusable |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Qwen3.5-4B | 3,000 | 52/60 | 6/60 | 0/60 | 6/60 |
+| Qwen3.5-4B | 7,000 | 47/60 | 9/60 | 0/60 | 9/60 |
+| Qwen3.5-4B | 10,000 | 45/60 | 11/58 | 2/60 | 13/60 |
+| Qwen3.5-2B | 3,000 | 20/60 | 18/53 | 7/60 | 25/60 |
+| Qwen3.5-2B | 7,000 | 31/60 | 12/50 | 10/60 | 22/60 |
+| Qwen3.5-2B | 10,000 | 31/60 | 17/56 | 4/60 | 21/60 |
+| GLM 5.3 High Thinking | | 36/60 | 2/47 | 13/60 | 15/60 |
+
+![Reference judge scores and blinded source outcomes across the three training sizes](results/scale-comparison.svg)
+
+Judge scores and source review point in different directions for 4B. Its reference score rose by 0.34 points from 3,000 to 10,000 examples, while its combined error count moved from 6 to 13. The 10,000-example 2B improved from 20 to 31 strict passes over its 3,000-example control. Each size used a single training run, and the added examples changed the source mix. The experiment identifies the best tested checkpoint on this benchmark.
+
+In one synthetic MedDeID note, the teacher preserved that the patient had taken their prescribed inhaler inconsistently in recent weeks. The winning checkpoint omitted that medication-status fact. In total, two of its 60 reports omitted a critical fact and four contained a material unsupported claim. This audit is based on AI review of the supplied notes. [Audited error counts by distinction and source](results/scale-audit-summary.json)
 
 ## Separate actor-dialogue panel
 
@@ -106,4 +142,4 @@ The same mechanical check accepted 18 of the first 20 High Thinking outputs on a
 
 ## Publication status
 
-The initial 200-note comparison and its blinded ranking are verified. The six fresh-holdout runs use cloud evaluations for checkpoint selection. The selected prose checkpoint's on-device performance is unmeasured in this study. [Evidence ledger](evidence-ledger.md) · [Figure plan](chart-plan.md)
+The initial 200-note comparison and the matched 100-note cloud study are complete. Checkpoint selection uses the fixed 60-note blinded audit. On-device latency and RAM for the selected prose checkpoint are outside this study’s scope. [Evidence ledger](evidence-ledger.md) · [Figure plan](chart-plan.md)

@@ -1,0 +1,199 @@
+{
+  "metric": "llm-as-a-judge",
+  "test_notes": 100,
+  "source_counts": {
+    "meddeid": 25,
+    "mts_dialog": 25,
+    "synthea_native": 25,
+    "synthetic_hospital": 25
+  },
+  "source_mean_scores": {
+    "meddeid": {
+      "scale-10000-qwen3p5-2b": 0.9295999999999998,
+      "scale-10000-qwen3p5-4b": 0.9867999999999999,
+      "scale-3000-qwen3p5-2b": 0.8164,
+      "scale-3000-qwen3p5-4b": 0.9788,
+      "scale-7000-qwen3p5-2b": 0.9332,
+      "scale-7000-qwen3p5-4b": 0.9915999999999999,
+      "scale-teacher": 0.97
+    },
+    "mts_dialog": {
+      "scale-10000-qwen3p5-2b": 0.8164,
+      "scale-10000-qwen3p5-4b": 0.9408,
+      "scale-3000-qwen3p5-2b": 0.7867999999999999,
+      "scale-3000-qwen3p5-4b": 0.9311999999999999,
+      "scale-7000-qwen3p5-2b": 0.7660000000000001,
+      "scale-7000-qwen3p5-4b": 0.9124,
+      "scale-teacher": 0.9547999999999999
+    },
+    "synthea_native": {
+      "scale-10000-qwen3p5-2b": 0.9488,
+      "scale-10000-qwen3p5-4b": 0.9743999999999999,
+      "scale-3000-qwen3p5-2b": 0.8216,
+      "scale-3000-qwen3p5-4b": 0.9719999999999999,
+      "scale-7000-qwen3p5-2b": 0.8588000000000001,
+      "scale-7000-qwen3p5-4b": 0.986,
+      "scale-teacher": 0.9411999999999999
+    },
+    "synthetic_hospital": {
+      "scale-10000-qwen3p5-2b": 0.956,
+      "scale-10000-qwen3p5-4b": 0.9867999999999999,
+      "scale-3000-qwen3p5-2b": 0.8719999999999999,
+      "scale-3000-qwen3p5-4b": 0.9932,
+      "scale-7000-qwen3p5-2b": 0.9268,
+      "scale-7000-qwen3p5-4b": 0.9936,
+      "scale-teacher": 0.9868000000000001
+    }
+  },
+  "paired_changes": [
+    {
+      "left": "scale-teacher",
+      "right": "scale-3000-qwen3p5-4b",
+      "delta_pp": 0.5599999999999998,
+      "interval_95_pp": [
+        -1.43,
+        3.1800000000000006
+      ],
+      "higher": 25,
+      "lower": 33,
+      "tied": 42
+    },
+    {
+      "left": "scale-teacher",
+      "right": "scale-3000-qwen3p5-2b",
+      "delta_pp": -13.9,
+      "interval_95_pp": [
+        -19.79,
+        -8.499750000000004
+      ],
+      "higher": 16,
+      "lower": 65,
+      "tied": 19
+    },
+    {
+      "left": "scale-teacher",
+      "right": "scale-7000-qwen3p5-4b",
+      "delta_pp": 0.7700000000000001,
+      "interval_95_pp": [
+        -1.2999999999999998,
+        3.39
+      ],
+      "higher": 28,
+      "lower": 24,
+      "tied": 48
+    },
+    {
+      "left": "scale-teacher",
+      "right": "scale-7000-qwen3p5-2b",
+      "delta_pp": -9.2,
+      "interval_95_pp": [
+        -13.490499999999999,
+        -5.31
+      ],
+      "higher": 15,
+      "lower": 56,
+      "tied": 29
+    },
+    {
+      "left": "scale-teacher",
+      "right": "scale-10000-qwen3p5-4b",
+      "delta_pp": 0.9,
+      "interval_95_pp": [
+        -1.1499999999999995,
+        3.510249999999996
+      ],
+      "higher": 28,
+      "lower": 22,
+      "tied": 50
+    },
+    {
+      "left": "scale-teacher",
+      "right": "scale-10000-qwen3p5-2b",
+      "delta_pp": -5.05,
+      "interval_95_pp": [
+        -8.91025,
+        -1.3199999999999994
+      ],
+      "higher": 22,
+      "lower": 49,
+      "tied": 29
+    },
+    {
+      "left": "scale-3000-qwen3p5-4b",
+      "right": "scale-7000-qwen3p5-4b",
+      "delta_pp": 0.20999999999999996,
+      "interval_95_pp": [
+        -0.6800000000000006,
+        1.0899999999999996
+      ],
+      "higher": 29,
+      "lower": 19,
+      "tied": 52
+    },
+    {
+      "left": "scale-7000-qwen3p5-4b",
+      "right": "scale-10000-qwen3p5-4b",
+      "delta_pp": 0.13000000000000023,
+      "interval_95_pp": [
+        -0.7599999999999997,
+        0.960000000000001
+      ],
+      "higher": 22,
+      "lower": 21,
+      "tied": 57
+    },
+    {
+      "left": "scale-3000-qwen3p5-4b",
+      "right": "scale-10000-qwen3p5-4b",
+      "delta_pp": 0.34000000000000014,
+      "interval_95_pp": [
+        -0.5700000000000001,
+        1.2300000000000002
+      ],
+      "higher": 25,
+      "lower": 18,
+      "tied": 57
+    },
+    {
+      "left": "scale-3000-qwen3p5-2b",
+      "right": "scale-7000-qwen3p5-2b",
+      "delta_pp": 4.700000000000002,
+      "interval_95_pp": [
+        -0.86,
+        10.5
+      ],
+      "higher": 49,
+      "lower": 34,
+      "tied": 17
+    },
+    {
+      "left": "scale-7000-qwen3p5-2b",
+      "right": "scale-10000-qwen3p5-2b",
+      "delta_pp": 4.1499999999999995,
+      "interval_95_pp": [
+        -0.8499999999999998,
+        9.37
+      ],
+      "higher": 42,
+      "lower": 31,
+      "tied": 27
+    },
+    {
+      "left": "scale-3000-qwen3p5-2b",
+      "right": "scale-10000-qwen3p5-2b",
+      "delta_pp": 8.85,
+      "interval_95_pp": [
+        3.560000000000001,
+        14.41
+      ],
+      "higher": 55,
+      "lower": 25,
+      "tied": 20
+    }
+  ],
+  "resamples": 10000,
+  "seed": 29112026,
+  "method": "Right minus left in percentage points. Resample paired families within each source. Marginal 95% percentile intervals reflect case variation conditional on these runs and judge.",
+  "native_certificate_sha256": "12dc984992ae5ded19c327a9b3c0b2c217c082efc80a273b6a5636910be91c51",
+  "private_details_sha256": "eb9b4f9637c58a8dbb7412ff495b634c368d56e55f5e149a8a4d2083d78cfe01"
+}

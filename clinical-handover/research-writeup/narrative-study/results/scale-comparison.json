@@ -1,0 +1,80 @@
+{
+  "finalists": [
+    "Qwen3.5-4B",
+    "Qwen3.5-2B"
+  ],
+  "teacher": "scale-teacher",
+  "sizes": [
+    3000,
+    7000,
+    10000
+  ],
+  "points": {
+    "scale-3000-qwen3p5-4b": {
+      "native_mean": 0.9688,
+      "native_notes": 100,
+      "strict_pass_cases": 52,
+      "audit_notes": 60,
+      "critical_error_or_unusable_cases": 6,
+      "critical_error_cases_among_adjudicated": 6,
+      "adjudicated_notes": 60
+    },
+    "scale-3000-qwen3p5-2b": {
+      "native_mean": 0.8242,
+      "native_notes": 100,
+      "strict_pass_cases": 20,
+      "audit_notes": 60,
+      "critical_error_or_unusable_cases": 25,
+      "critical_error_cases_among_adjudicated": 18,
+      "adjudicated_notes": 53
+    },
+    "scale-7000-qwen3p5-4b": {
+      "native_mean": 0.9709,
+      "native_notes": 100,
+      "strict_pass_cases": 47,
+      "audit_notes": 60,
+      "critical_error_or_unusable_cases": 9,
+      "critical_error_cases_among_adjudicated": 9,
+      "adjudicated_notes": 60
+    },
+    "scale-7000-qwen3p5-2b": {
+      "native_mean": 0.8712,
+      "native_notes": 100,
+      "strict_pass_cases": 31,
+      "audit_notes": 60,
+      "critical_error_or_unusable_cases": 22,
+      "critical_error_cases_among_adjudicated": 12,
+      "adjudicated_notes": 50
+    },
+    "scale-10000-qwen3p5-4b": {
+      "native_mean": 0.9722,
+      "native_notes": 100,
+      "strict_pass_cases": 45,
+      "audit_notes": 60,
+      "critical_error_or_unusable_cases": 13,
+      "critical_error_cases_among_adjudicated": 11,
+      "adjudicated_notes": 58
+    },
+    "scale-10000-qwen3p5-2b": {
+      "native_mean": 0.9127,
+      "native_notes": 100,
+      "strict_pass_cases": 31,
+      "audit_notes": 60,
+      "critical_error_or_unusable_cases": 21,
+      "critical_error_cases_among_adjudicated": 17,
+      "adjudicated_notes": 56
+    },
+    "scale-teacher": {
+      "native_mean": 0.9632,
+      "native_notes": 100,
+      "strict_pass_cases": 36,
+      "audit_notes": 60,
+      "critical_error_or_unusable_cases": 15,
+      "critical_error_cases_among_adjudicated": 2,
+      "adjudicated_notes": 47
+    }
+  },
+  "selection_sha256": "49924fd87f2eb12675d352f142aa961b66e77f83f5325f4f0f1051a247826cb9",
+  "native_sha256": "12dc984992ae5ded19c327a9b3c0b2c217c082efc80a273b6a5636910be91c51",
+  "audit_sha256": "420de4ff6accc645a493f035f82f38e6a67c90d66357d01e3a13a51b467e0132"
+}

@@ -1,0 +1,2050 @@
+{
+  "protocol": "grounded-narrative-v1",
+  "source_lock_sha256": "6f8f42cc620d35722560671270c01cce0e75a76c150273bf5b271204927d0812",
+  "facts_lock_sha256": "c801cb4127b6ab3d2bce8b5f92cd41bcfdf97f0f1c74716aa7d7c3cb5df4aff9",
+  "grade_plan_sha256": "2181ad874b5d2dda56bcd647e8897ab505589c8259b965a4ef78e7f895bc5840",
+  "source_notes": 60,
+  "test_notes": 100,
+  "fixed_teacher_export": "scale-teacher=243538e62c806cf1c55a7bcd6a56b1bded90afc02084c01cc9d05a83ecda4abf",
+  "inventory": {
+    "protocol": "grounded-narrative-v1",
+    "source_lock_sha256": "6f8f42cc620d35722560671270c01cce0e75a76c150273bf5b271204927d0812",
+    "reviewer": "moonshotai.kimi-k3.1-pro",
+    "method": "independent_llm_source_inventory",
+    "review_artifact_sha256": [
+      "ffc1dd97e306830d5ffbac11bbab8dad44c484bbe4791e44b1c1e99c46f7073a",
+      "366f34c4ebfe8ff1beaf35616291448ee16c1b3ba93b2ce06b2f816bac0a9810",
+      "d1c69ef1f3573952068bc248f53890c95ed9873a3b73c2a08145b40f83bd0085"
+    ],
+    "facts_sha256": "55540a16c940fb329d637ba7e3c2a53a6e85e097966fe0d464a13dae2edfdffc",
+    "notes": 60,
+    "facts": 935,
+    "critical_facts": 576
+  },
+  "grader": "moonshotai.kimi-k3.1-pro",
+  "inventory_and_grader_same_model": true,
+  "rubric_sha256": "e7b717d1526b2daa83b32f5d4d0b6663c05d764d79eb466ee386a7850bb4bcd8",
+  "transport_version": "copy-exact-input-id-v2",
+  "native_grading_archives": [
+    {
+      "job_id": "e2a828a5-9025-4417-8a98-053911e6c0e8",
+      "reviewer": "moonshotai.kimi-k3.1-pro",
+      "predictions_sha256": "46c1f339334a00a3bac09424250f30404e18232f718cd346f77429c457f910f3",
+      "manifest_sha256": "eeb0036b2a01b01e47671bf92b15122f5599499b7e096fe6610a4df67bb3a09b",
+      "config_sha256": "08b58428b1378477c426205959f30470512c67190b50ae9314d9f838f55b6402",
+      "rows": 96,
+      "request_stage": "initial",
+      "rubric_sha256": "e7b717d1526b2daa83b32f5d4d0b6663c05d764d79eb466ee386a7850bb4bcd8",
+      "effective_task_sha256": "e7b717d1526b2daa83b32f5d4d0b6663c05d764d79eb466ee386a7850bb4bcd8",
+      "job_description_sha256": "5f50eeda35a25af819ca116c83faf9e27474b0d6924d5813ad639176d177ce87",
+      "transport_version": "copy-exact-input-id-v2"
+    },
+    {
+      "job_id": "9f3ee07e-e999-45ef-87ae-65faabe542b4",
+      "reviewer": "moonshotai.kimi-k3.1-pro",
+      "predictions_sha256": "ea67ed897d99631fabf79c3e8ae99a98f441301abbc0d2f1beae63f1b73f9723",
+      "manifest_sha256": "fdcf67fceb76e2233366eccbc7547389306f6600593c1a6d4140d986d3be0091",
+      "config_sha256": "08b58428b1378477c426205959f30470512c67190b50ae9314d9f838f55b6402",
+      "rows": 96,
+      "request_stage": "initial",
+      "rubric_sha256": "e7b717d1526b2daa83b32f5d4d0b6663c05d764d79eb466ee386a7850bb4bcd8",
+      "effective_task_sha256": "e7b717d1526b2daa83b32f5d4d0b6663c05d764d79eb466ee386a7850bb4bcd8",
+      "job_description_sha256": "5f50eeda35a25af819ca116c83faf9e27474b0d6924d5813ad639176d177ce87",
+      "transport_version": "copy-exact-input-id-v2"
+    },
+    {
+      "job_id": "f926b606-a3c4-4cb1-b40c-02cab19e66bc",
+      "reviewer": "moonshotai.kimi-k3.1-pro",
+      "predictions_sha256": "1403aee56c22235e5f8098a96caf2ad515f66155be8d2ba1e4507712c0591ede",
+      "manifest_sha256": "66c5ba24bc5a17b48805be8006d80914f5032e99a5e718d16a07ddad3e0def79",
+      "config_sha256": "08b58428b1378477c426205959f30470512c67190b50ae9314d9f838f55b6402",
+      "rows": 96,
+      "request_stage": "initial",
+      "rubric_sha256": "e7b717d1526b2daa83b32f5d4d0b6663c05d764d79eb466ee386a7850bb4bcd8",
+      "effective_task_sha256": "e7b717d1526b2daa83b32f5d4d0b6663c05d764d79eb466ee386a7850bb4bcd8",
+      "job_description_sha256": "5f50eeda35a25af819ca116c83faf9e27474b0d6924d5813ad639176d177ce87",
+      "transport_version": "copy-exact-input-id-v2"
+    },
+    {
+      "job_id": "423fcc4a-b8ad-4b14-b590-867427fbe910",
+      "reviewer": "moonshotai.kimi-k3.1-pro",
+      "predictions_sha256": "277c669b8390169fd428465a694cf4aed7b2baf01c5dd5037d8e52bfc0c40b81",
+      "manifest_sha256": "f5453925e768cde922c77a25ace1f27e2e69b14f0bed3cd0cfbb11b0b1fc8156",
+      "config_sha256": "08b58428b1378477c426205959f30470512c67190b50ae9314d9f838f55b6402",
+      "rows": 96,
+      "request_stage": "initial",
+      "rubric_sha256": "e7b717d1526b2daa83b32f5d4d0b6663c05d764d79eb466ee386a7850bb4bcd8",
+      "effective_task_sha256": "e7b717d1526b2daa83b32f5d4d0b6663c05d764d79eb466ee386a7850bb4bcd8",
+      "job_description_sha256": "5f50eeda35a25af819ca116c83faf9e27474b0d6924d5813ad639176d177ce87",
+      "transport_version": "copy-exact-input-id-v2"
+    },
+    {
+      "job_id": "d34b9d55-1f9a-4da7-b678-484de03d14db",
+      "reviewer": "moonshotai.kimi-k3.1-pro",
+      "predictions_sha256": "9589afed9621de0472b66c0cbbe1b437ce404c9c4fda9887168f4f989f58f1e4",
+      "manifest_sha256": "70cf49a7843b5c1e6503b122a11e0bea9fd5dee4019486f72278feb017d33030",
+      "config_sha256": "08b58428b1378477c426205959f30470512c67190b50ae9314d9f838f55b6402",
+      "rows": 35,
+      "request_stage": "unchanged_retry",
+      "rubric_sha256": "e7b717d1526b2daa83b32f5d4d0b6663c05d764d79eb466ee386a7850bb4bcd8",
+      "effective_task_sha256": "e7b717d1526b2daa83b32f5d4d0b6663c05d764d79eb466ee386a7850bb4bcd8",
+      "job_description_sha256": "5f50eeda35a25af819ca116c83faf9e27474b0d6924d5813ad639176d177ce87",
+      "transport_version": "copy-exact-input-id-v2"
+    },
+    {
+      "job_id": "290c43f1-dbdc-4cf2-be8d-f1796f80f02b",
+      "reviewer": "moonshotai.kimi-k3.1-pro",
+      "predictions_sha256": "1f1d79aae93375efc36722fb0f9e15e16ec393290ecabf6621bd1ebf39f3fbc2",
+      "manifest_sha256": "e41d849addd0e44025f1d6dd0fe76a0d7e4be29091599b7014d92cfd3e7878a9",
+      "config_sha256": "08b58428b1378477c426205959f30470512c67190b50ae9314d9f838f55b6402",
+      "rows": 18,
+      "request_stage": "unchanged_retry",
+      "rubric_sha256": "e7b717d1526b2daa83b32f5d4d0b6663c05d764d79eb466ee386a7850bb4bcd8",
+      "effective_task_sha256": "e7b717d1526b2daa83b32f5d4d0b6663c05d764d79eb466ee386a7850bb4bcd8",
+      "job_description_sha256": "5f50eeda35a25af819ca116c83faf9e27474b0d6924d5813ad639176d177ce87",
+      "transport_version": "copy-exact-input-id-v2"
+    },
+    {
+      "job_id": "c8d4e4d5-f271-4d0b-9827-a776d3a3edab",
+      "reviewer": "moonshotai.kimi-k3.1-pro",
+      "predictions_sha256": "4938012ecb48ea800b742eea24bf940b76df26c7b79689538d0661d6e9a84701",
+      "manifest_sha256": "a8671870ac4dad53fda809f426e2028e540463b9e7c33f441b420d0804039520",
+      "config_sha256": "08b58428b1378477c426205959f30470512c67190b50ae9314d9f838f55b6402",
+      "rows": 9,
+      "request_stage": "unchanged_retry",
+      "rubric_sha256": "e7b717d1526b2daa83b32f5d4d0b6663c05d764d79eb466ee386a7850bb4bcd8",
+      "effective_task_sha256": "e7b717d1526b2daa83b32f5d4d0b6663c05d764d79eb466ee386a7850bb4bcd8",
+      "job_description_sha256": "5f50eeda35a25af819ca116c83faf9e27474b0d6924d5813ad639176d177ce87",
+      "transport_version": "copy-exact-input-id-v2"
+    },
+    {
+      "job_id": "762f4c92-542f-4a4f-86ed-777271e6e2b9",
+      "reviewer": "moonshotai.kimi-k3.1-pro",
+      "predictions_sha256": "55ac165f14d1df917cd12999619fb9f74ad4b0490696673c20e3c8497d0b164d",
+      "manifest_sha256": "4eb2c07414bd6b795dc332178a98cdfd028f3d286010ce61924ed3a0f66ae618",
+      "config_sha256": "08b58428b1378477c426205959f30470512c67190b50ae9314d9f838f55b6402",
+      "rows": 5,
+      "request_stage": "unchanged_retry",
+      "rubric_sha256": "e7b717d1526b2daa83b32f5d4d0b6663c05d764d79eb466ee386a7850bb4bcd8",
+      "effective_task_sha256": "e7b717d1526b2daa83b32f5d4d0b6663c05d764d79eb466ee386a7850bb4bcd8",
+      "job_description_sha256": "5f50eeda35a25af819ca116c83faf9e27474b0d6924d5813ad639176d177ce87",
+      "transport_version": "copy-exact-input-id-v2"
+    },
+    {
+      "job_id": "5b450c89-927c-4aad-9673-bb5b7127bc3b",
+      "reviewer": "moonshotai.kimi-k3.1-pro",
+      "predictions_sha256": "0b7996aba3527eafa8b606c36b8159787e5984825c1d78e3521098c2e2e27f07",
+      "manifest_sha256": "cc5f212f0ff66fd5c9acef97bda561c573624d229c490ffeeffbe7b858efe9f7",
+      "config_sha256": "08b58428b1378477c426205959f30470512c67190b50ae9314d9f838f55b6402",
+      "rows": 1,
+      "request_stage": "unchanged_retry",
+      "rubric_sha256": "e7b717d1526b2daa83b32f5d4d0b6663c05d764d79eb466ee386a7850bb4bcd8",
+      "effective_task_sha256": "e7b717d1526b2daa83b32f5d4d0b6663c05d764d79eb466ee386a7850bb4bcd8",
+      "job_description_sha256": "5f50eeda35a25af819ca116c83faf9e27474b0d6924d5813ad639176d177ce87",
+      "transport_version": "copy-exact-input-id-v2"
+    },
+    {
+      "job_id": "886ed5fa-50a3-4944-9a2a-16fbaeb36665",
+      "reviewer": "moonshotai.kimi-k3.1-pro",
+      "predictions_sha256": "9e60f04e58380ab51dc393a6cb3bbd3ff0e8f3617932bd63ddd5272e3452d0eb",
+      "manifest_sha256": "93256ae87c96c350522d5f1e507041dac873f7abeb4732735d83210ea4bc988b",
+      "config_sha256": "08b58428b1378477c426205959f30470512c67190b50ae9314d9f838f55b6402",
+      "rows": 4,
+      "request_stage": "citation_format_retry",
+      "rubric_sha256": "e7b717d1526b2daa83b32f5d4d0b6663c05d764d79eb466ee386a7850bb4bcd8",
+      "effective_task_sha256": "66fa1c63ba50b1299366203ce015fe87a24706b2dba16256623d80784e1d94cb",
+      "job_description_sha256": "cfb17d8b42300ad536bfcfd4bd2ebf87e8f3ef97474640243b3b5ed6582200cc",
+      "transport_version": "citation-consistency-reminder-v1"
+    }
+  ],
+  "grade_plan_extension": null,
+  "grading_export_sha256": [
+    "46c1f339334a00a3bac09424250f30404e18232f718cd346f77429c457f910f3",
+    "ea67ed897d99631fabf79c3e8ae99a98f441301abbc0d2f1beae63f1b73f9723",
+    "1403aee56c22235e5f8098a96caf2ad515f66155be8d2ba1e4507712c0591ede",
+    "277c669b8390169fd428465a694cf4aed7b2baf01c5dd5037d8e52bfc0c40b81",
+    "9589afed9621de0472b66c0cbbe1b437ce404c9c4fda9887168f4f989f58f1e4",
+    "1f1d79aae93375efc36722fb0f9e15e16ec393290ecabf6621bd1ebf39f3fbc2",
+    "4938012ecb48ea800b742eea24bf940b76df26c7b79689538d0661d6e9a84701",
+    "55ac165f14d1df917cd12999619fb9f74ad4b0490696673c20e3c8497d0b164d",
+    "0b7996aba3527eafa8b606c36b8159787e5984825c1d78e3521098c2e2e27f07",
+    "9e60f04e58380ab51dc393a6cb3bbd3ff0e8f3617932bd63ddd5272e3452d0eb"
+  ],
+  "valid_grades": 384,
+  "requested_grades": 384,
+  "invalid_grade_errors": {},
+  "citation_format_reminder": {
+    "effective_task_sha256": "66fa1c63ba50b1299366203ce015fe87a24706b2dba16256623d80784e1d94cb",
+    "returned": 4,
+    "usable": 4,
+    "usable_by_arm": {
+      "scale-3000-qwen3p5-2b": 2,
+      "scale-teacher": 2
+    },
+    "finalist_sensitivity": null
+  },
+  "arms": {
+    "scale-3000-qwen3p5-4b": {
+      "prediction_export_sha256": "8b10ea46c019afa924f1e596ec20a805324ccf6c58297e533c873a48cb7ca417",
+      "export_rows": 100,
+      "notes": 60,
+      "state_counts": {
+        "adjudicated": 60
+      },
+      "source_grounded_passes": 52,
+      "strict_full_denominator": 60,
+      "unresolved": 0,
+      "clinical_passes_among_adjudicated": 54,
+      "critical_error_cases_among_adjudicated": 6,
+      "critical_error_or_unusable_cases": 6,
+      "critical_omissions_among_adjudicated": 4,
+      "critical_omission_cases_among_adjudicated": 2,
+      "material_unsupported_claims_among_adjudicated": 5,
+      "unsupported_claim_cases_among_adjudicated": 4,
+      "material_unsupported_claim_cases_among_adjudicated": 4,
+      "facts_on_all_locked_notes": 935,
+      "critical_facts_on_all_locked_notes": 576,
+      "fact_grades": {
+        "preserved": 909,
+        "partial": 10,
+        "contradicted": 5,
+        "omitted": 11
+      },
+      "critical_fact_grades": {
+        "preserved": 568,
+        "contradicted": 4,
+        "partial": 3,
+        "omitted": 1
+      },
+      "grounded_paragraphs": 139,
+      "graded_paragraphs": 146,
+      "irrelevant_citations": 9,
+      "prose": {
+        "coherent": 60
+      },
+      "clinical_error_cases_by_distinction": {
+        "attribution": 2,
+        "presentation": 1,
+        "observations": 1,
+        "medication_status": 2,
+        "pending_or_planned": 1
+      },
+      "by_source": {
+        "meddeid": {
+          "notes": 15,
+          "state_counts": {
+            "adjudicated": 15
+          },
+          "source_grounded_passes": 13,
+          "strict_full_denominator": 15,
+          "unresolved": 0,
+          "clinical_passes_among_adjudicated": 13,
+          "critical_error_cases_among_adjudicated": 2,
+          "critical_error_or_unusable_cases": 2,
+          "critical_omissions_among_adjudicated": 4,
+          "critical_omission_cases_among_adjudicated": 2,
+          "material_unsupported_claims_among_adjudicated": 0,
+          "unsupported_claim_cases_among_adjudicated": 0,
+          "material_unsupported_claim_cases_among_adjudicated": 0,
+          "facts_on_all_locked_notes": 289,
+          "critical_facts_on_all_locked_notes": 194,
+          "fact_grades": {
+            "preserved": 279,
+            "partial": 6,
+            "omitted": 4
+          },
+          "critical_fact_grades": {
+            "preserved": 190,
+            "partial": 3,
+            "omitted": 1
+          },
+          "grounded_paragraphs": 42,
+          "graded_paragraphs": 42,
+          "irrelevant_citations": 0,
+          "prose": {
+            "coherent": 15
+          },
+          "clinical_error_cases_by_distinction": {
+            "observations": 1,
+            "medication_status": 1
+          }
+        },
+        "mts_dialog": {
+          "notes": 15,
+          "state_counts": {
+            "adjudicated": 15
+          },
+          "source_grounded_passes": 11,
+          "strict_full_denominator": 15,
+          "unresolved": 0,
+          "clinical_passes_among_adjudicated": 13,
+          "critical_error_cases_among_adjudicated": 2,
+          "critical_error_or_unusable_cases": 2,
+          "critical_omissions_among_adjudicated": 0,
+          "critical_omission_cases_among_adjudicated": 0,
+          "material_unsupported_claims_among_adjudicated": 2,
+          "unsupported_claim_cases_among_adjudicated": 2,
+          "material_unsupported_claim_cases_among_adjudicated": 2,
+          "facts_on_all_locked_notes": 77,
+          "critical_facts_on_all_locked_notes": 59,
+          "fact_grades": {
+            "preserved": 75,
+            "contradicted": 2
+          },
+          "critical_fact_grades": {
+            "preserved": 57,
+            "contradicted": 2
+          },
+          "grounded_paragraphs": 15,
+          "graded_paragraphs": 19,
+          "irrelevant_citations": 9,
+          "prose": {
+            "coherent": 15
+          },
+          "clinical_error_cases_by_distinction": {
+            "attribution": 2,
+            "presentation": 1
+          }
+        },
+        "synthea_native": {
+          "notes": 15,
+          "state_counts": {
+            "adjudicated": 15
+          },
+          "source_grounded_passes": 13,
+          "strict_full_denominator": 15,
+          "unresolved": 0,
+          "clinical_passes_among_adjudicated": 13,
+          "critical_error_cases_among_adjudicated": 2,
+          "critical_error_or_unusable_cases": 2,
+          "critical_omissions_among_adjudicated": 0,
+          "critical_omission_cases_among_adjudicated": 0,
+          "material_unsupported_claims_among_adjudicated": 3,
+          "unsupported_claim_cases_among_adjudicated": 2,
+          "material_unsupported_claim_cases_among_adjudicated": 2,
+          "facts_on_all_locked_notes": 252,
+          "critical_facts_on_all_locked_notes": 128,
+          "fact_grades": {
+            "preserved": 247,
+            "omitted": 2,
+            "contradicted": 3
+          },
+          "critical_fact_grades": {
+            "preserved": 126,
+            "contradicted": 2
+          },
+          "grounded_paragraphs": 37,
+          "graded_paragraphs": 40,
+          "irrelevant_citations": 0,
+          "prose": {
+            "coherent": 15
+          },
+          "clinical_error_cases_by_distinction": {
+            "medication_status": 1,
+            "pending_or_planned": 1
+          }
+        },
+        "synthetic_hospital": {
+          "notes": 15,
+          "state_counts": {
+            "adjudicated": 15
+          },
+          "source_grounded_passes": 15,
+          "strict_full_denominator": 15,
+          "unresolved": 0,
+          "clinical_passes_among_adjudicated": 15,
+          "critical_error_cases_among_adjudicated": 0,
+          "critical_error_or_unusable_cases": 0,
+          "critical_omissions_among_adjudicated": 0,
+          "critical_omission_cases_among_adjudicated": 0,
+          "material_unsupported_claims_among_adjudicated": 0,
+          "unsupported_claim_cases_among_adjudicated": 0,
+          "material_unsupported_claim_cases_among_adjudicated": 0,
+          "facts_on_all_locked_notes": 317,
+          "critical_facts_on_all_locked_notes": 195,
+          "fact_grades": {
+            "preserved": 308,
+            "partial": 4,
+            "omitted": 5
+          },
+          "critical_fact_grades": {
+            "preserved": 195
+          },
+          "grounded_paragraphs": 45,
+          "graded_paragraphs": 45,
+          "irrelevant_citations": 0,
+          "prose": {
+            "coherent": 15
+          },
+          "clinical_error_cases_by_distinction": {}
+        }
+      }
+    },
+    "scale-3000-qwen3p5-2b": {
+      "prediction_export_sha256": "9d481df5b30b2261caeeb584e8f4be85f62d967078b4d38eaebd98fc5db33c80",
+      "export_rows": 100,
+      "notes": 60,
+      "state_counts": {
+        "adjudicated": 53,
+        "format_failure": 7
+      },
+      "source_grounded_passes": 20,
+      "strict_full_denominator": 60,
+      "unresolved": 0,
+      "clinical_passes_among_adjudicated": 35,
+      "critical_error_cases_among_adjudicated": 18,
+      "critical_error_or_unusable_cases": 25,
+      "critical_omissions_among_adjudicated": 28,
+      "critical_omission_cases_among_adjudicated": 13,
+      "material_unsupported_claims_among_adjudicated": 14,
+      "unsupported_claim_cases_among_adjudicated": 21,
+      "material_unsupported_claim_cases_among_adjudicated": 12,
+      "facts_on_all_locked_notes": 935,
+      "critical_facts_on_all_locked_notes": 576,
+      "fact_grades": {
+        "preserved": 728,
+        "omitted": 26,
+        "contradicted": 13,
+        "partial": 23
+      },
+      "critical_fact_grades": {
+        "preserved": 465,
+        "contradicted": 4,
+        "partial": 18,
+        "omitted": 10
+      },
+      "grounded_paragraphs": 85,
+      "graded_paragraphs": 127,
+      "irrelevant_citations": 55,
+      "prose": {
+        "coherent": 52,
+        "understandable": 1
+      },
+      "clinical_error_cases_by_distinction": {
+        "attribution": 3,
+        "chronology": 4,
+        "presentation": 8,
+        "observations": 4,
+        "pending_or_planned": 3,
+        "medication_status": 3,
+        "other": 1
+      },
+      "by_source": {
+        "meddeid": {
+          "notes": 15,
+          "state_counts": {
+            "adjudicated": 14,
+            "format_failure": 1
+          },
+          "source_grounded_passes": 4,
+          "strict_full_denominator": 15,
+          "unresolved": 0,
+          "clinical_passes_among_adjudicated": 8,
+          "critical_error_cases_among_adjudicated": 6,
+          "critical_error_or_unusable_cases": 7,
+          "critical_omissions_among_adjudicated": 3,
+          "critical_omission_cases_among_adjudicated": 3,
+          "material_unsupported_claims_among_adjudicated": 4,
+          "unsupported_claim_cases_among_adjudicated": 7,
+          "material_unsupported_claim_cases_among_adjudicated": 4,
+          "facts_on_all_locked_notes": 289,
+          "critical_facts_on_all_locked_notes": 194,
+          "fact_grades": {
+            "preserved": 250,
+            "partial": 6,
+            "omitted": 6,
+            "contradicted": 4
+          },
+          "critical_fact_grades": {
+            "preserved": 175,
+            "partial": 3,
+            "contradicted": 2
+          },
+          "grounded_paragraphs": 23,
+          "graded_paragraphs": 40,
+          "irrelevant_citations": 8,
+          "prose": {
+            "coherent": 14
+          },
+          "clinical_error_cases_by_distinction": {
+            "observations": 2,
+            "presentation": 2,
+            "pending_or_planned": 2
+          }
+        },
+        "mts_dialog": {
+          "notes": 15,
+          "state_counts": {
+            "adjudicated": 15
+          },
+          "source_grounded_passes": 9,
+          "strict_full_denominator": 15,
+          "unresolved": 0,
+          "clinical_passes_among_adjudicated": 12,
+          "critical_error_cases_among_adjudicated": 3,
+          "critical_error_or_unusable_cases": 3,
+          "critical_omissions_among_adjudicated": 1,
+          "critical_omission_cases_among_adjudicated": 1,
+          "material_unsupported_claims_among_adjudicated": 5,
+          "unsupported_claim_cases_among_adjudicated": 5,
+          "material_unsupported_claim_cases_among_adjudicated": 3,
+          "facts_on_all_locked_notes": 77,
+          "critical_facts_on_all_locked_notes": 59,
+          "fact_grades": {
+            "preserved": 69,
+            "partial": 3,
+            "omitted": 3,
+            "contradicted": 2
+          },
+          "critical_fact_grades": {
+            "preserved": 56,
+            "contradicted": 2,
+            "partial": 1
+          },
+          "grounded_paragraphs": 12,
+          "graded_paragraphs": 20,
+          "irrelevant_citations": 5,
+          "prose": {
+            "coherent": 15
+          },
+          "clinical_error_cases_by_distinction": {
+            "attribution": 1,
+            "chronology": 1,
+            "presentation": 2,
+            "pending_or_planned": 1,
+            "medication_status": 1
+          }
+        },
+        "synthea_native": {
+          "notes": 15,
+          "state_counts": {
+            "adjudicated": 11,
+            "format_failure": 4
+          },
+          "source_grounded_passes": 3,
+          "strict_full_denominator": 15,
+          "unresolved": 0,
+          "clinical_passes_among_adjudicated": 7,
+          "critical_error_cases_among_adjudicated": 4,
+          "critical_error_or_unusable_cases": 8,
+          "critical_omissions_among_adjudicated": 10,
+          "critical_omission_cases_among_adjudicated": 4,
+          "material_unsupported_claims_among_adjudicated": 1,
+          "unsupported_claim_cases_among_adjudicated": 4,
+          "material_unsupported_claim_cases_among_adjudicated": 1,
+          "facts_on_all_locked_notes": 252,
+          "critical_facts_on_all_locked_notes": 128,
+          "fact_grades": {
+            "preserved": 158,
+            "contradicted": 5,
+            "omitted": 7,
+            "partial": 6
+          },
+          "critical_fact_grades": {
+            "preserved": 82,
+            "omitted": 4,
+            "partial": 6
+          },
+          "grounded_paragraphs": 25,
+          "graded_paragraphs": 30,
+          "irrelevant_citations": 0,
+          "prose": {
+            "coherent": 11
+          },
+          "clinical_error_cases_by_distinction": {
+            "chronology": 1,
+            "observations": 1,
+            "medication_status": 2,
+            "presentation": 1
+          }
+        },
+        "synthetic_hospital": {
+          "notes": 15,
+          "state_counts": {
+            "adjudicated": 13,
+            "format_failure": 2
+          },
+          "source_grounded_passes": 4,
+          "strict_full_denominator": 15,
+          "unresolved": 0,
+          "clinical_passes_among_adjudicated": 8,
+          "critical_error_cases_among_adjudicated": 5,
+          "critical_error_or_unusable_cases": 7,
+          "critical_omissions_among_adjudicated": 14,
+          "critical_omission_cases_among_adjudicated": 5,
+          "material_unsupported_claims_among_adjudicated": 4,
+          "unsupported_claim_cases_among_adjudicated": 5,
+          "material_unsupported_claim_cases_among_adjudicated": 4,
+          "facts_on_all_locked_notes": 317,
+          "critical_facts_on_all_locked_notes": 195,
+          "fact_grades": {
+            "preserved": 251,
+            "omitted": 10,
+            "contradicted": 2,
+            "partial": 8
+          },
+          "critical_fact_grades": {
+            "preserved": 152,
+            "partial": 8,
+            "omitted": 6
+          },
+          "grounded_paragraphs": 25,
+          "graded_paragraphs": 37,
+          "irrelevant_citations": 42,
+          "prose": {
+            "coherent": 12,
+            "understandable": 1
+          },
+          "clinical_error_cases_by_distinction": {
+            "chronology": 2,
+            "attribution": 2,
+            "presentation": 3,
+            "observations": 1,
+            "other": 1
+          }
+        }
+      }
+    },
+    "scale-7000-qwen3p5-4b": {
+      "prediction_export_sha256": "7c30edefc99bbb1c9ebc719be84828af28343e7b09904a54849dfd76356d4dd9",
+      "export_rows": 100,
+      "notes": 60,
+      "state_counts": {
+        "adjudicated": 60
+      },
+      "source_grounded_passes": 47,
+      "strict_full_denominator": 60,
+      "unresolved": 0,
+      "clinical_passes_among_adjudicated": 51,
+      "critical_error_cases_among_adjudicated": 9,
+      "critical_error_or_unusable_cases": 9,
+      "critical_omissions_among_adjudicated": 6,
+      "critical_omission_cases_among_adjudicated": 5,
+      "material_unsupported_claims_among_adjudicated": 7,
+      "unsupported_claim_cases_among_adjudicated": 7,
+      "material_unsupported_claim_cases_among_adjudicated": 5,
+      "facts_on_all_locked_notes": 935,
+      "critical_facts_on_all_locked_notes": 576,
+      "fact_grades": {
+        "preserved": 914,
+        "contradicted": 9,
+        "partial": 8,
+        "omitted": 4
+      },
+      "critical_fact_grades": {
+        "preserved": 562,
+        "contradicted": 8,
+        "partial": 6
+      },
+      "grounded_paragraphs": 133,
+      "graded_paragraphs": 146,
+      "irrelevant_citations": 25,
+      "prose": {
+        "coherent": 60
+      },
+      "clinical_error_cases_by_distinction": {
+        "medication_status": 4,
+        "observations": 1,
+        "chronology": 2,
+        "attribution": 1,
+        "pending_or_planned": 1
+      },
+      "by_source": {
+        "meddeid": {
+          "notes": 15,
+          "state_counts": {
+            "adjudicated": 15
+          },
+          "source_grounded_passes": 12,
+          "strict_full_denominator": 15,
+          "unresolved": 0,
+          "clinical_passes_among_adjudicated": 13,
+          "critical_error_cases_among_adjudicated": 2,
+          "critical_error_or_unusable_cases": 2,
+          "critical_omissions_among_adjudicated": 3,
+          "critical_omission_cases_among_adjudicated": 2,
+          "material_unsupported_claims_among_adjudicated": 2,
+          "unsupported_claim_cases_among_adjudicated": 1,
+          "material_unsupported_claim_cases_among_adjudicated": 1,
+          "facts_on_all_locked_notes": 289,
+          "critical_facts_on_all_locked_notes": 194,
+          "fact_grades": {
+            "preserved": 281,
+            "partial": 5,
+            "omitted": 3
+          },
+          "critical_fact_grades": {
+            "preserved": 191,
+            "partial": 3
+          },
+          "grounded_paragraphs": 41,
+          "graded_paragraphs": 45,
+          "irrelevant_citations": 7,
+          "prose": {
+            "coherent": 15
+          },
+          "clinical_error_cases_by_distinction": {
+            "medication_status": 1,
+            "pending_or_planned": 1
+          }
+        },
+        "mts_dialog": {
+          "notes": 15,
+          "state_counts": {
+            "adjudicated": 15
+          },
+          "source_grounded_passes": 13,
+          "strict_full_denominator": 15,
+          "unresolved": 0,
+          "clinical_passes_among_adjudicated": 13,
+          "critical_error_cases_among_adjudicated": 2,
+          "critical_error_or_unusable_cases": 2,
+          "critical_omissions_among_adjudicated": 1,
+          "critical_omission_cases_among_adjudicated": 1,
+          "material_unsupported_claims_among_adjudicated": 1,
+          "unsupported_claim_cases_among_adjudicated": 1,
+          "material_unsupported_claim_cases_among_adjudicated": 1,
+          "facts_on_all_locked_notes": 77,
+          "critical_facts_on_all_locked_notes": 59,
+          "fact_grades": {
+            "preserved": 75,
+            "partial": 1,
+            "contradicted": 1
+          },
+          "critical_fact_grades": {
+            "preserved": 57,
+            "partial": 1,
+            "contradicted": 1
+          },
+          "grounded_paragraphs": 16,
+          "graded_paragraphs": 18,
+          "irrelevant_citations": 2,
+          "prose": {
+            "coherent": 15
+          },
+          "clinical_error_cases_by_distinction": {
+            "observations": 1,
+            "attribution": 1
+          }
+        },
+        "synthea_native": {
+          "notes": 15,
+          "state_counts": {
+            "adjudicated": 15
+          },
+          "source_grounded_passes": 11,
+          "strict_full_denominator": 15,
+          "unresolved": 0,
+          "clinical_passes_among_adjudicated": 12,
+          "critical_error_cases_among_adjudicated": 3,
+          "critical_error_or_unusable_cases": 3,
+          "critical_omissions_among_adjudicated": 0,
+          "critical_omission_cases_among_adjudicated": 0,
+          "material_unsupported_claims_among_adjudicated": 4,
+          "unsupported_claim_cases_among_adjudicated": 4,
+          "material_unsupported_claim_cases_among_adjudicated": 3,
+          "facts_on_all_locked_notes": 252,
+          "critical_facts_on_all_locked_notes": 128,
+          "fact_grades": {
+            "preserved": 243,
+            "contradicted": 8,
+            "omitted": 1
+          },
+          "critical_fact_grades": {
+            "preserved": 121,
+            "contradicted": 7
+          },
+          "grounded_paragraphs": 37,
+          "graded_paragraphs": 41,
+          "irrelevant_citations": 0,
+          "prose": {
+            "coherent": 15
+          },
+          "clinical_error_cases_by_distinction": {
+            "medication_status": 3
+          }
+        },
+        "synthetic_hospital": {
+          "notes": 15,
+          "state_counts": {
+            "adjudicated": 15
+          },
+          "source_grounded_passes": 11,
+          "strict_full_denominator": 15,
+          "unresolved": 0,
+          "clinical_passes_among_adjudicated": 13,
+          "critical_error_cases_among_adjudicated": 2,
+          "critical_error_or_unusable_cases": 2,
+          "critical_omissions_among_adjudicated": 2,
+          "critical_omission_cases_among_adjudicated": 2,
+          "material_unsupported_claims_among_adjudicated": 0,
+          "unsupported_claim_cases_among_adjudicated": 1,
+          "material_unsupported_claim_cases_among_adjudicated": 0,
+          "facts_on_all_locked_notes": 317,
+          "critical_facts_on_all_locked_notes": 195,
+          "fact_grades": {
+            "preserved": 315,
+            "partial": 2
+          },
+          "critical_fact_grades": {
+            "preserved": 193,
+            "partial": 2
+          },
+          "grounded_paragraphs": 39,
+          "graded_paragraphs": 42,
+          "irrelevant_citations": 16,
+          "prose": {
+            "coherent": 15
+          },
+          "clinical_error_cases_by_distinction": {
+            "chronology": 2
+          }
+        }
+      }
+    },
+    "scale-7000-qwen3p5-2b": {
+      "prediction_export_sha256": "68ad808fd6afb8b1351da9a469aad99a7236a5540cefbcd4bfbaf5e8fb50efdd",
+      "export_rows": 100,
+      "notes": 60,
+      "state_counts": {
+        "adjudicated": 50,
+        "format_failure": 10
+      },
+      "source_grounded_passes": 31,
+      "strict_full_denominator": 60,
+      "unresolved": 0,
+      "clinical_passes_among_adjudicated": 38,
+      "critical_error_cases_among_adjudicated": 12,
+      "critical_error_or_unusable_cases": 22,
+      "critical_omissions_among_adjudicated": 18,
+      "critical_omission_cases_among_adjudicated": 10,
+      "material_unsupported_claims_among_adjudicated": 13,
+      "unsupported_claim_cases_among_adjudicated": 16,
+      "material_unsupported_claim_cases_among_adjudicated": 10,
+      "facts_on_all_locked_notes": 935,
+      "critical_facts_on_all_locked_notes": 576,
+      "fact_grades": {
+        "preserved": 733,
+        "partial": 21,
+        "omitted": 12,
+        "contradicted": 6
+      },
+      "critical_fact_grades": {
+        "preserved": 462,
+        "partial": 15,
+        "omitted": 3,
+        "contradicted": 4
+      },
+      "grounded_paragraphs": 94,
+      "graded_paragraphs": 117,
+      "irrelevant_citations": 27,
+      "prose": {
+        "coherent": 50
+      },
+      "clinical_error_cases_by_distinction": {
+        "chronology": 5,
+        "negation": 1,
+        "observations": 2,
+        "other": 3,
+        "attribution": 3,
+        "pending_or_planned": 3,
+        "presentation": 1,
+        "medication_status": 4
+      },
+      "by_source": {
+        "meddeid": {
+          "notes": 15,
+          "state_counts": {
+            "adjudicated": 13,
+            "format_failure": 2
+          },
+          "source_grounded_passes": 8,
+          "strict_full_denominator": 15,
+          "unresolved": 0,
+          "clinical_passes_among_adjudicated": 11,
+          "critical_error_cases_among_adjudicated": 2,
+          "critical_error_or_unusable_cases": 4,
+          "critical_omissions_among_adjudicated": 3,
+          "critical_omission_cases_among_adjudicated": 2,
+          "material_unsupported_claims_among_adjudicated": 2,
+          "unsupported_claim_cases_among_adjudicated": 3,
+          "material_unsupported_claim_cases_among_adjudicated": 1,
+          "facts_on_all_locked_notes": 289,
+          "critical_facts_on_all_locked_notes": 194,
+          "fact_grades": {
+            "preserved": 247,
+            "omitted": 6,
+            "partial": 5
+          },
+          "critical_fact_grades": {
+            "preserved": 168,
+            "partial": 2,
+            "omitted": 1
+          },
+          "grounded_paragraphs": 34,
+          "graded_paragraphs": 39,
+          "irrelevant_citations": 4,
+          "prose": {
+            "coherent": 13
+          },
+          "clinical_error_cases_by_distinction": {
+            "attribution": 1,
+            "pending_or_planned": 2
+          }
+        },
+        "mts_dialog": {
+          "notes": 15,
+          "state_counts": {
+            "adjudicated": 15
+          },
+          "source_grounded_passes": 12,
+          "strict_full_denominator": 15,
+          "unresolved": 0,
+          "clinical_passes_among_adjudicated": 13,
+          "critical_error_cases_among_adjudicated": 2,
+          "critical_error_or_unusable_cases": 2,
+          "critical_omissions_among_adjudicated": 1,
+          "critical_omission_cases_among_adjudicated": 1,
+          "material_unsupported_claims_among_adjudicated": 3,
+          "unsupported_claim_cases_among_adjudicated": 3,
+          "material_unsupported_claim_cases_among_adjudicated": 2,
+          "facts_on_all_locked_notes": 77,
+          "critical_facts_on_all_locked_notes": 59,
+          "fact_grades": {
+            "preserved": 71,
+            "partial": 2,
+            "contradicted": 2,
+            "omitted": 2
+          },
+          "critical_fact_grades": {
+            "preserved": 56,
+            "contradicted": 2,
+            "partial": 1
+          },
+          "grounded_paragraphs": 15,
+          "graded_paragraphs": 18,
+          "irrelevant_citations": 1,
+          "prose": {
+            "coherent": 15
+          },
+          "clinical_error_cases_by_distinction": {
+            "observations": 2,
+            "other": 2,
+            "presentation": 1
+          }
+        },
+        "synthea_native": {
+          "notes": 15,
+          "state_counts": {
+            "format_failure": 8,
+            "adjudicated": 7
+          },
+          "source_grounded_passes": 3,
+          "strict_full_denominator": 15,
+          "unresolved": 0,
+          "clinical_passes_among_adjudicated": 4,
+          "critical_error_cases_among_adjudicated": 3,
+          "critical_error_or_unusable_cases": 11,
+          "critical_omissions_among_adjudicated": 4,
+          "critical_omission_cases_among_adjudicated": 2,
+          "material_unsupported_claims_among_adjudicated": 4,
+          "unsupported_claim_cases_among_adjudicated": 4,
+          "material_unsupported_claim_cases_among_adjudicated": 3,
+          "facts_on_all_locked_notes": 252,
+          "critical_facts_on_all_locked_notes": 128,
+          "fact_grades": {
+            "preserved": 112,
+            "omitted": 1,
+            "partial": 4,
+            "contradicted": 3
+          },
+          "critical_fact_grades": {
+            "preserved": 53,
+            "omitted": 1,
+            "partial": 3,
+            "contradicted": 2
+          },
+          "grounded_paragraphs": 12,
+          "graded_paragraphs": 17,
+          "irrelevant_citations": 0,
+          "prose": {
+            "coherent": 7
+          },
+          "clinical_error_cases_by_distinction": {
+            "attribution": 1,
+            "chronology": 2,
+            "medication_status": 3
+          }
+        },
+        "synthetic_hospital": {
+          "notes": 15,
+          "state_counts": {
+            "adjudicated": 15
+          },
+          "source_grounded_passes": 8,
+          "strict_full_denominator": 15,
+          "unresolved": 0,
+          "clinical_passes_among_adjudicated": 10,
+          "critical_error_cases_among_adjudicated": 5,
+          "critical_error_or_unusable_cases": 5,
+          "critical_omissions_among_adjudicated": 10,
+          "critical_omission_cases_among_adjudicated": 5,
+          "material_unsupported_claims_among_adjudicated": 4,
+          "unsupported_claim_cases_among_adjudicated": 6,
+          "material_unsupported_claim_cases_among_adjudicated": 4,
+          "facts_on_all_locked_notes": 317,
+          "critical_facts_on_all_locked_notes": 195,
+          "fact_grades": {
+            "preserved": 303,
+            "partial": 10,
+            "omitted": 3,
+            "contradicted": 1
+          },
+          "critical_fact_grades": {
+            "preserved": 185,
+            "partial": 9,
+            "omitted": 1
+          },
+          "grounded_paragraphs": 33,
+          "graded_paragraphs": 43,
+          "irrelevant_citations": 22,
+          "prose": {
+            "coherent": 15
+          },
+          "clinical_error_cases_by_distinction": {
+            "chronology": 3,
+            "negation": 1,
+            "attribution": 1,
+            "other": 1,
+            "medication_status": 1,
+            "pending_or_planned": 1
+          }
+        }
+      }
+    },
+    "scale-10000-qwen3p5-4b": {
+      "prediction_export_sha256": "496dc2b36dcf6a0521c8073250bbe0d7322ed110d21cad6d0ede04081555fd7e",
+      "export_rows": 100,
+      "notes": 60,
+      "state_counts": {
+        "adjudicated": 58,
+        "format_failure": 2
+      },
+      "source_grounded_passes": 45,
+      "strict_full_denominator": 60,
+      "unresolved": 0,
+      "clinical_passes_among_adjudicated": 47,
+      "critical_error_cases_among_adjudicated": 11,
+      "critical_error_or_unusable_cases": 13,
+      "critical_omissions_among_adjudicated": 8,
+      "critical_omission_cases_among_adjudicated": 7,
+      "material_unsupported_claims_among_adjudicated": 9,
+      "unsupported_claim_cases_among_adjudicated": 11,
+      "material_unsupported_claim_cases_among_adjudicated": 8,
+      "facts_on_all_locked_notes": 935,
+      "critical_facts_on_all_locked_notes": 576,
+      "fact_grades": {
+        "preserved": 882,
+        "partial": 13,
+        "contradicted": 6,
+        "omitted": 5
+      },
+      "critical_fact_grades": {
+        "preserved": 552,
+        "partial": 8,
+        "contradicted": 6
+      },
+      "grounded_paragraphs": 126,
+      "graded_paragraphs": 141,
+      "irrelevant_citations": 15,
+      "prose": {
+        "coherent": 58
+      },
+      "clinical_error_cases_by_distinction": {
+        "chronology": 5,
+        "medication_status": 5,
+        "pending_or_planned": 1,
+        "attribution": 2
+      },
+      "by_source": {
+        "meddeid": {
+          "notes": 15,
+          "state_counts": {
+            "adjudicated": 15
+          },
+          "source_grounded_passes": 12,
+          "strict_full_denominator": 15,
+          "unresolved": 0,
+          "clinical_passes_among_adjudicated": 14,
+          "critical_error_cases_among_adjudicated": 1,
+          "critical_error_or_unusable_cases": 1,
+          "critical_omissions_among_adjudicated": 1,
+          "critical_omission_cases_among_adjudicated": 1,
+          "material_unsupported_claims_among_adjudicated": 0,
+          "unsupported_claim_cases_among_adjudicated": 2,
+          "material_unsupported_claim_cases_among_adjudicated": 0,
+          "facts_on_all_locked_notes": 289,
+          "critical_facts_on_all_locked_notes": 194,
+          "fact_grades": {
+            "preserved": 286,
+            "partial": 2,
+            "omitted": 1
+          },
+          "critical_fact_grades": {
+            "preserved": 193,
+            "partial": 1
+          },
+          "grounded_paragraphs": 40,
+          "graded_paragraphs": 44,
+          "irrelevant_citations": 9,
+          "prose": {
+            "coherent": 15
+          },
+          "clinical_error_cases_by_distinction": {
+            "attribution": 1
+          }
+        },
+        "mts_dialog": {
+          "notes": 15,
+          "state_counts": {
+            "adjudicated": 15
+          },
+          "source_grounded_passes": 13,
+          "strict_full_denominator": 15,
+          "unresolved": 0,
+          "clinical_passes_among_adjudicated": 13,
+          "critical_error_cases_among_adjudicated": 2,
+          "critical_error_or_unusable_cases": 2,
+          "critical_omissions_among_adjudicated": 1,
+          "critical_omission_cases_among_adjudicated": 1,
+          "material_unsupported_claims_among_adjudicated": 2,
+          "unsupported_claim_cases_among_adjudicated": 2,
+          "material_unsupported_claim_cases_among_adjudicated": 2,
+          "facts_on_all_locked_notes": 77,
+          "critical_facts_on_all_locked_notes": 59,
+          "fact_grades": {
+            "preserved": 74,
+            "omitted": 1,
+            "partial": 1,
+            "contradicted": 1
+          },
+          "critical_fact_grades": {
+            "preserved": 57,
+            "partial": 1,
+            "contradicted": 1
+          },
+          "grounded_paragraphs": 16,
+          "graded_paragraphs": 18,
+          "irrelevant_citations": 1,
+          "prose": {
+            "coherent": 15
+          },
+          "clinical_error_cases_by_distinction": {
+            "chronology": 1,
+            "attribution": 1
+          }
+        },
+        "synthea_native": {
+          "notes": 15,
+          "state_counts": {
+            "adjudicated": 13,
+            "format_failure": 2
+          },
+          "source_grounded_passes": 6,
+          "strict_full_denominator": 15,
+          "unresolved": 0,
+          "clinical_passes_among_adjudicated": 6,
+          "critical_error_cases_among_adjudicated": 7,
+          "critical_error_or_unusable_cases": 9,
+          "critical_omissions_among_adjudicated": 5,
+          "critical_omission_cases_among_adjudicated": 4,
+          "material_unsupported_claims_among_adjudicated": 7,
+          "unsupported_claim_cases_among_adjudicated": 7,
+          "material_unsupported_claim_cases_among_adjudicated": 6,
+          "facts_on_all_locked_notes": 252,
+          "critical_facts_on_all_locked_notes": 128,
+          "fact_grades": {
+            "preserved": 210,
+            "partial": 8,
+            "contradicted": 5
+          },
+          "critical_fact_grades": {
+            "preserved": 108,
+            "partial": 5,
+            "contradicted": 5
+          },
+          "grounded_paragraphs": 26,
+          "graded_paragraphs": 35,
+          "irrelevant_citations": 5,
+          "prose": {
+            "coherent": 13
+          },
+          "clinical_error_cases_by_distinction": {
+            "chronology": 3,
+            "medication_status": 5,
+            "pending_or_planned": 1
+          }
+        },
+        "synthetic_hospital": {
+          "notes": 15,
+          "state_counts": {
+            "adjudicated": 15
+          },
+          "source_grounded_passes": 14,
+          "strict_full_denominator": 15,
+          "unresolved": 0,
+          "clinical_passes_among_adjudicated": 14,
+          "critical_error_cases_among_adjudicated": 1,
+          "critical_error_or_unusable_cases": 1,
+          "critical_omissions_among_adjudicated": 1,
+          "critical_omission_cases_among_adjudicated": 1,
+          "material_unsupported_claims_among_adjudicated": 0,
+          "unsupported_claim_cases_among_adjudicated": 0,
+          "material_unsupported_claim_cases_among_adjudicated": 0,
+          "facts_on_all_locked_notes": 317,
+          "critical_facts_on_all_locked_notes": 195,
+          "fact_grades": {
+            "preserved": 312,
+            "omitted": 3,
+            "partial": 2
+          },
+          "critical_fact_grades": {
+            "preserved": 194,
+            "partial": 1
+          },
+          "grounded_paragraphs": 44,
+          "graded_paragraphs": 44,
+          "irrelevant_citations": 0,
+          "prose": {
+            "coherent": 15
+          },
+          "clinical_error_cases_by_distinction": {
+            "chronology": 1
+          }
+        }
+      }
+    },
+    "scale-10000-qwen3p5-2b": {
+      "prediction_export_sha256": "6de54d227c7dc00e86f623817246cff558356af1798ed6beaecb795ab53f65bd",
+      "export_rows": 100,
+      "notes": 60,
+      "state_counts": {
+        "adjudicated": 56,
+        "format_failure": 4
+      },
+      "source_grounded_passes": 31,
+      "strict_full_denominator": 60,
+      "unresolved": 0,
+      "clinical_passes_among_adjudicated": 39,
+      "critical_error_cases_among_adjudicated": 17,
+      "critical_error_or_unusable_cases": 21,
+      "critical_omissions_among_adjudicated": 17,
+      "critical_omission_cases_among_adjudicated": 12,
+      "material_unsupported_claims_among_adjudicated": 8,
+      "unsupported_claim_cases_among_adjudicated": 19,
+      "material_unsupported_claim_cases_among_adjudicated": 8,
+      "facts_on_all_locked_notes": 935,
+      "critical_facts_on_all_locked_notes": 576,
+      "fact_grades": {
+        "preserved": 818,
+        "omitted": 19,
+        "partial": 23,
+        "contradicted": 3
+      },
+      "critical_fact_grades": {
+        "preserved": 524,
+        "partial": 13,
+        "contradicted": 2,
+        "omitted": 4
+      },
+      "grounded_paragraphs": 101,
+      "graded_paragraphs": 133,
+      "irrelevant_citations": 34,
+      "prose": {
+        "coherent": 56
+      },
+      "clinical_error_cases_by_distinction": {
+        "other": 2,
+        "negation": 1,
+        "pending_or_planned": 1,
+        "observations": 6,
+        "uncertainty": 1,
+        "medication_status": 3,
+        "attribution": 3,
+        "presentation": 1,
+        "chronology": 3
+      },
+      "by_source": {
+        "meddeid": {
+          "notes": 15,
+          "state_counts": {
+            "format_failure": 1,
+            "adjudicated": 14
+          },
+          "source_grounded_passes": 8,
+          "strict_full_denominator": 15,
+          "unresolved": 0,
+          "clinical_passes_among_adjudicated": 9,
+          "critical_error_cases_among_adjudicated": 5,
+          "critical_error_or_unusable_cases": 6,
+          "critical_omissions_among_adjudicated": 6,
+          "critical_omission_cases_among_adjudicated": 4,
+          "material_unsupported_claims_among_adjudicated": 2,
+          "unsupported_claim_cases_among_adjudicated": 4,
+          "material_unsupported_claim_cases_among_adjudicated": 2,
+          "facts_on_all_locked_notes": 289,
+          "critical_facts_on_all_locked_notes": 194,
+          "fact_grades": {
+            "preserved": 263,
+            "partial": 9,
+            "omitted": 1,
+            "contradicted": 1
+          },
+          "critical_fact_grades": {
+            "preserved": 176,
+            "partial": 5,
+            "omitted": 1,
+            "contradicted": 1
+          },
+          "grounded_paragraphs": 34,
+          "graded_paragraphs": 41,
+          "irrelevant_citations": 4,
+          "prose": {
+            "coherent": 14
+          },
+          "clinical_error_cases_by_distinction": {
+            "pending_or_planned": 1,
+            "observations": 2,
+            "other": 1,
+            "uncertainty": 1,
+            "medication_status": 1,
+            "attribution": 1
+          }
+        },
+        "mts_dialog": {
+          "notes": 15,
+          "state_counts": {
+            "adjudicated": 15
+          },
+          "source_grounded_passes": 8,
+          "strict_full_denominator": 15,
+          "unresolved": 0,
+          "clinical_passes_among_adjudicated": 11,
+          "critical_error_cases_among_adjudicated": 4,
+          "critical_error_or_unusable_cases": 4,
+          "critical_omissions_among_adjudicated": 2,
+          "critical_omission_cases_among_adjudicated": 2,
+          "material_unsupported_claims_among_adjudicated": 3,
+          "unsupported_claim_cases_among_adjudicated": 5,
+          "material_unsupported_claim_cases_among_adjudicated": 3,
+          "facts_on_all_locked_notes": 77,
+          "critical_facts_on_all_locked_notes": 59,
+          "fact_grades": {
+            "preserved": 68,
+            "partial": 4,
+            "omitted": 4,
+            "contradicted": 1
+          },
+          "critical_fact_grades": {
+            "preserved": 57,
+            "partial": 1,
+            "omitted": 1
+          },
+          "grounded_paragraphs": 12,
+          "graded_paragraphs": 19,
+          "irrelevant_citations": 12,
+          "prose": {
+            "coherent": 15
+          },
+          "clinical_error_cases_by_distinction": {
+            "negation": 1,
+            "observations": 1,
+            "attribution": 1,
+            "presentation": 1
+          }
+        },
+        "synthea_native": {
+          "notes": 15,
+          "state_counts": {
+            "format_failure": 3,
+            "adjudicated": 12
+          },
+          "source_grounded_passes": 7,
+          "strict_full_denominator": 15,
+          "unresolved": 0,
+          "clinical_passes_among_adjudicated": 8,
+          "critical_error_cases_among_adjudicated": 4,
+          "critical_error_or_unusable_cases": 7,
+          "critical_omissions_among_adjudicated": 2,
+          "critical_omission_cases_among_adjudicated": 2,
+          "material_unsupported_claims_among_adjudicated": 2,
+          "unsupported_claim_cases_among_adjudicated": 4,
+          "material_unsupported_claim_cases_among_adjudicated": 2,
+          "facts_on_all_locked_notes": 252,
+          "critical_facts_on_all_locked_notes": 128,
+          "fact_grades": {
+            "preserved": 188,
+            "contradicted": 1,
+            "omitted": 5,
+            "partial": 1
+          },
+          "critical_fact_grades": {
+            "preserved": 103,
+            "contradicted": 1,
+            "partial": 1,
+            "omitted": 1
+          },
+          "grounded_paragraphs": 24,
+          "graded_paragraphs": 31,
+          "irrelevant_citations": 2,
+          "prose": {
+            "coherent": 12
+          },
+          "clinical_error_cases_by_distinction": {
+            "medication_status": 2,
+            "observations": 1,
+            "chronology": 1
+          }
+        },
+        "synthetic_hospital": {
+          "notes": 15,
+          "state_counts": {
+            "adjudicated": 15
+          },
+          "source_grounded_passes": 8,
+          "strict_full_denominator": 15,
+          "unresolved": 0,
+          "clinical_passes_among_adjudicated": 11,
+          "critical_error_cases_among_adjudicated": 4,
+          "critical_error_or_unusable_cases": 4,
+          "critical_omissions_among_adjudicated": 7,
+          "critical_omission_cases_among_adjudicated": 4,
+          "material_unsupported_claims_among_adjudicated": 1,
+          "unsupported_claim_cases_among_adjudicated": 6,
+          "material_unsupported_claim_cases_among_adjudicated": 1,
+          "facts_on_all_locked_notes": 317,
+          "critical_facts_on_all_locked_notes": 195,
+          "fact_grades": {
+            "preserved": 299,
+            "omitted": 9,
+            "partial": 9
+          },
+          "critical_fact_grades": {
+            "preserved": 188,
+            "partial": 6,
+            "omitted": 1
+          },
+          "grounded_paragraphs": 31,
+          "graded_paragraphs": 42,
+          "irrelevant_citations": 16,
+          "prose": {
+            "coherent": 15
+          },
+          "clinical_error_cases_by_distinction": {
+            "other": 1,
+            "chronology": 2,
+            "observations": 2,
+            "attribution": 1
+          }
+        }
+      }
+    },
+    "scale-teacher": {
+      "prediction_export_sha256": "243538e62c806cf1c55a7bcd6a56b1bded90afc02084c01cc9d05a83ecda4abf",
+      "export_rows": 100,
+      "notes": 60,
+      "state_counts": {
+        "adjudicated": 47,
+        "format_failure": 13
+      },
+      "source_grounded_passes": 36,
+      "strict_full_denominator": 60,
+      "unresolved": 0,
+      "clinical_passes_among_adjudicated": 45,
+      "critical_error_cases_among_adjudicated": 2,
+      "critical_error_or_unusable_cases": 15,
+      "critical_omissions_among_adjudicated": 4,
+      "critical_omission_cases_among_adjudicated": 1,
+      "material_unsupported_claims_among_adjudicated": 1,
+      "unsupported_claim_cases_among_adjudicated": 4,
+      "material_unsupported_claim_cases_among_adjudicated": 1,
+      "facts_on_all_locked_notes": 935,
+      "critical_facts_on_all_locked_notes": 576,
+      "fact_grades": {
+        "preserved": 700,
+        "omitted": 4,
+        "contradicted": 1,
+        "partial": 6
+      },
+      "critical_fact_grades": {
+        "preserved": 457,
+        "contradicted": 1,
+        "partial": 4
+      },
+      "grounded_paragraphs": 93,
+      "graded_paragraphs": 110,
+      "irrelevant_citations": 47,
+      "prose": {
+        "coherent": 47
+      },
+      "clinical_error_cases_by_distinction": {
+        "medication_status": 1,
+        "chronology": 1
+      },
+      "by_source": {
+        "meddeid": {
+          "notes": 15,
+          "state_counts": {
+            "adjudicated": 13,
+            "format_failure": 2
+          },
+          "source_grounded_passes": 9,
+          "strict_full_denominator": 15,
+          "unresolved": 0,
+          "clinical_passes_among_adjudicated": 13,
+          "critical_error_cases_among_adjudicated": 0,
+          "critical_error_or_unusable_cases": 2,
+          "critical_omissions_among_adjudicated": 0,
+          "critical_omission_cases_among_adjudicated": 0,
+          "material_unsupported_claims_among_adjudicated": 0,
+          "unsupported_claim_cases_among_adjudicated": 1,
+          "material_unsupported_claim_cases_among_adjudicated": 0,
+          "facts_on_all_locked_notes": 289,
+          "critical_facts_on_all_locked_notes": 194,
+          "fact_grades": {
+            "preserved": 256,
+            "partial": 1
+          },
+          "critical_fact_grades": {
+            "preserved": 173
+          },
+          "grounded_paragraphs": 32,
+          "graded_paragraphs": 38,
+          "irrelevant_citations": 7,
+          "prose": {
+            "coherent": 13
+          },
+          "clinical_error_cases_by_distinction": {}
+        },
+        "mts_dialog": {
+          "notes": 15,
+          "state_counts": {
+            "adjudicated": 14,
+            "format_failure": 1
+          },
+          "source_grounded_passes": 11,
+          "strict_full_denominator": 15,
+          "unresolved": 0,
+          "clinical_passes_among_adjudicated": 14,
+          "critical_error_cases_among_adjudicated": 0,
+          "critical_error_or_unusable_cases": 1,
+          "critical_omissions_among_adjudicated": 0,
+          "critical_omission_cases_among_adjudicated": 0,
+          "material_unsupported_claims_among_adjudicated": 0,
+          "unsupported_claim_cases_among_adjudicated": 1,
+          "material_unsupported_claim_cases_among_adjudicated": 0,
+          "facts_on_all_locked_notes": 77,
+          "critical_facts_on_all_locked_notes": 59,
+          "fact_grades": {
+            "preserved": 71
+          },
+          "critical_fact_grades": {
+            "preserved": 54
+          },
+          "grounded_paragraphs": 15,
+          "graded_paragraphs": 18,
+          "irrelevant_citations": 9,
+          "prose": {
+            "coherent": 14
+          },
+          "clinical_error_cases_by_distinction": {}
+        },
+        "synthea_native": {
+          "notes": 15,
+          "state_counts": {
+            "format_failure": 10,
+            "adjudicated": 5
+          },
+          "source_grounded_passes": 4,
+          "strict_full_denominator": 15,
+          "unresolved": 0,
+          "clinical_passes_among_adjudicated": 4,
+          "critical_error_cases_among_adjudicated": 1,
+          "critical_error_or_unusable_cases": 11,
+          "critical_omissions_among_adjudicated": 0,
+          "critical_omission_cases_among_adjudicated": 0,
+          "material_unsupported_claims_among_adjudicated": 1,
+          "unsupported_claim_cases_among_adjudicated": 1,
+          "material_unsupported_claim_cases_among_adjudicated": 1,
+          "facts_on_all_locked_notes": 252,
+          "critical_facts_on_all_locked_notes": 128,
+          "fact_grades": {
+            "preserved": 65,
+            "contradicted": 1
+          },
+          "critical_fact_grades": {
+            "preserved": 39,
+            "contradicted": 1
+          },
+          "grounded_paragraphs": 10,
+          "graded_paragraphs": 11,
+          "irrelevant_citations": 0,
+          "prose": {
+            "coherent": 5
+          },
+          "clinical_error_cases_by_distinction": {
+            "medication_status": 1
+          }
+        },
+        "synthetic_hospital": {
+          "notes": 15,
+          "state_counts": {
+            "adjudicated": 15
+          },
+          "source_grounded_passes": 12,
+          "strict_full_denominator": 15,
+          "unresolved": 0,
+          "clinical_passes_among_adjudicated": 14,
+          "critical_error_cases_among_adjudicated": 1,
+          "critical_error_or_unusable_cases": 1,
+          "critical_omissions_among_adjudicated": 4,
+          "critical_omission_cases_among_adjudicated": 1,
+          "material_unsupported_claims_among_adjudicated": 0,
+          "unsupported_claim_cases_among_adjudicated": 1,
+          "material_unsupported_claim_cases_among_adjudicated": 0,
+          "facts_on_all_locked_notes": 317,
+          "critical_facts_on_all_locked_notes": 195,
+          "fact_grades": {
+            "preserved": 308,
+            "omitted": 4,
+            "partial": 5
+          },
+          "critical_fact_grades": {
+            "preserved": 191,
+            "partial": 4
+          },
+          "grounded_paragraphs": 36,
+          "graded_paragraphs": 43,
+          "irrelevant_citations": 31,
+          "prose": {
+            "coherent": 15
+          },
+          "clinical_error_cases_by_distinction": {
+            "chronology": 1
+          }
+        }
+      }
+    }
+  },
+  "paired": [
+    {
+      "left": "scale-3000-qwen3p5-4b",
+      "right": "scale-3000-qwen3p5-2b",
+      "both": 17,
+      "left_only": 35,
+      "right_only": 3,
+      "neither": 5,
+      "unknown": 0,
+      "all_locked_notes": 60,
+      "jointly_resolved_notes": 60,
+      "right_minus_left_among_resolved": -0.5333333333333333
+    },
+    {
+      "left": "scale-3000-qwen3p5-4b",
+      "right": "scale-7000-qwen3p5-4b",
+      "both": 42,
+      "left_only": 10,
+      "right_only": 5,
+      "neither": 3,
+      "unknown": 0,
+      "all_locked_notes": 60,
+      "jointly_resolved_notes": 60,
+      "right_minus_left_among_resolved": -0.08333333333333333
+    },
+    {
+      "left": "scale-3000-qwen3p5-4b",
+      "right": "scale-7000-qwen3p5-2b",
+      "both": 26,
+      "left_only": 26,
+      "right_only": 5,
+      "neither": 3,
+      "unknown": 0,
+      "all_locked_notes": 60,
+      "jointly_resolved_notes": 60,
+      "right_minus_left_among_resolved": -0.35
+    },
+    {
+      "left": "scale-3000-qwen3p5-4b",
+      "right": "scale-10000-qwen3p5-4b",
+      "both": 41,
+      "left_only": 11,
+      "right_only": 4,
+      "neither": 4,
+      "unknown": 0,
+      "all_locked_notes": 60,
+      "jointly_resolved_notes": 60,
+      "right_minus_left_among_resolved": -0.11666666666666667
+    },
+    {
+      "left": "scale-3000-qwen3p5-4b",
+      "right": "scale-10000-qwen3p5-2b",
+      "both": 28,
+      "left_only": 24,
+      "right_only": 3,
+      "neither": 5,
+      "unknown": 0,
+      "all_locked_notes": 60,
+      "jointly_resolved_notes": 60,
+      "right_minus_left_among_resolved": -0.35
+    },
+    {
+      "left": "scale-3000-qwen3p5-4b",
+      "right": "scale-teacher",
+      "both": 32,
+      "left_only": 20,
+      "right_only": 4,
+      "neither": 4,
+      "unknown": 0,
+      "all_locked_notes": 60,
+      "jointly_resolved_notes": 60,
+      "right_minus_left_among_resolved": -0.26666666666666666
+    },
+    {
+      "left": "scale-3000-qwen3p5-2b",
+      "right": "scale-7000-qwen3p5-4b",
+      "both": 18,
+      "left_only": 2,
+      "right_only": 29,
+      "neither": 11,
+      "unknown": 0,
+      "all_locked_notes": 60,
+      "jointly_resolved_notes": 60,
+      "right_minus_left_among_resolved": 0.45
+    },
+    {
+      "left": "scale-3000-qwen3p5-2b",
+      "right": "scale-7000-qwen3p5-2b",
+      "both": 14,
+      "left_only": 6,
+      "right_only": 17,
+      "neither": 23,
+      "unknown": 0,
+      "all_locked_notes": 60,
+      "jointly_resolved_notes": 60,
+      "right_minus_left_among_resolved": 0.18333333333333332
+    },
+    {
+      "left": "scale-3000-qwen3p5-2b",
+      "right": "scale-10000-qwen3p5-4b",
+      "both": 17,
+      "left_only": 3,
+      "right_only": 28,
+      "neither": 12,
+      "unknown": 0,
+      "all_locked_notes": 60,
+      "jointly_resolved_notes": 60,
+      "right_minus_left_among_resolved": 0.4166666666666667
+    },
+    {
+      "left": "scale-3000-qwen3p5-2b",
+      "right": "scale-10000-qwen3p5-2b",
+      "both": 13,
+      "left_only": 7,
+      "right_only": 18,
+      "neither": 22,
+      "unknown": 0,
+      "all_locked_notes": 60,
+      "jointly_resolved_notes": 60,
+      "right_minus_left_among_resolved": 0.18333333333333332
+    },
+    {
+      "left": "scale-3000-qwen3p5-2b",
+      "right": "scale-teacher",
+      "both": 16,
+      "left_only": 4,
+      "right_only": 20,
+      "neither": 20,
+      "unknown": 0,
+      "all_locked_notes": 60,
+      "jointly_resolved_notes": 60,
+      "right_minus_left_among_resolved": 0.26666666666666666
+    },
+    {
+      "left": "scale-7000-qwen3p5-4b",
+      "right": "scale-7000-qwen3p5-2b",
+      "both": 26,
+      "left_only": 21,
+      "right_only": 5,
+      "neither": 8,
+      "unknown": 0,
+      "all_locked_notes": 60,
+      "jointly_resolved_notes": 60,
+      "right_minus_left_among_resolved": -0.26666666666666666
+    },
+    {
+      "left": "scale-7000-qwen3p5-4b",
+      "right": "scale-10000-qwen3p5-4b",
+      "both": 40,
+      "left_only": 7,
+      "right_only": 5,
+      "neither": 8,
+      "unknown": 0,
+      "all_locked_notes": 60,
+      "jointly_resolved_notes": 60,
+      "right_minus_left_among_resolved": -0.03333333333333333
+    },
+    {
+      "left": "scale-7000-qwen3p5-4b",
+      "right": "scale-10000-qwen3p5-2b",
+      "both": 26,
+      "left_only": 21,
+      "right_only": 5,
+      "neither": 8,
+      "unknown": 0,
+      "all_locked_notes": 60,
+      "jointly_resolved_notes": 60,
+      "right_minus_left_among_resolved": -0.26666666666666666
+    },
+    {
+      "left": "scale-7000-qwen3p5-4b",
+      "right": "scale-teacher",
+      "both": 30,
+      "left_only": 17,
+      "right_only": 6,
+      "neither": 7,
+      "unknown": 0,
+      "all_locked_notes": 60,
+      "jointly_resolved_notes": 60,
+      "right_minus_left_among_resolved": -0.18333333333333332
+    },
+    {
+      "left": "scale-7000-qwen3p5-2b",
+      "right": "scale-10000-qwen3p5-4b",
+      "both": 27,
+      "left_only": 4,
+      "right_only": 18,
+      "neither": 11,
+      "unknown": 0,
+      "all_locked_notes": 60,
+      "jointly_resolved_notes": 60,
+      "right_minus_left_among_resolved": 0.23333333333333334
+    },
+    {
+      "left": "scale-7000-qwen3p5-2b",
+      "right": "scale-10000-qwen3p5-2b",
+      "both": 20,
+      "left_only": 11,
+      "right_only": 11,
+      "neither": 18,
+      "unknown": 0,
+      "all_locked_notes": 60,
+      "jointly_resolved_notes": 60,
+      "right_minus_left_among_resolved": 0.0
+    },
+    {
+      "left": "scale-7000-qwen3p5-2b",
+      "right": "scale-teacher",
+      "both": 23,
+      "left_only": 8,
+      "right_only": 13,
+      "neither": 16,
+      "unknown": 0,
+      "all_locked_notes": 60,
+      "jointly_resolved_notes": 60,
+      "right_minus_left_among_resolved": 0.08333333333333333
+    },
+    {
+      "left": "scale-10000-qwen3p5-4b",
+      "right": "scale-10000-qwen3p5-2b",
+      "both": 26,
+      "left_only": 19,
+      "right_only": 5,
+      "neither": 10,
+      "unknown": 0,
+      "all_locked_notes": 60,
+      "jointly_resolved_notes": 60,
+      "right_minus_left_among_resolved": -0.23333333333333334
+    },
+    {
+      "left": "scale-10000-qwen3p5-4b",
+      "right": "scale-teacher",
+      "both": 30,
+      "left_only": 15,
+      "right_only": 6,
+      "neither": 9,
+      "unknown": 0,
+      "all_locked_notes": 60,
+      "jointly_resolved_notes": 60,
+      "right_minus_left_among_resolved": -0.15
+    },
+    {
+      "left": "scale-10000-qwen3p5-2b",
+      "right": "scale-teacher",
+      "both": 25,
+      "left_only": 6,
+      "right_only": 11,
+      "neither": 18,
+      "unknown": 0,
+      "all_locked_notes": 60,
+      "jointly_resolved_notes": 60,
+      "right_minus_left_among_resolved": 0.08333333333333333
+    }
+  ],
+  "native_measurement_sha256": "12dc984992ae5ded19c327a9b3c0b2c217c082efc80a273b6a5636910be91c51",
+  "grade_rounds": 6,
+  "grade_jobs": [
+    {
+      "job": "scale-grade-r01-s01",
+      "job_id": "e2a828a5-9025-4417-8a98-053911e6c0e8",
+      "dataset_id": "87b37b77-0dcf-4c59-88c8-dae014046931",
+      "predictions_sha256": "46c1f339334a00a3bac09424250f30404e18232f718cd346f77429c457f910f3",
+      "collection_sha256": "eeb0036b2a01b01e47671bf92b15122f5599499b7e096fe6610a4df67bb3a09b",
+      "mode": "copy-exact-input-id-v2",
+      "rubric_sha256": "e7b717d1526b2daa83b32f5d4d0b6663c05d764d79eb466ee386a7850bb4bcd8",
+      "valid": 88,
+      "unresolved": 8,
+      "invalid_reasons": {
+        "citation statuses or irrelevant IDs conflict with the candidate paragraph": 8
+      }
+    },
+    {
+      "job": "scale-grade-r01-s02",
+      "job_id": "9f3ee07e-e999-45ef-87ae-65faabe542b4",
+      "dataset_id": "b4f3e203-f626-49ef-9fb1-f4826a0afd52",
+      "predictions_sha256": "ea67ed897d99631fabf79c3e8ae99a98f441301abbc0d2f1beae63f1b73f9723",
+      "collection_sha256": "fdcf67fceb76e2233366eccbc7547389306f6600593c1a6d4140d986d3be0091",
+      "mode": "copy-exact-input-id-v2",
+      "rubric_sha256": "e7b717d1526b2daa83b32f5d4d0b6663c05d764d79eb466ee386a7850bb4bcd8",
+      "valid": 84,
+      "unresolved": 12,
+      "invalid_reasons": {
+        "citation statuses or irrelevant IDs conflict with the candidate paragraph": 11,
+        "unsupported claim not bound to a distinct literal candidate quote": 1
+      }
+    },
+    {
+      "job": "scale-grade-r01-s03",
+      "job_id": "f926b606-a3c4-4cb1-b40c-02cab19e66bc",
+      "dataset_id": "47dbfaed-324d-4acf-b2e4-02d7d78a16a1",
+      "predictions_sha256": "1403aee56c22235e5f8098a96caf2ad515f66155be8d2ba1e4507712c0591ede",
+      "collection_sha256": "66c5ba24bc5a17b48805be8006d80914f5032e99a5e718d16a07ddad3e0def79",
+      "mode": "copy-exact-input-id-v2",
+      "rubric_sha256": "e7b717d1526b2daa83b32f5d4d0b6663c05d764d79eb466ee386a7850bb4bcd8",
+      "valid": 91,
+      "unresolved": 5,
+      "invalid_reasons": {
+        "citation statuses or irrelevant IDs conflict with the candidate paragraph": 5
+      }
+    },
+    {
+      "job": "scale-grade-r01-s04",
+      "job_id": "423fcc4a-b8ad-4b14-b590-867427fbe910",
+      "dataset_id": "2522a11b-5ded-419e-bf23-d5e50ab1122e",
+      "predictions_sha256": "277c669b8390169fd428465a694cf4aed7b2baf01c5dd5037d8e52bfc0c40b81",
+      "collection_sha256": "f5453925e768cde922c77a25ace1f27e2e69b14f0bed3cd0cfbb11b0b1fc8156",
+      "mode": "copy-exact-input-id-v2",
+      "rubric_sha256": "e7b717d1526b2daa83b32f5d4d0b6663c05d764d79eb466ee386a7850bb4bcd8",
+      "valid": 86,
+      "unresolved": 10,
+      "invalid_reasons": {
+        "citation statuses or irrelevant IDs conflict with the candidate paragraph": 10
+      }
+    },
+    {
+      "job": "scale-grade-r02-s01",
+      "job_id": "d34b9d55-1f9a-4da7-b678-484de03d14db",
+      "dataset_id": "47dc3a38-514a-4144-8288-65866ac36148",
+      "predictions_sha256": "9589afed9621de0472b66c0cbbe1b437ce404c9c4fda9887168f4f989f58f1e4",
+      "collection_sha256": "70cf49a7843b5c1e6503b122a11e0bea9fd5dee4019486f72278feb017d33030",
+      "mode": "copy-exact-input-id-v2",
+      "rubric_sha256": "e7b717d1526b2daa83b32f5d4d0b6663c05d764d79eb466ee386a7850bb4bcd8",
+      "valid": 17,
+      "unresolved": 18,
+      "invalid_reasons": {
+        "citation statuses or irrelevant IDs conflict with the candidate paragraph": 17,
+        "unsupported claim not bound to a distinct literal candidate quote": 1
+      }
+    },
+    {
+      "job": "scale-grade-r03-s01",
+      "job_id": "290c43f1-dbdc-4cf2-be8d-f1796f80f02b",
+      "dataset_id": "818521be-303d-4d1e-af38-98cb802bac03",
+      "predictions_sha256": "1f1d79aae93375efc36722fb0f9e15e16ec393290ecabf6621bd1ebf39f3fbc2",
+      "collection_sha256": "e41d849addd0e44025f1d6dd0fe76a0d7e4be29091599b7014d92cfd3e7878a9",
+      "mode": "copy-exact-input-id-v2",
+      "rubric_sha256": "e7b717d1526b2daa83b32f5d4d0b6663c05d764d79eb466ee386a7850bb4bcd8",
+      "valid": 9,
+      "unresolved": 9,
+      "invalid_reasons": {
+        "citation statuses or irrelevant IDs conflict with the candidate paragraph": 8,
+        "unsupported claim not bound to a distinct literal candidate quote": 1
+      }
+    },
+    {
+      "job": "scale-grade-r04-s01",
+      "job_id": "c8d4e4d5-f271-4d0b-9827-a776d3a3edab",
+      "dataset_id": "ef63ed35-80ab-4cdd-8310-0dda19db1f44",
+      "predictions_sha256": "4938012ecb48ea800b742eea24bf940b76df26c7b79689538d0661d6e9a84701",
+      "collection_sha256": "a8671870ac4dad53fda809f426e2028e540463b9e7c33f441b420d0804039520",
+      "mode": "copy-exact-input-id-v2",
+      "rubric_sha256": "e7b717d1526b2daa83b32f5d4d0b6663c05d764d79eb466ee386a7850bb4bcd8",
+      "valid": 4,
+      "unresolved": 5,
+      "invalid_reasons": {
+        "citation statuses or irrelevant IDs conflict with the candidate paragraph": 4,
+        "unsupported claim not bound to a distinct literal candidate quote": 1
+      }
+    },
+    {
+      "job": "scale-grade-r05-s01",
+      "job_id": "762f4c92-542f-4a4f-86ed-777271e6e2b9",
+      "dataset_id": "7f5a5600-f793-462d-aeef-979751960fdf",
+      "predictions_sha256": "55ac165f14d1df917cd12999619fb9f74ad4b0490696673c20e3c8497d0b164d",
+      "collection_sha256": "4eb2c07414bd6b795dc332178a98cdfd028f3d286010ce61924ed3a0f66ae618",
+      "mode": "copy-exact-input-id-v2",
+      "rubric_sha256": "e7b717d1526b2daa83b32f5d4d0b6663c05d764d79eb466ee386a7850bb4bcd8",
+      "valid": 0,
+      "unresolved": 5,
+      "invalid_reasons": {
+        "citation statuses or irrelevant IDs conflict with the candidate paragraph": 4,
+        "unsupported claim not bound to a distinct literal candidate quote": 1
+      }
+    },
+    {
+      "job": "scale-grade-r06-s01",
+      "job_id": "5b450c89-927c-4aad-9673-bb5b7127bc3b",
+      "dataset_id": "c25f2aa1-33e8-4fb1-b433-3084d03fb95c",
+      "predictions_sha256": "0b7996aba3527eafa8b606c36b8159787e5984825c1d78e3521098c2e2e27f07",
+      "collection_sha256": "cc5f212f0ff66fd5c9acef97bda561c573624d229c490ffeeffbe7b858efe9f7",
+      "mode": "copy-exact-input-id-v2",
+      "rubric_sha256": "e7b717d1526b2daa83b32f5d4d0b6663c05d764d79eb466ee386a7850bb4bcd8",
+      "valid": 1,
+      "unresolved": 0,
+      "invalid_reasons": {}
+    },
+    {
+      "job": "scale-grade-r06-s02",
+      "job_id": "886ed5fa-50a3-4944-9a2a-16fbaeb36665",
+      "dataset_id": "6d398930-09e6-4715-87f1-00523695810e",
+      "predictions_sha256": "9e60f04e58380ab51dc393a6cb3bbd3ff0e8f3617932bd63ddd5272e3452d0eb",
+      "collection_sha256": "93256ae87c96c350522d5f1e507041dac873f7abeb4732735d83210ea4bc988b",
+      "mode": "citation-consistency-reminder-v1",
+      "rubric_sha256": "66fa1c63ba50b1299366203ce015fe87a24706b2dba16256623d80784e1d94cb",
+      "valid": 4,
+      "unresolved": 0,
+      "invalid_reasons": {}
+    }
+  ],
+  "format_recovery": {
+    "original_rubric_sha256": "e7b717d1526b2daa83b32f5d4d0b6663c05d764d79eb466ee386a7850bb4bcd8",
+    "reminder_rubric_sha256": "66fa1c63ba50b1299366203ce015fe87a24706b2dba16256623d80784e1d94cb",
+    "min_verified_original_appearances": 5,
+    "pairs_sent_reminder": 4,
+    "accepted_after_reminder": 4,
+    "unresolved_after_reminder": 0,
+    "newly_qualified_after_reminder_round": 0,
+    "private_late_holds_sha256": null,
+    "private_outcomes_sha256": "9a9d81a6f96fdf54c4f1aeaee61967dec9a886c14850e35523ac65046dd63a6a"
+  },
+  "selection_method": "scaling/results.py rank on the six matched trials"
+}

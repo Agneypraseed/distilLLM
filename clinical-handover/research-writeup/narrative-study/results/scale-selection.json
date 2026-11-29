@@ -1,0 +1,87 @@
+{
+  "winner": {
+    "arm": "scale-3000-qwen3p5-4b",
+    "model": "Qwen3.5-4B",
+    "train_rows": 3000,
+    "dataset_id": "341392e3-f721-48f8-98ad-2f24e285bbfe",
+    "prediction_export_sha256": "8b10ea46c019afa924f1e596ec20a805324ccf6c58297e533c873a48cb7ca417",
+    "training_file_sha256": "2cb0b10e32033c4aedf2afb2dd2b4217ee2b7e9033aae742bd8c7eef14ab4d76",
+    "mechanical_counts": {
+      "has_export_row": 100,
+      "returned": 100,
+      "json_object": 100,
+      "paragraph_schema": 100,
+      "plain_prose": 100,
+      "citations_in_range": 100,
+      "unique_citations_per_paragraph": 100,
+      "numeric_literals_in_citations": 99,
+      "app_renderable_one_pass": 99,
+      "app_renderable_with_relationship_review": 99,
+      "app_review_paragraphs": 0,
+      "admissible": 99
+    },
+    "job_id": "c987fe1e-3034-4a23-a0fa-f37f9121acdb",
+    "score": 0.9688,
+    "sha256": {
+      "metrics.json": "d34ab8f42d898ec2cbe3e91a44f3d36e21cf45bf5cd24cb0aadbabd3a59d509c",
+      "predictions.jsonl": "8b10ea46c019afa924f1e596ec20a805324ccf6c58297e533c873a48cb7ca417",
+      "config.yaml": "bfdc03bfef2aa9c481434a3563b2525f3f0352ea78ee8fc6ce198571f175eb3a"
+    },
+    "teacher_model_name": "zai.glm-5.3-high-thinking",
+    "student_model_name": "Qwen3.5-4B",
+    "llm_as_a_judge_model_name": "zai.glm-5.3-low-thinking",
+    "base_aggregate": 0.5019,
+    "training_configuration": {
+      "num_train_epochs": 2,
+      "per_device_train_batch_size": 1,
+      "gradient_accumulation_steps": 16,
+      "learning_rate": 0.0002
+    }
+  },
+  "ranking": [
+    "scale-3000-qwen3p5-4b",
+    "scale-7000-qwen3p5-4b",
+    "scale-10000-qwen3p5-4b",
+    "scale-10000-qwen3p5-2b",
+    "scale-7000-qwen3p5-2b",
+    "scale-3000-qwen3p5-2b"
+  ],
+  "source_lock_sha256": "6f8f42cc620d35722560671270c01cce0e75a76c150273bf5b271204927d0812",
+  "facts_lock_sha256": "c801cb4127b6ab3d2bce8b5f92cd41bcfdf97f0f1c74716aa7d7c3cb5df4aff9",
+  "native_results_sha256": "12dc984992ae5ded19c327a9b3c0b2c217c082efc80a273b6a5636910be91c51",
+  "primary_audit_sha256": "8752953191250e025364c0882dcb82e8e2869275931e338a052ebcd77d314375",
+  "scaled_audit_sha256": "420de4ff6accc645a493f035f82f38e6a67c90d66357d01e3a13a51b467e0132",
+  "notes": 60,
+  "selection_metrics": {
+    "scale-3000-qwen3p5-4b": {
+      "critical_error_or_unusable_cases": 6,
+      "strict_passes": 52,
+      "native_score": 0.9688
+    },
+    "scale-7000-qwen3p5-4b": {
+      "critical_error_or_unusable_cases": 9,
+      "strict_passes": 47,
+      "native_score": 0.9709
+    },
+    "scale-10000-qwen3p5-4b": {
+      "critical_error_or_unusable_cases": 13,
+      "strict_passes": 45,
+      "native_score": 0.9722
+    },
+    "scale-10000-qwen3p5-2b": {
+      "critical_error_or_unusable_cases": 21,
+      "strict_passes": 31,
+      "native_score": 0.9127
+    },
+    "scale-7000-qwen3p5-2b": {
+      "critical_error_or_unusable_cases": 22,
+      "strict_passes": 31,
+      "native_score": 0.8712
+    },
+    "scale-3000-qwen3p5-2b": {
+      "critical_error_or_unusable_cases": 25,
+      "strict_passes": 20,
+      "native_score": 0.8242
+    }
+  }
+}

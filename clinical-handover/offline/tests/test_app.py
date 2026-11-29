@@ -9,6 +9,7 @@ from unittest.mock import patch
 
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import hospital_maps
 from app import (  # noqa: E402
     APP_HEADER, APP_VERSION, CHAT, CONTEXT_TOKENS, MODEL_ALIAS, OUTPUT_TOKENS, SECTIONS, HandoverApp, HandoverHandler,
     backend_port, reopen_existing,
@@ -109,7 +110,7 @@ class HandoverAppTests(unittest.TestCase):
         app = HandoverApp(self.backend, "fixed system prompt", self.narrative)
         self.server = SimpleNamespace(app=app, server_port=8320)
 
-    def request(self, method, path, body=None, media="application/json", host="127.0.0.1:8320", origin=None):
+    def raw_request(self, method, path, body=None, media="application/json", host="127.0.0.1:8320", origin=None):
         headers = [f"{method} {path} HTTP/1.1", f"Host: {host}"]
         if origin is not None:
             headers.append(f"Origin: {origin}")
@@ -119,7 +120,54 @@ class HandoverAppTests(unittest.TestCase):
         handler = MemoryHandler(request, ("127.0.0.1", 10001), self.server)
         raw_headers, result = handler.wfile.getvalue().split(b"\r\n\r\n", 1)
         status = int(raw_headers.split(b"\r\n", 1)[0].split()[1])
+        return status, raw_headers, result
+
+    def request(self, method, path, body=None, **kwargs):
+        status, _, result = self.raw_request(method, path, body, **kwargs)
         return status, json.loads(result)
+
+    def test_core_routes_do_not_call_an_online_provider(self):
+        with patch("gemini_online.generate", side_effect=AssertionError("unexpected outbound request")), \
+             patch("gemini_online.setting", side_effect=AssertionError("offline path read credentials")):
+            self.assertEqual(self.request("GET", "/api/status"), (200, {"ready": True}))
+            self.assertEqual(self.post_note("A fictional note.", "/api/report")[0], 200)
+            self.assertEqual(self.post_note("A fictional note.", "/api/handover")[0], 200)
+            self.assertEqual(self.request("GET", "/.env")[0], 404)
+
+    def test_online_status_reports_effective_models_without_contacting_google(self):
+        with patch("gemini_online.generate", side_effect=AssertionError("status contacted Google")), \
+             patch("gemini_online.configured", return_value=True), \
+             patch.dict("os.environ", {"GEMINI_TEXT_MODEL": "gemini-3.6-flash", "GEMINI_TTS_MODEL": "gemini-3.8-flash-lite-tts"}):
+            self.assertEqual(self.request("GET", "/api/online/status"), (200, {
+                "configured": True,
+                "models": {"explanation": "gemini-3.6-flash", "speech": "gemini-3.8-flash-lite-tts", "directory": hospital_maps.MAPS_MODEL},
+            }))
+
+    def test_online_posts_require_the_local_host_origin_valid_json_and_explicit_action(self):
+        path = "/api/online/explain"
+        with patch("gemini_online.explain") as explain:
+            self.assertEqual(self.request("POST", path, b'{"consent":true}', host="elsewhere")[0], 403)
+            self.assertEqual(self.request("POST", path, b'{"consent":true}', origin="https://elsewhere.example")[0], 403)
+            self.assertEqual(self.request("POST", path, b'{"consent":true}', media="text/plain")[0], 415)
+            for raw in [b'null', b'{}', b'{"consent":"yes"}', b'{"consent":false,"consent":true}']:
+                self.assertEqual(self.request("POST", path, raw)[0], 400)
+            explain.assert_not_called()
+
+    def test_online_routes_return_json_or_uncached_binary_audio(self):
+        body = {"consent": True, "language": "de", "text": "Ein Test."}
+        sample = b"RIFF\x10\x00\x00\x00WAVE"
+        with patch("gemini_online.speech", return_value=(sample, "gemini-3.8-flash-tts")) as speech:
+            status, headers, audio = self.raw_request("POST", "/api/online/speech", json.dumps(body).encode())
+            self.assertEqual((status, audio), (200, sample))
+            self.assertIn(b"Content-Type: audio/wav\r\n", headers)
+            self.assertIn(b"Cache-Control: no-store", headers)
+            self.assertIn(b"X-Gemini-Model: gemini-3.8-flash-tts\r\n", headers)
+            speech.assert_called_once_with(body, include_model=True)
+        location = {"consent": True, "kind": "clinic", "area": "Berlin"}
+        result = {"text": "", "places": [], "model": hospital_maps.MAPS_MODEL}
+        with patch("hospital_maps.hospitals", return_value=result) as search:
+            self.assertEqual(self.request("POST", "/api/online/hospitals", json.dumps(location).encode()), (200, result))
+            search.assert_called_once_with(location)
 
     def post_note(self, note, path="/api/handover", **kwargs):
         return self.request("POST", path, json.dumps({"note": note}).encode(), **kwargs)

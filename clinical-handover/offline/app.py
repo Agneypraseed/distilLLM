@@ -2,6 +2,7 @@
 
 import argparse
 from contextlib import closing, contextmanager
+from functools import partial
 from http.client import HTTPConnection, HTTPException
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import importlib.util
@@ -12,6 +13,7 @@ from queue import Empty, Queue
 import re
 import secrets
 import subprocess
+import sys
 from threading import Lock, Thread
 from time import monotonic, sleep
 from urllib.parse import urlsplit
@@ -25,7 +27,7 @@ PORT = 8320
 MODEL_ALIAS = "Clinical-Handover-4B"
 NATIVE_BUILD = "b11669-620d2225c"
 APP_HEADER = "X-Clinical-Handover-App"
-APP_VERSION = "2"
+APP_VERSION = "3"
 CHAT = "/v1/chat/completions"
 CONTEXT_TOKENS = 4096
 OUTPUT_TOKENS = 768
@@ -54,6 +56,7 @@ STATIC_FILES = {
     "/index.html": ("index.html", "text/html"),
     "/app.css": ("app.css", "text/css"),
     "/app.js": ("app.js", "text/javascript"),
+    "/online.js": ("online.js", "text/javascript"),
     "/web/app.css": ("app.css", "text/css"),
     "/web/app.js": ("app.js", "text/javascript"),
 }
@@ -308,16 +311,22 @@ class HandoverHandler(BaseHTTPRequestHandler):
     def send_error(self, code, message=None, explain=None):
         self.send_json(code, {"error": "The local app could not accept this request."})
 
-    def send_bytes(self, status, content_type, body):
+    def send_bytes(self, status, content_type, body, *, model=None):
         self.send_response(status)
-        self.send_header("Content-Type", f"{content_type}; charset=utf-8")
+        if content_type.startswith("text/") or content_type == "application/json":
+            content_type += "; charset=utf-8"
+        self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
         self.send_header(APP_HEADER, APP_VERSION)
+        if model:
+            self.send_header("X-Gemini-Model", model)
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header("Permissions-Policy", "geolocation=(self), microphone=(), camera=()")
         self.send_header("Content-Security-Policy", (
             "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; "
+            "media-src 'self' blob:; "
             "font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
         ))
         self.end_headers()
@@ -342,6 +351,13 @@ class HandoverHandler(BaseHTTPRequestHandler):
         path = self.path.split("?", 1)[0]
         if path == "/api/status":
             self.send_json(200, {"ready": self.server.app.backend.ready()})
+        elif path == "/api/online/status":
+            import gemini_online
+            import hospital_maps
+            self.send_json(200, {
+                "configured": gemini_online.configured(),
+                "models": {**gemini_online.model_names(), "directory": hospital_maps.MAPS_MODEL},
+            })
         elif path in STATIC_FILES:
             filename, content_type = STATIC_FILES[path]
             try:
@@ -356,26 +372,58 @@ class HandoverHandler(BaseHTTPRequestHandler):
     def do_HEAD(self):
         self.do_GET()
 
-    def read_note(self):
+    def read_body(self, max_bytes=MAX_BODY_BYTES):
         media = self.headers.get_all("Content-Type", [])
         if len(media) != 1 or media[0].split(";", 1)[0].strip().lower() != "application/json":
-            raise AppError(415, "Send the note as application/json.")
+            raise AppError(415, "Send the request as application/json.")
         sizes = self.headers.get_all("Content-Length", [])
         if len(sizes) != 1 or not re.fullmatch(r"[0-9]+", sizes[0]) or "Transfer-Encoding" in self.headers:
             raise AppError(400, "Send one JSON request body with a valid length.")
-        if len(sizes[0]) > 8 or int(sizes[0]) > MAX_BODY_BYTES:
-            raise AppError(413, "The clinical note is too large.")
+        if len(sizes[0]) > 8 or int(sizes[0]) > max_bytes:
+            raise AppError(413, "The request is too large.")
         size = int(sizes[0])
         try:
             raw = self.rfile.read(size)
         except TimeoutError:
-            raise AppError(408, "The app did not receive the complete note. Try again.") from None
+            raise AppError(408, "The app did not receive the complete request. Try again.") from None
         if len(raw) != size:
-            raise AppError(400, "The note request was incomplete. Try again.")
-        return note_from_request(raw)
+            raise AppError(400, "The request was incomplete. Try again.")
+        return raw
+
+    def online_action(self):
+        import gemini_online
+        if self.path == "/api/online/explain":
+            action = gemini_online.explain
+        elif self.path == "/api/online/speech":
+            action = partial(gemini_online.speech, include_model=True)
+        elif self.path == "/api/online/hospitals":
+            import hospital_maps
+            action = hospital_maps.hospitals
+        else:
+            self.send_json(404, {"error": "Page not found."})
+            return
+        try:
+            try:
+                body = decode_json(self.read_body(gemini_online.MAX_REQUEST_BYTES))
+            except (ValueError, RecursionError):
+                raise AppError(400, "Send a valid JSON request.") from None
+            if not isinstance(body, dict) or body.get("consent") is not True:
+                raise AppError(400, "Choose the online action to share the indicated data.")
+            result = action(body)
+        except (AppError, gemini_online.OnlineError) as error:
+            self.send_json(error.status, {"error": str(error)})
+        else:
+            if self.path == "/api/online/speech":
+                audio, model = result
+                self.send_bytes(200, "audio/wav", audio, model=model)
+            else:
+                self.send_json(200, result)
 
     def do_POST(self):
         if not self.allowed():
+            return
+        if self.path.startswith("/api/online/"):
+            self.online_action()
             return
         if self.path == "/api/report":
             generate = self.server.app.generate_report
@@ -385,7 +433,7 @@ class HandoverHandler(BaseHTTPRequestHandler):
             self.send_json(404, {"error": "Page not found."})
             return
         try:
-            result = generate(self.read_note())
+            result = generate(note_from_request(self.read_body()))
         except AppError as error:
             self.send_json(error.status, {"error": str(error)})
         else:
@@ -487,7 +535,9 @@ def open_backend(args):
         "--ctx-size", str(CONTEXT_TOKENS), "--parallel", "1", "--jinja", "--reasoning", "off",
         "--chat-template-file", str(template_file),
     ]
-    env = {name: value for name, value in os.environ.items() if not name.upper().startswith(("LLAMA_", "GGML_"))}
+    env = {name: value for name, value in os.environ.items()
+           if not name.upper().startswith(("LLAMA_", "GGML_"))
+           and name.upper() != "GEMINI_API_KEY"}
     process = subprocess.Popen(
         command, cwd=runtime.parent, env=env, stdin=subprocess.DEVNULL,
         stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
@@ -523,6 +573,9 @@ def load_narrative():
 
 
 def main():
+    # The original laptop launcher also runs this file through runpy from a different directory.
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", type=Path, default=ASSETS / "model.gguf")
     parser.add_argument("--runtime", type=Path, default=ASSETS / "runtime" / "llama-server.exe")

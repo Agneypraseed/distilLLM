@@ -10,7 +10,7 @@ On a prepared laptop, run this command from the repository root or double-click 
 .\clinical-handover\offline\start.cmd
 ```
 
-Choose **Load example** or paste a synthetic note, then select **Generate handover**. Read the narrative, open **Review source excerpts** to check its claims, and review the structured findings below. Leave the terminal open while using the app. [Local workspace](http://127.0.0.1:8320/)
+Choose **Load example** or paste a de-identified English note, then select **Generate handover**. Read the narrative, open **Review source excerpts** to check its claims, and review the structured findings below. Leave the terminal open while using the app. [Local workspace](http://127.0.0.1:8320/)
 
 For a first installation, use Windows x64, Python 3.12, a separately authorized copy of the tuned GGUF, and the official llama.cpp b11669 Windows CPU ZIP. Supply the paths to your two local files, verify them, then run the launcher above.
 
@@ -20,6 +20,12 @@ python .\clinical-handover\offline\setup.py --verify
 ```
 
 Setup and inference can both run offline once these files are on the machine. [Setup guide and runtime source](clinical-handover/offline/README.md) · [Artifact checksums](clinical-handover/offline/release-manifest.json)
+
+## Optional Gemini audio and facility lookup
+
+Put `GEMINI_API_KEY` in the checkout’s local `.env` to enable the online tools. Generate a handover and open **Optional online tools** below the findings. Choose German, French, English, Spanish, Italian or Hindi. Confirm sharing the de-identified handover and findings, select **Generate explanation**, then **Generate audio**. The player reads the displayed explanation aloud using Gemini 3.8 Flash TTS. Each action shows the model it uses.
+
+To look up a facility, choose **Hospital** or **Clinic**, enter a town or postcode or select **Use device location**, then choose **Find facilities**. Gemini uses the same key to search Google Maps. The app shows the returned place names and their source links. Only the chosen area or approximate coordinates and facility type are shared for this search. [Setup, model choices and data handling](clinical-handover/offline/README.md#optional-online-tools)
 
 ## Model and results
 

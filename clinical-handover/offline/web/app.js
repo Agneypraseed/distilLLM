@@ -4,7 +4,8 @@ const examples = {
   dizzy: "Dizzy since this morning. Denies chest pain. BP 108/68. ECG ordered, result pending.",
   meds: "Walk-in visit for light-headedness on standing for two days. No fainting or chest pain. Her father has type 2 diabetes; she reports she has never been diagnosed with diabetes. Takes amlodipine 5 mg every morning. She stopped hydrochlorothiazide last month. Says she used to take iron; unsure when she last took it. Seated BP 112/70, pulse 82. Standing BP was not recorded. Blood count sent, result pending.",
   allergy: "Seen for an itchy rash on both forearms since yesterday. Denies wheeze or lip swelling. Temperature 36.8 C. Oxygen saturation was not measured. Patient recalls a rash as a child after an antibiotic; thinks it may have been penicillin. No records to confirm the drug. New detergent at home; clinician documented possible contact dermatitis.",
-  postop: 'Evening handoff, first postoperative day. The bedside nurse measured BP 108/68 at 18:20 and pulse 88. The patient reports light-headedness when standing and denies chest pain. Her partner reports she fainted at home last month; the patient cannot recall that event. Surgical note documents an uncomplicated appendectomy yesterday. The chart says home metformin is held for this admission. The medication record shows ondansetron 4 mg IV once at 17:10. Lab says haemoglobin is 112 g/L; creatinine was drawn at 18:00 and is pending. The on-call clinician wrote "possible dehydration." No ECG has been performed. The patient denies drug allergies, while an old chart lists "penicillin? rash"; the discrepancy remains unresolved.'
+  postop: 'Evening handoff, first postoperative day. The bedside nurse measured BP 108/68 at 18:20 and pulse 88. The patient reports light-headedness when standing and denies chest pain. Her partner reports she fainted at home last month; the patient cannot recall that event. Surgical note documents an uncomplicated appendectomy yesterday. The chart says home metformin is held for this admission. The medication record shows ondansetron 4 mg IV once at 17:10. Lab says haemoglobin is 112 g/L; creatinine was drawn at 18:00 and is pending. The on-call clinician wrote "possible dehydration." No ECG has been performed. The patient denies drug allergies, while an old chart lists "penicillin? rash"; the discrepancy remains unresolved.',
+  referral: "Intermittent chest pain and throat discomfort. Symptoms worsened, prompting a CT scan. The scan showed a mass in the anterior mediastinum and enlarged lymph nodes nearby. The clinician arranged an urgent hospital referral for suspected malignancy."
 };
 
 const find = (id) => document.getElementById(id);
@@ -20,6 +21,7 @@ const generate = find("generate");
 const clear = find("clear");
 const copy = find("copy");
 const count = find("note-count");
+const exampleSource = find("example-source");
 const feedback = find("feedback");
 const status = find("model-status");
 const limit = 8000;
@@ -30,6 +32,7 @@ let reportText = "";
 function updateControls() {
   const length = Array.from(note.value).length;
   count.textContent = length.toLocaleString("en-US") + " / 8,000";
+  exampleSource.hidden = note.value !== examples.referral;
   count.dataset.error = String(length > limit);
   note.setAttribute("aria-invalid", String(length > limit));
   note.readOnly = busy;
@@ -64,6 +67,7 @@ function resetDraft() {
   delete findingsStatus.dataset.error;
   copy.textContent = "Copy text";
   find("announcement").textContent = "";
+  window.handoverOnline?.reset();
 }
 
 function onEdit() {
@@ -200,8 +204,12 @@ form.addEventListener("submit", async (event) => {
   };
   showProgress();
   const waitTimer = window.setInterval(showProgress, 1000);
+  let narrative;
+  let structured;
   try {
-    showDraft(await requestOutput("/api/report", source));
+    const report = await requestOutput("/api/report", source);
+    showDraft(report);
+    narrative = report;
     copy.disabled = false;
     if (window.matchMedia("(max-width: 760px)").matches) find("draft-title").focus();
   } catch (error) {
@@ -216,7 +224,9 @@ form.addEventListener("submit", async (event) => {
   findings.hidden = false;
   findingsStatus.textContent = "Extracting findings from the source note on this device…";
   try {
-    showFindings(await requestOutput("/api/handover", source));
+    const report = await requestOutput("/api/handover", source);
+    showFindings(report);
+    structured = report;
   } catch (error) {
     findingsStatus.textContent = error.message;
     findingsStatus.dataset.error = "true";
@@ -234,6 +244,7 @@ form.addEventListener("submit", async (event) => {
     } else {
       setFeedback("The handover and findings could not be generated.", true);
     }
+    if (note.value === source) window.handoverOnline?.show(source, narrative, structured, reportText);
     void checkModel();
   }
 });
@@ -254,7 +265,7 @@ menu.addEventListener("click", (event) => {
   const chosen = event.target.closest("button[data-example]");
   if (!chosen || busy) return;
   if (note.value.trim() && !Object.values(examples).includes(note.value) &&
-      !window.confirm("Replace the current note with this fictional example?")) return;
+      !window.confirm("Replace the current note with this example?")) return;
   note.value = examples[chosen.dataset.example];
   menu.open = false;
   onEdit();

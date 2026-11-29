@@ -5,10 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
   <meta name="referrer" content="no-referrer">
+  <meta http-equiv="x-dns-prefetch-control" content="off">
   <title>Clinical Handover</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="/app.css">
   <script src="/app.js" defer></script>
+  <script src="/online.js" defer></script>
 </head>
 <body>
   <header class="masthead">
@@ -28,17 +30,21 @@
           <h2 id="source-title"><label for="note">Source note</label></h2>
           <details id="examples">
             <summary>Load example</summary>
-            <div class="example-list" aria-label="Fictional example notes">
+            <div class="example-list" aria-label="Example notes">
               <button type="button" data-example="dizzy">Dizziness and pending ECG</button>
               <button type="button" data-example="meds">Family history and stopped medication</button>
               <button type="button" data-example="allergy">Uncertain allergy and missing observations</button>
               <button type="button" data-example="postop">Postoperative evening handover</button>
+              <button type="button" data-example="referral">Documented urgent hospital referral</button>
             </div>
           </details>
         </div>
         <form id="handover-form" autocomplete="off">
           <textarea id="note" name="note" placeholder="Paste or type a clinical note…" autocomplete="off" spellcheck="false" autocapitalize="off" aria-describedby="note-count"></textarea>
           <div id="note-count" class="note-count">0 / 8,000</div>
+          <p id="example-source" class="example-source" hidden>
+            Adapted from <a href="https://assets.cureus.com/uploads/case_report/pdf/454909/20260130-260090-adfy4a.pdf" target="_blank" rel="noopener noreferrer">Afonso H. Cardal’s mediastinal teratoma case report</a> (Cureus, 2026). <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>.
+          </p>
           <div class="actions">
             <button id="generate" class="primary" type="submit" disabled>Generate handover</button>
             <button id="clear" class="quiet" type="button" disabled>Clear</button>
@@ -48,7 +54,10 @@
       </section>
       <section class="panel draft-panel" aria-labelledby="draft-title">
         <div class="panel-head">
-          <h2 id="draft-title" tabindex="-1">Handover draft</h2>
+          <div>
+            <h2 id="draft-title" tabindex="-1">Handover draft</h2>
+            <p class="model-credit">Draft and findings model · Qwen3.5-4B · Q4_K_M</p>
+          </div>
           <button id="copy" class="secondary" type="button" disabled>Copy text</button>
         </div>
         <p id="draft-placeholder" class="draft-placeholder">Your draft will appear here after you generate a handover.</p>
@@ -64,13 +73,85 @@
             <tbody></tbody>
           </table>
         </section>
+        <aside id="recorded-referral" class="review-note" hidden aria-label="Recorded urgent referral">
+          <strong>Recorded urgent referral</strong>
+          <p id="recorded-referral-text"></p>
+          <p>Follow the clinician’s directions. For an emergency, contact local emergency services.</p>
+        </aside>
+        <details id="online-tools" class="online-tools" hidden>
+          <summary>Optional online tools</summary>
+          <p id="online-status" class="feedback" role="status"></p>
+          <section id="online-explanation-section" class="online-group" hidden>
+            <h4>Patient-friendly explanation</h4>
+            <p id="online-explanation-model" class="model-credit" hidden></p>
+            <p id="online-explanation-disclosure" class="online-description">Review the displayed draft and findings for identifying details before sharing. Gemini receives those outputs and your language choice. Generating audio sends Google the explanation text and language.</p>
+            <label class="online-check">
+              <input id="online-explanation-consent" type="checkbox" aria-describedby="online-explanation-disclosure">
+              <span>I verified that the draft and findings are de-identified and agree to share the data described above with Google.</span>
+            </label>
+            <div class="online-actions">
+              <label class="online-field" for="online-language">Language
+                <select id="online-language">
+                  <option value="en">English</option>
+                  <option value="de">Deutsch</option>
+                  <option value="fr">Français</option>
+                  <option value="es">Español</option>
+                  <option value="it">Italiano</option>
+                  <option value="hi">हिन्दी</option>
+                </select>
+              </label>
+              <button id="online-explain" class="secondary" type="button" disabled>Generate explanation</button>
+            </div>
+            <p id="online-explanation-status" class="feedback" role="status"></p>
+            <p id="online-explanation-text" class="online-output" hidden></p>
+            <p id="online-speech-model" class="model-credit" hidden></p>
+            <div class="online-actions">
+              <button id="online-speech" class="secondary" type="button" hidden disabled>Generate audio</button>
+              <audio id="online-audio" controls preload="none" aria-label="Explanation audio" hidden></audio>
+            </div>
+            <p id="online-speech-status" class="feedback" role="status"></p>
+          </section>
+          <section id="online-directory" class="online-group" hidden>
+            <h4>Hospital and clinic lookup</h4>
+            <p id="online-directory-model" class="model-credit" hidden></p>
+            <p id="online-location-disclosure" class="online-description">Gemini receives the facility type and the town, postcode or rounded device location you choose. The search link opens Google Maps. Confirm facility details before relying on a listing.</p>
+            <form id="online-location-form" autocomplete="off">
+              <div class="online-actions">
+                <label class="online-field" for="online-kind">Facility type
+                  <select id="online-kind">
+                    <option value="hospital">Hospital</option>
+                    <option value="clinic">Clinic</option>
+                  </select>
+                </label>
+                <label class="online-field" for="online-area">Town or postcode
+                  <input id="online-area" type="text" maxlength="100" autocomplete="off">
+                </label>
+              </div>
+              <label class="online-check">
+                <input id="online-location-consent" type="checkbox" aria-describedby="online-location-disclosure">
+                <span>I agree to share the selected area or approximate device location for a facility lookup or Google Maps search.</span>
+              </label>
+              <div class="online-actions">
+                <button id="online-geolocation" class="secondary" type="button" disabled>Use device location</button>
+                <button id="online-hospitals" class="secondary" type="submit" disabled>Find facilities</button>
+                <a id="online-maps-fallback" href="https://www.google.com/maps/search/?api=1&amp;query=hospital" target="_blank" rel="noopener noreferrer">Search Google Maps</a>
+              </div>
+            </form>
+            <p id="online-location-status" class="feedback" role="status"></p>
+            <p id="online-directory-status" class="feedback" role="status"></p>
+            <div id="online-directory-result" class="online-directory-result" translate="no" hidden>
+              <h5>Google Maps sources</h5>
+              <p id="online-directory-text" class="online-output"></p>
+              <ul id="online-directory-places"></ul>
+            </div>
+          </section>
+        </details>
         <p class="sr-only" id="announcement" role="status"></p>
       </section>
     </div>
   </main>
   <footer>
     <div class="frame footer-inner">
-      <span>Qwen3.5-4B · Q4_K_M</span>
       <span>Research use only. Review every handover against the source note.</span>
     </div>
   </footer>

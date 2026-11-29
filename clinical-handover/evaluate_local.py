@@ -1,4 +1,4 @@
-"""Run the handover pilot against a local llama.cpp server."""
+"""Score a labeled seven-section handover dataset against a local llama.cpp server."""
 
 import argparse
 from collections import Counter
@@ -56,11 +56,13 @@ def report_facts(report):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--dataset", type=Path, required=True,
+                        help="directory containing job_description.json and a labeled test.jsonl")
     parser.add_argument("--port", type=int, required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--row", type=int, help="evaluate only this 1-based test row")
     args = parser.parse_args()
-    dataset = Path(__file__).parent / "dataset-uploads" / "pilot"
+    dataset = args.dataset
     system = json.loads((dataset / "job_description.json").read_text(encoding="utf-8"))[
         "task_description"
     ]

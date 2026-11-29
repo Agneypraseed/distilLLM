@@ -1,6 +1,6 @@
 # Run the clinical handover workspace
 
-The workspace shows the English source note beside a handover written by the local model in connected clinical prose. The laptop runs the 18,319-pair Qwen3.5-4B checkpoint through llama.cpp on its CPU. The report instructions, examples, scripts and styles all load locally.
+The workspace shows the English source note beside a handover written by the local model in connected clinical prose. Below the handover, a seven-section table lists the findings the same model extracted from the note. The laptop runs the 18,319-pair Qwen3.5-4B checkpoint through llama.cpp on its CPU. The instructions, examples, scripts and styles all load locally.
 
 ## Start on a prepared laptop
 
@@ -13,12 +13,13 @@ Double-click `start.cmd` in this directory, or run the following from the reposi
 The launcher opens [the local workspace](http://127.0.0.1:8320/). A second launch opens the existing workspace. Keep the terminal running while using it. Press **Ctrl+C** in the launch terminal to stop the app and release the model's memory.
 
 1. Choose **Load example** or paste an English note into **Source note**. The examples are fictional and include family history, stopped medication, and uncertain allergies.
-2. Select **Generate handover**. Each note starts a fresh inference request. The app supplies the narrative instructions and the checkpoint's chat template automatically.
-3. Open **Review source excerpts** to check which lines the model cited for each paragraph. Select **Copy text** to put the report on the system clipboard. Editing or clearing the source clears both the draft and its excerpts.
+2. Select **Generate handover**. The app supplies the instructions automatically. You can read and copy the draft as soon as it appears. Open **Review source excerpts** to see which lines the model cited for each paragraph.
+3. Read **Extracted findings** beneath the draft. A second local pass reads the original note and lists symptoms, history, observations, medications, allergies, uncertainty and missing information. An empty row reads *No item extracted.* The elapsed time below the note covers both passes.
+4. **Copy text** copies the narrative and any app review notes. Editing the source or selecting **Clear** removes the draft, its excerpts and the table.
 
 The app numbers excerpts from the source and asks the 4B to generate report paragraphs and source indices in one request. It displays the model's paragraph text verbatim. It checks the response structure, that the cited excerpts exist, and that digit-based measurements in a paragraph occur in its cited text. These checks can miss an incorrect attribution, a change in meaning or an omission. A truncated or malformed response produces an error. Inference uses loopback, and the app does not log note or report text. The note limit is 8,000 characters within a 4,096-token context shared with instructions and output space.
 
-The original training and cloud evaluation used seven-array structured handovers. Their local extraction endpoint remains available at `POST /api/handover`. The visible workspace uses `POST /api/report`. A new teacher–student training task is prepared for measuring improvement in narrative reports. [Training objective and planned comparison](../study/narrative/README.md)
+The workspace calls `POST /api/report` for the narrative, then `POST /api/handover` for the findings table. Each request uses the same source note. If either pass fails, its section shows an error and the other result can still be reviewed. The original cloud study evaluated the structured output. A separate teacher–student task is prepared for measuring improvement in narrative reports. [Training objective and planned comparison](../study/narrative/README.md)
 
 A repeated sentence or wording that compares different accounts can trigger one local redraft. If the second draft still uses a relationship the app cannot verify from the wording alone, **Review needed** appears beside that paragraph, its excerpts open, and the clipboard text includes a labeled app review note. Both drafts are written by the same local model.
 

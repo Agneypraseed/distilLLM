@@ -55,7 +55,7 @@ textarea::placeholder { color: #62747a; }
 .secondary:disabled, .quiet:disabled { color: #697976; }
 .quiet:hover:enabled, .secondary:hover:enabled { background: #ebf4f1; }
 .feedback:not(:empty) { margin-top: 13px; color: var(--muted); line-height: 1.45; }
-.feedback[data-error="true"], .note-count[data-error="true"] { color: #973d2d; }
+.feedback[data-error="true"], .note-count[data-error="true"], .draft-placeholder[data-error="true"] { color: #973d2d; }
 .draft-panel { min-height: clamp(400px, 41.6vw, 646px); }
 .draft-placeholder { color: var(--muted); padding: 20px 0; line-height: 1.5; }
 #draft { padding: clamp(18px, 1.7vw, 26px) 0; overflow-wrap: anywhere; }
@@ -67,10 +67,21 @@ textarea::placeholder { color: #62747a; }
 .evidence h3 { margin-block: 14px 0; font-size: 1rem; color: var(--ink); }
 .evidence ul { padding-left: 1.2rem; margin-block: 6px; color: var(--muted); line-height: 1.5; }
 .evidence li + li { margin-top: .3em; }
+.findings { margin-top: 20px; padding-top: 17px; border-top: 1px solid var(--line); }
+.findings h3 { margin: 0; font-size: 1.13rem; }
+.findings table { width: 100%; table-layout: fixed; border-collapse: collapse; margin-top: 5px; font-size: clamp(1rem, 1.35vw, 1.28rem); line-height: 1.45; }
+.findings th, .findings td { padding: .65em 0; vertical-align: top; text-align: left; overflow-wrap: anywhere; }
+.findings tr + tr { border-top: 1px solid var(--line); }
+.findings th { width: 31%; padding-right: 12px; font-weight: 670; letter-spacing: -.025em; }
+.findings td p + p { margin-top: .2em; }
+.findings .empty { color: var(--muted); font-style: italic; }
 footer { border-top: 1px solid #acbcbe; }
 .footer-inner { min-height: 65px; color: #344951; font-size: clamp(.82rem, 1.16vw, 1.1rem); line-height: 1.5; }
 .sr-only { position: absolute; height: 1px; width: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 [hidden] { display: none !important; }
+@media (min-width: 761px) {
+  .source-panel { align-self: start; min-height: clamp(400px, 41.6vw, 646px); }
+}
 @media (max-width: 760px) {
   .masthead-inner { min-height: 58px; }
   .workspace { grid-template-columns: 1fr; }

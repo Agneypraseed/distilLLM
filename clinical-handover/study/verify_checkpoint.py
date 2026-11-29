@@ -1,4 +1,4 @@
-"""Inspect the Distil research adapter used by examples/tools/merge.py, without extracting or loading it."""
+"""Inspect the Distil research adapter used by clinical-handover/study/tools/merge.py, without extracting or loading it."""
 
 import argparse
 from collections import Counter, defaultdict

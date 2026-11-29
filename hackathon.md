@@ -39,8 +39,8 @@ chip (it caps the student size). Save the answers in `use-case.md`.
 If the task needs fresh world knowledge, long open-ended writing, or images on a text model, say
 so and narrow it to the one bounded step a model must do every time.
 
-No idea yet? Show the [ideas](#ideas-and-examples) first. The `examples/` folder holds 9
-finished Datasets: references for the file format, not a menu.
+No idea yet? Show the [ideas](#ideas-and-examples) first. The organizers provide nine
+finished Datasets as [examples of the file format](https://github.com/distil-labs/hackathon/tree/fd8cb8a350a7f687e215ae91cfb233e0900a0d8e/examples).
 
 ## Setup in 10 minutes
 
@@ -323,7 +323,7 @@ Rules that held in our prep:
 - **Never let a value give away the answer**: the student learns the phrase, not the task.
 - **Weight the rare-but-costly cases up**, not down: they are what the demo will hit.
 
-Labels (shortened from `examples/prompt-injection-guard`):
+The [prompt-injection guard](https://github.com/distil-labs/hackathon/tree/fd8cb8a350a7f687e215ae91cfb233e0900a0d8e/examples/prompt-injection-guard) illustrates label mutators.
 
 ```yaml
 mutators:
@@ -340,7 +340,7 @@ mutators:
     target_distribution: [2, 1]
 ```
 
-Extraction (shortened from `examples/invoice-extraction`), one mutator per thing the test set varies:
+The [invoice extraction example](https://github.com/distil-labs/hackathon/tree/fd8cb8a350a7f687e215ae91cfb233e0900a0d8e/examples/invoice-extraction) uses one mutator per thing the test set varies.
 
 ```yaml
 mutators:
@@ -354,7 +354,7 @@ mutators:
     values: ["an invoice from a vendor in the US", "an invoice from a vendor in India", "an invoice from a vendor in Germany"]
 ```
 
-Agent (shortened from `examples/personal-agent`, which has 15 scenario values):
+The [personal agent example](https://github.com/distil-labs/hackathon/tree/fd8cb8a350a7f687e215ae91cfb233e0900a0d8e/examples/personal-agent) has 15 scenario values.
 
 ```yaml
 mutators:
@@ -402,8 +402,8 @@ Schema; uploads reject calls that do not match it). A row is a whole conversatio
 
 With well-described tools an agent can start with no seed rows: the teacher works from the tools
 and the system prompt. Say in the generation instructions what a conversation must look like,
-or the teacher invents tool results. `examples/personal-agent` is a full working Dataset with 10
-tools.
+or the teacher invents tool results. The organizers provide a full working Dataset with 10
+tools in the [personal agent example](https://github.com/distil-labs/hackathon/tree/fd8cb8a350a7f687e215ae91cfb233e0900a0d8e/examples/personal-agent).
 
 ## Run it on the laptop, fast
 
@@ -422,15 +422,15 @@ Llama and Gemma students are gated: accept the license on Hugging Face and run
 distil slm download --destination my-model <slm-id> && tar -xf my-model/model.tar -C my-model
 git clone --depth 1 --branch b11669 https://github.com/ggml-org/llama.cpp llama.cpp-src   # tag = llama-server --version
 python3 -m venv .venv && .venv/bin/pip install torch transformers peft accelerate openai ./llama.cpp-src/gguf-py
-.venv/bin/python examples/tools/merge.py my-model my-model-merged
+.venv/bin/python clinical-handover/study/tools/merge.py my-model my-model-merged
 .venv/bin/python llama.cpp-src/convert_hf_to_gguf.py my-model-merged --outfile my-model-f16.gguf --outtype f16
 llama-quantize my-model-f16.gguf my-model.gguf Q4_K_M          # Q8_0 under 1B
 llama-server -m my-model.gguf --jinja --port 8080 --chat-template-kwargs '{"enable_thinking": false}'
 ```
 
-Check it against the platform: `.venv/bin/python examples/tools/score_local.py <dataset-dir>`
-(add `--show` for free text or JSON). Agents: `.venv/bin/python examples/tools/agent_loop.py --job-description
-<dataset-dir>/job_description.json`. Always send the trained system prompt.
+Check it against the platform: `.venv/bin/python clinical-handover/study/tools/score_local.py <dataset-dir>`
+(add `--show` for free text or JSON). For agent tasks, use the organizers' [agent loop script](https://github.com/distil-labs/hackathon/blob/fd8cb8a350a7f687e215ae91cfb233e0900a0d8e/examples/tools/agent_loop.py)
+with `--job-description <dataset-dir>/job_description.json`. Always send the trained system prompt.
 
 | Measured on an M5, 16 GB | File | Speed |
 |---|---|---|
@@ -470,7 +470,7 @@ Only when the team has no idea:
 - **Developer tools:** commit messages, shell commands, log triage.
 - **Extraction** from the documents the team handles.
 
-`examples/` scores from our prep (student vs teacher): personal agent 0.93 vs 0.93, Gen Z 0.993
+Scores from our [example Datasets](https://github.com/distil-labs/hackathon/tree/fd8cb8a350a7f687e215ae91cfb233e0900a0d8e/examples) (student vs teacher): personal agent 0.93 vs 0.93, Gen Z 0.993
 vs 0.977, tool calling 0.953 vs 0.94, PII 0.801 vs 0.768, invoices 0.996 vs 0.998, injection
 guard 0.974 vs 0.987; commit messages, shell commands and SQL still have a gap to close.
 

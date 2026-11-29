@@ -12,6 +12,9 @@ const note = find("note");
 const form = find("handover-form");
 const draft = find("draft");
 const draftPlaceholder = find("draft-placeholder");
+const findings = find("findings");
+const findingsTable = find("findings-table");
+const findingsStatus = find("findings-status");
 const menu = find("examples");
 const generate = find("generate");
 const clear = find("clear");
@@ -23,7 +26,6 @@ const limit = 8000;
 let ready = false;
 let busy = false;
 let reportText = "";
-let waitTimer;
 
 function updateControls() {
   const length = Array.from(note.value).length;
@@ -33,7 +35,7 @@ function updateControls() {
   note.readOnly = busy;
   generate.disabled = busy || !ready || !note.value.trim() || length > limit;
   clear.disabled = busy || !note.value;
-  copy.disabled = busy || !reportText;
+  copy.disabled = !reportText;
   menu.hidden = busy;
   generate.textContent = busy ? "Generating…" : "Generate handover";
   status.dataset.state = busy ? "busy" : ready ? "ready" : "waiting";
@@ -53,7 +55,13 @@ function resetDraft() {
   find("evidence").hidden = true;
   draft.hidden = true;
   draftPlaceholder.hidden = false;
+  delete draftPlaceholder.dataset.error;
   draftPlaceholder.textContent = "Your draft will appear here after you generate a handover.";
+  findings.hidden = true;
+  findingsTable.hidden = true;
+  findingsTable.tBodies[0].replaceChildren();
+  findingsStatus.textContent = "";
+  delete findingsStatus.dataset.error;
   copy.textContent = "Copy text";
   find("announcement").textContent = "";
 }
@@ -112,6 +120,56 @@ function showDraft(report) {
   find("announcement").textContent = "Handover draft ready.";
 }
 
+function showFindings(report) {
+  const sections = report?.sections;
+  if (!Array.isArray(sections) || sections.length !== 7) {
+    throw new Error("The model returned an incomplete findings table. Try generating again.");
+  }
+  const rows = document.createDocumentFragment();
+  for (const section of sections) {
+    if (!section || typeof section.title !== "string" || !section.title.trim() ||
+        !Array.isArray(section.items) || !section.items.every(item => typeof item === "string" && item.trim())) {
+      throw new Error("The model returned an unreadable findings table. Try generating again.");
+    }
+    const row = document.createElement("tr");
+    const heading = document.createElement("th");
+    heading.scope = "row";
+    heading.textContent = section.title;
+    row.append(heading);
+    const cell = row.insertCell();
+    for (const item of section.items) {
+      const entry = document.createElement("p");
+      entry.textContent = item;
+      cell.append(entry);
+    }
+    if (!section.items.length) {
+      cell.className = "empty";
+      cell.textContent = "No item extracted.";
+    }
+    rows.append(row);
+  }
+  findingsTable.tBodies[0].replaceChildren(rows);
+  findingsTable.hidden = false;
+  findingsStatus.textContent = "";
+}
+
+async function requestOutput(endpoint, source) {
+  let response, result;
+  try {
+    response = await fetch(endpoint, {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      cache: "no-store",
+      body: JSON.stringify({note: source})
+    });
+    result = await response.json();
+  } catch {
+    throw new Error("The local assistant did not respond. Check its terminal window and try again.");
+  }
+  if (!response.ok) throw new Error(result?.error || "Generation failed. Please try again.");
+  return result;
+}
+
 async function checkModel() {
   if (busy) return;
   try {
@@ -135,34 +193,47 @@ form.addEventListener("submit", async (event) => {
   const started = performance.now();
   setFeedback("Generating on this device…");
   updateControls();
-  waitTimer = window.setInterval(() => {
+  let phase = "Writing handover";
+  const showProgress = () => {
     const seconds = Math.floor((performance.now() - started) / 1000);
-    generate.textContent = "Generating… " + seconds + " s";
-  }, 1000);
+    generate.textContent = phase + "… " + seconds + " s";
+  };
+  showProgress();
+  const waitTimer = window.setInterval(showProgress, 1000);
   try {
-    const response = await fetch("/api/report", {
-      method: "POST",
-      headers: {"Content-Type": "application/json"},
-      cache: "no-store",
-      body: JSON.stringify({note: source})
-    });
-    const result = await response.json();
-    if (!response.ok) throw new Error(result.error || "Generation failed. Please try again.");
-    showDraft(result);
-    const seconds = ((performance.now() - started) / 1000).toFixed(1);
-    setFeedback("Generated on this device in " + seconds + " s.");
+    showDraft(await requestOutput("/api/report", source));
+    copy.disabled = false;
     if (window.matchMedia("(max-width: 760px)").matches) find("draft-title").focus();
   } catch (error) {
-    resetDraft();
-    const message = error instanceof TypeError || error instanceof SyntaxError
-      ? "The local assistant did not respond. Check its terminal window and try again."
-      : error.message;
-    setFeedback(message, true);
+    draftPlaceholder.textContent = error.message;
+    draftPlaceholder.dataset.error = "true";
+  }
+  draft.removeAttribute("aria-busy");
+
+  // The model has one CPU slot. Render the prose before the second pass reads the original note.
+  phase = "Extracting findings";
+  showProgress();
+  findings.hidden = false;
+  findingsStatus.textContent = "Extracting findings from the source note on this device…";
+  try {
+    showFindings(await requestOutput("/api/handover", source));
+  } catch (error) {
+    findingsStatus.textContent = error.message;
+    findingsStatus.dataset.error = "true";
   } finally {
     clearInterval(waitTimer);
-    draft.removeAttribute("aria-busy");
     busy = false;
     updateControls();
+    const seconds = ((performance.now() - started) / 1000).toFixed(1);
+    if (reportText && !findingsTable.hidden) {
+      setFeedback("Handover and findings generated on this device in " + seconds + " s.");
+    } else if (reportText) {
+      setFeedback("Handover ready. Findings extraction failed.", true);
+    } else if (!findingsTable.hidden) {
+      setFeedback("Extracted findings ready. Handover generation failed.", true);
+    } else {
+      setFeedback("The handover and findings could not be generated.", true);
+    }
     void checkModel();
   }
 });

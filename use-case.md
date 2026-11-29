@@ -1,27 +1,25 @@
-# Offline Clinical Handover Assistant
+# Drafting a clinical handover offline
 
-A nurse or community health worker enters fragmented clinical observations. The model turns them into a structured draft a doctor can review. The intended deployment is a laptop in a rural clinic or mobile unit with intermittent connectivity. The prototype covers the information-preparation step of a clinician-to-clinician handover. [AHRQ TeamSTEPPS handoff framework](https://www.ahrq.gov/teamstepps-program/curriculum/communication/overview/index.html)
+A nurse at a clinic with intermittent connectivity needs to brief the clinician taking over a patient’s care. The available note might mix a patient’s account, a relative’s history, observed measurements and tests still awaiting results. The aim is to turn those fragments into a handover the receiving clinician can check against the original note. The app is a research prototype for demonstrations with synthetic notes. [Offline workspace](clinical-handover/offline/README.md)
 
-## Input and output
+## One note, two outputs
 
-Input is an English text note. The first output format is a JSON report with seven sections that can be rendered for the doctor. The doctor reviews the draft against the source note.
+The worker pastes an English note and selects **Generate handover**. The local Qwen3.5-4B first writes a short narrative. Each paragraph links to the numbered excerpts it used. A second request gives the same original note to the trained extraction prompt. The app displays those findings in a table below the narrative.
 
-| Section | What it preserves |
+| Structured section | A distinction the clinician needs to see |
 | --- | --- |
-| Symptoms | Present, explicitly denied, or uncertain symptoms, with stated timing |
-| History | The patient or the named family member and the status in the notes |
-| Observations | Recorded findings and measurements, retaining units and times |
-| Medications | Current, historical, held, stopped, or unknown status and stated details |
-| Allergies | Documented, possible, or denied allergy |
-| Uncertainty | Suspected conditions, rule-outs, and contradictory reports |
-| Missing information | Explicitly unrecorded, unavailable, or pending information |
+| Symptoms | A patient who denies chest pain has explicitly reported its absence. |
+| History | Diabetes reported in the patient’s father belongs to the father. |
+| Observations | A measured blood pressure retains its recorded value and units. |
+| Medications | Previous insulin use leaves current use open unless the note establishes it. |
+| Allergies | A possible penicillin allergy retains the uncertainty in the note. |
+| Uncertainty | A request to rule out pneumonia leaves the diagnosis unconfirmed. |
+| Missing information | A blood pressure explicitly marked unrecorded remains missing. |
 
-Negation, uncertainty, temporality, and the person a finding belongs to are evaluated separately. This is a text-to-text prototype. Its scope excludes images, speech recognition, and independent diagnosis or treatment recommendations. [Clinical assertion research](https://pmc.ncbi.nlm.nih.gov/articles/PMC3168320/)
+The reviewer checks consequential facts, attributions and omissions against the source before relying on a draft. A valid citation can still accompany an incorrect interpretation. In the laptop study, one structurally valid handover omitted a requested echocardiogram. [Model card and observed errors](clinical-handover/offline/MODEL_CARD.md)
 
-## Model selection
+## What the study tested
 
-Can a small model learn to preserve the meaning of a clinical note from GLM 5.3's written handovers? We selected Qwen3.5-4B for final cloud post-training after comparing 0.6B, 0.8B, 2B and 4B Qwen students. On 100 new notes, the 10,000-example 4B checkpoint scored 68.00% against the GLM reference rubric, compared with 38.85% for the 2B checkpoint. The offline inference target is an AMD Ryzen 5 5500U with six physical cores, twelve logical processors and 16 GB RAM. Peak memory, latency and quality after quantization require measurement on that laptop. [Results and model comparison](clinical-handover/research-writeup/article.md)
+Can response-based distillation from GLM 5.3 help a small model preserve clinical meaning in a structured handover? Distil Labs trained and compared Qwen students at 0.6B, 0.8B, 2B and 4B parameters. The selected Qwen3.5-4B learned from 18,319 pairs and runs locally as a 2.52 GiB Q4_K_M model. The cloud study measured reference agreement and audited source fidelity. [Experiments and charts](clinical-handover/research-writeup/article.md)
 
-## Initial trial
-
-The [pilot dataset](clinical-handover/dataset-uploads/pilot) includes three seed notes derived from the team's examples and 12 held-out notes. The [source list](clinical-handover/case-sources.md) identifies authored checks and published cases. Use clinical review before drawing conclusions about real patient use.
+Narrative report writing currently uses the structured checkpoint with a different inference prompt. Teacher-written prose and a paired base-versus-tuned evaluation are part of a proposed follow-up. Routine clinical use would require independent clinical validation. [Narrative experiment](clinical-handover/study/narrative/README.md)

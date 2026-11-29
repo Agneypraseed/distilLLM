@@ -1,6 +1,6 @@
 # Evidence ledger for the clinical handover study
 
-This ledger covers the five-student cloud study and the Qwen-only scaling follow-up. It records Distil's USD dry-run quotes and observed prepaid balance movements.
+This ledger covers the initial model comparison, the Qwen-only scaling follow-up and the expanded public-source study. It records Distil's USD dry-run quotes and observed prepaid balance movements.
 
 ## Dataset and software provenance
 
@@ -87,3 +87,75 @@ The first-wave audit leader, Qwen3.5-2B, missed a documented observation in thre
 The effective 4B configuration and task files matched the failed run's study settings. The authorized matched retry verified managed scheduling, training, evaluation and prediction export for this model. The Qwen-only shortlist ranked 4B then 2B. Assigning all 15 missing 4B judgments a critical error gives at most 44/60, compared with 47/60 for 2B, 48/60 for 0.8B, and 49/60 for 0.6B. Coverage for 4B was 25/40 on ACI-BENCH and 20/20 on challenges. [Matched metrics](results/results.json) · [Audit coverage and selection](results/audit-results.json)
 
 The prepaid balance after the matched 4B retry was $196.982428, down $0.92914 from the first-wave closing balance. The cumulative draw through this snapshot was $2.601592 against the study's $199.58402 opening balance. [Distil billing documentation](https://www.distillabs.ai/docs/getting-started/billing/)
+
+### Independent source-first regrade
+
+A separately approved Claude Opus 5.5 Thinking audit used the same locked 40 ACI-BENCH and 20 challenge cases for GLM and the 5,000-row 4B and 2B models. The six-case pilot produced all 18 structured verdicts with a $3.92 dry-run quote. The full evaluation `a18dd3e3-00b7-43cb-beb1-bf48bcaf6c83` returned all 180 with a $42.55 quote. The subsequent shared-account balance read $190.456072. [Judge comparison data](results/independent-judge-comparison.json)
+
+| Candidate | Critical errors, all notes | Critical errors, ACI-BENCH | Source-grounded passes | Critical-error agreement with GPT OSS |
+| --- | ---: | ---: | ---: | ---: |
+| GLM, first repeat | 21/60 | 17/40 | 39/60 | 28/59 |
+| Qwen3.5-4B | 44/60 | 34/40 | 15/60 | 36/45 |
+| Qwen3.5-2B | 49/60 | 38/40 | 11/60 | 52/60 |
+
+On the paired candidate notes, both Qwens were flagged on 44, neither on 11, 2B alone on five, and 4B alone on zero. The source and validated 4B export for `D2N069` both list digoxin as current. The reference uses `unknown` and the two audit judges disagreed on this case. This check supports using the source for adjudication where it conflicts with a reference. [Source archive](../study/public-source/README.md) · [Matched audit comparisons](results/independent-judge-comparison.json)
+
+### Nested data and fresh holdout
+
+| Distil operation | Identifier | Dry-run quote | Verified result |
+| --- | --- | ---: | --- |
+| Broad generation preview | `d1c74d8a-83fb-4199-9417-d28681e84505` | $0.36044 | 128 locally eligible rows |
+| Observation-rich generation preview | `5d894040-83b8-40ea-9b1a-3101c43d21c3` | $1.09952 | 156 locally eligible rows |
+| Full broad pool | `89b0dc3b-89de-41df-aa00-8b51fc781137` | $8.7296 | 2,754 eligible from 3,118 downloaded, with 2,500 selected |
+| Full observation-rich pool | `1c87b315-48c9-413f-80cb-c4036a045717` | $25.77 | 2,746 eligible from 3,056 downloaded, with 2,500 selected |
+| GLM labels for the fresh public case pool | `5519def4-bec9-4989-86df-45f3841239db` | $0.667998 | 56 usable PriMock57 labels and 47 usable NHS labels |
+| GLM labels for the three remaining NHS cases | `624543be-8ddf-4f68-95fb-8cda05fb1156` | $0.020808 | All three recovered, yielding a frozen 50 PriMock57 and 50 NHS Silver holdout |
+
+| Training set | Dataset ID | Train SHA-256 |
+| --- | --- | --- |
+| 5,000 | `8a45a502-e785-421e-b0f4-7fb94d6dcebd` | `fe70e104d2b276153f07e226d8b6567114b912df888da294d901387635d40ccc` |
+| 7,000 | `d7b887c6-62a9-4bc1-bfd9-f63b0a9b4dfe` | `1961684c9c0c5c1fa47bf6c09dc47d7d65d910fa11810e959a7ca51f66eb86f4` |
+| 10,000 | `6d0a5202-f9be-483f-9576-4b08f53cd948` | `06ce0bc636e96885cae3a873f7cf1c79d588b3cfbf07eecd4086d5619bf583dd` |
+
+The training sets preserve byte-for-byte prefixes. Each added tranche interleaves broad and observation-rich examples selected by note hash. Schema, case-family, exact-normalized and near-duplicate checks screened the candidates against the other splits. The fresh holdout SHA-256 is `d277aa619d5eb68a7ebf895ecdea0df028ee2041333d198d58d0b9549daed63f`. The 400-note combined test SHA-256 is `f82bcbb31e130eb61b757f714be66f0340eefe910b7fc0372b601ad4a7e7aec9` and preserves the original 300 test bytes as its prefix. The 5,000-row checkpoints evaluated the original 300. The 7,000- and 10,000-row jobs add the same 100 notes. [Public case selection and licenses](../study/scale-holdout/README.md) · [Assembly code](../study/scale_study.py)
+
+### Scaling runs and observed charges
+
+All four Distil jobs were submitted together and finished with `JOB_SUCCESS`. The downloaded task and rubric bytes match the original job description SHA-256 `0e99b72d63c77c62db167c3e0140a0979fb777ca27c0c42c0c22eb565b2fb99a`. Downloaded training configurations matched the original with the architecture as the only changed configuration field. [Matched scores and intervals](results/qwen-scaling.json) · [Worker-loss evidence](results/qwen-scaling-loss.json)
+
+| Student | Train rows | Distil job ID | Exact dry-run quote | Native base and tuned score, 400 notes | Valid JSON |
+| --- | ---: | --- | ---: | --- | ---: |
+| Qwen3.5-4B | 7,000 | `eb51f028-9329-489e-8646-6ccb055eaeb5` | $1.3337475 | 39.8000% and 78.8750% | 399/400 |
+| Qwen3.5-2B | 7,000 | `07be755a-40b3-4181-8b8c-daf11754c194` | $1.3337475 | 11.0875% and 60.2050% | 380/400 |
+| Qwen3.5-4B | 10,000 | `9faa8eaa-aa03-4660-bf82-a53a2a35934f` | $1.9294305 | 39.6375% and 77.4400% | 400/400 |
+| Qwen3.5-2B | 10,000 | `f470a346-17bb-4568-8cc0-250122c9994c` | $1.9294305 | 10.4750% and 60.4375% | 384/400 |
+
+All 1,600 tuned predictions joined the frozen test cases and reference reports. The predicted row means matched the official tuned scores. Distil exposes the base scores at aggregate level. The updated comparisons use the 300 common rows for changes from 5,000 and the 100 later notes for a separate paired 7,000-to-10,000 comparison. [Prediction verification and plotting code](../study/scale_report.py)
+
+The exact four-run quote of $6.526356 matched the observed debit from $196.982428 before submission to $190.456072. The balance held through completion and the next trial's dry runs. Counting from the follow-up's $197.911568 opening, the observed net debit was $7.455496. Counting from the study's $199.584020 opening, it was $9.127948. Dry-run quotes for the complete Qwen follow-up totaled $44.21647513, including data generation, relabeling, and the first independent 4B grades. That quote total covers the jobs recorded for the Qwen follow-up here. The separate Opus regrade is recorded above. [Distil prepaid billing](https://www.distillabs.ai/docs/getting-started/billing/)
+
+## Expanded public-source and GLM study
+
+| Evidence | Measurement or artifact |
+| --- | --- |
+| Split and case selection | 12,771 eligible new training notes across 8,512 source groups. Original 400 evaluation cases plus 185 source-held-out cases, with manifests screened for exact and near duplicates. The 585-note manifest SHA-256 is `b6d8dafc8be82ee3491529da8fed0a3bcd6f5142500ad7b05b5367f987f98e59`. [Study design](next-experiment.md) |
+| Original and public training data | Original 10,000-row train SHA-256 `06ce0bc636e96885cae3a873f7cf1c79d588b3cfbf07eecd4086d5619bf583dd`. The 18,319-row public arm keeps it as an exact prefix. Its train SHA-256 is `5b61c51cf5d5a8e7c6d945bc0374d84bd6b394a0e46b7570c950d56bbcd64135`. Distil dataset IDs are `0ff3918a-b75c-4155-a2e5-f1b909da85cc` and `d661e384-4e2a-45cd-ab58-fa802f5bc001`. [Assembly code](../study/expanded_mix.py) |
+| Labeling failures | Two submissions stopped after the upstream GLM provider rejected an output with HTTP 403. The 1,577-note SimSUM/MTS job `459d83e4-5458-4b69-a004-78479a0783da` and 768-note MedDeID job `a01b7365-b0e8-4ca1-aee7-0c6414441fc6` supplied zero training examples. The eligibility table retains their cases so screening and service losses can be distinguished. |
+| Adapted test references | Original 400 preserved byte-for-byte. Of 185 additions, 173 are GLM handovers, including targeted relabels. The remaining 12 use source-literal corrections to a saved GLM parent, with a second Codex source check. The corrected subset comprises 1 MTS, 9 MedDeID and 2 hospital notes. This was nonclinical review. Canonical 585-case test SHA-256 `0f1481ea74ae07181a96e323dd353e552e659b6e9d1e78721cdb75487135a507`. Case-specific relabel hints were removed before model evaluation. |
+| Pilot and seed QA | First generation returned 48 seed copies and 157 novel candidates, of which 109 passed. Manual source-text checks identified 17 materially flawed seed answers in that 48-pair pool. The revised generator used 32 checked training pairs on distinct groups. It returned 32 seed copies and 172 novel candidates, of which 123 passed. Both pilots were used for process development. [Quality screens](../study/expanded_qc.py) · [Cloud input preparation](../study/expanded_cloud.py) |
+| Fixed audit denominator | Before expanded model outputs, 60 IDs were chosen from eight benchmark sources (selection SHA-256 `2ca83bb2e5dd480fff122ab03baa358e22a76182f5fe4c5ae75f656439d52e77`). Kimi K3.1 Pro supplied 445 material facts with evidence spans verified against source text. Two sparse encounters contributed one fact each. The frozen inventory SHA-256 is `2a212bfa9fbea350a07703e6082783e4c0bea57963f65f21dc4522b40a6f6395`. [Independent-grading method](../study/expanded_audit.py) |
+
+### Expanded teacher evaluations
+
+| Distil teacher job | Matched predictions | GLM reference score | Valid JSON | Dry-run quote |
+| --- | ---: | ---: | ---: | ---: |
+| `9f5cff61-575a-4e6b-9c73-a8836534ebad` | 585/585 | 85.5641% | 572/585 | $5.0356482 |
+| `986537e5-c3cd-4f9d-ad8a-7a2876af4e82` | 585/585 | 84.4906% | 571/585 | $5.0356482 |
+
+Both jobs reached `JOB_SUCCESS`. The check joined each exported prediction to its original note and reference, then reproduced the native aggregate from all per-note scores. [Source-level repeats and export hashes](results/expanded-glm-reference-interim.json)
+
+### Training capacity on longer notes
+
+Distil job `9727c18e-7c50-461a-b5ee-70ef97fcfe22` trained on the 128 longest available original and public pairs for one epoch, with 32 test notes. Its terminal status was `JOB_FAILURE`. The cloud worker reported a CUDA out-of-memory exception on a 79.18 GiB GPU when requesting another 198 MiB. The one-epoch retry under `0c20c403-a6b5-4d44-b530-c1888ea7012f` used the same dataset and a per-device microbatch of one with 16 accumulation steps. Each capacity test had a $0.05267625 quote. The maximum combined input and target length in the public pool was 10,601 UTF-8 bytes, compared with 3,269 in the original training pool. These measurements concern cloud training. [Capacity test builder](../study/expanded_cloud.py) · [Four-by-four dataset configuration](../study/dataset-4b.yaml) · [One-by-sixteen student configuration](../study/final-4b.yaml)
+
+The expanded phase opened with $190.456072 in prepaid credit. The billing dashboard subsequently attributed two refunds of $3.88 and $4.57 to the failed labeling jobs. At 00:53 UTC on November 29 it displayed $198.85 remaining and $13.31 consumed across the account. These observations have a different scope from a per-job price quote. [Distil billing documentation](https://www.distillabs.ai/docs/getting-started/billing/)

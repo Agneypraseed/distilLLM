@@ -1,38 +1,15 @@
-# distil labs hackathon, Nov 28-29 2026
+# Offline Clinical Handover Assistant
 
-Bring your own use case, **no dataset required**. In 1.5 days, build a small language model (0.6B to 4B) for it on the distil labs platform, make it match or beat its teacher, and run it offline on your laptop.
+This research project distills an English note-to-handover task into a small Qwen model. A healthcare worker supplies observations in free text. The model drafts seven JSON sections covering symptoms, history, observations, medications, allergies, uncertainty and missing information. A receiving clinician can trace the draft back to the note. [Task and examples](use-case.md)
 
-Your coding agent does the platform work with two skills: **distil-cli** (runs the jobs) and **[hackathon.md](hackathon.md)** (the hackathon's steps, settings and limits).
+We train and evaluate in the Distil Labs cloud. GLM 5.3 Low Thinking supplies the training targets. Qwen3.5-4B led the four completed Qwen size comparisons, so we selected it for the final study and a later CPU benchmark on a Ryzen 5 5500U laptop with 16 GB RAM. The reported scores measure agreement with an automated judge. [Research report and figures](clinical-handover/research-writeup/article.md)
 
-## Quick start
+| Explore the study | Contents |
+| --- | --- |
+| [Experiments and results](clinical-handover/research-writeup/article.md) | Model sizes, training-set scaling, training loss, factual errors and an eight-source benchmark |
+| [Evidence ledger](clinical-handover/research-writeup/evidence-ledger.md) | Run IDs, split hashes, failures, quotes and observed credit changes |
+| [Expanded training data](clinical-handover/research-writeup/next-experiment.md) | Four published sources, GLM-generated cases, and controls for comparing their contribution |
+| [Figure guide](clinical-handover/research-writeup/chart-plan.md) | What each chart measures and which measurements are still needed |
+| [Study implementation](clinical-handover/study) | Dataset assembly, source screening, evaluation and plotting |
 
-1. Clone this repo:
-
-   ```bash
-   git clone https://github.com/distil-labs/hackathon distil-hackathon
-   cd distil-hackathon
-   ```
-
-2. Open your coding agent in this folder:
-   - **Claude Code** loads the hackathon skill from `.claude/skills/distil-hackathon/` on its own.
-   - **Other agents** (Codex, Cursor and others): tell it "Read hackathon.md and follow it."
-
-3. Say: **"Let's start."** Your agent asks what you want to build, then sets up the CLI, credits and the distil-cli skill with you.
-
-No idea yet? Ask your agent for ideas. It shows a few, including a voice agent.
-
-No data yet? Describe what goes in and what comes out, and give 3 examples (or your tools, for an agent). Your agent and the platform write the test and training rows from that.
-
-## What is in this repo
-
-| Path | What it is |
-|---|---|
-| [`hackathon.md`](hackathon.md) | The hackathon skill: steps, settings, running the model locally, pitfalls. Readable by people too |
-| `.claude/skills/distil-hackathon/SKILL.md` | The same file, where Claude Code finds it |
-| [`examples/`](examples) | 9 finished Datasets from our prep runs. References for the file format and the scores you can reach, not a menu |
-| [`examples/tools/`](examples/tools) | `merge.py` (trained adapter to a local model), `agent_loop.py` (run an agent locally), `score_local.py` (score the local model) |
-
-## Credits and help
-
-- Every new account gets $50 at signup. For the hackathon you get **$150 on top**: post your account email in **#general** on the [distil labs Slack community](https://join.slack.com/t/distil-labs-community/shared_invite/zt-36zqj87le-i3quWUn2bjErRq22xoE58g).
-- The distil labs team on site: Vineeth, Maciej and Lev. Find us in person or in #general.
+The organizers' [hackathon guide](hackathon.md) and [example projects](examples) provide the underlying Distil workflow. The [early handover pilot](clinical-handover/log.md) records the initial trial separately.

@@ -9,7 +9,10 @@ session.json
 
 # Local model files and runtime output
 .venv/
+.trial-tools/
 *.gguf
+*.safetensors
+model.tar
 *.log
 predictions.jsonl
 clinical-handover/**/output/

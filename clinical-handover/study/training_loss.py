@@ -1,4 +1,4 @@
-"""Reproduce the 5,000-row Qwen SFT loss figure from archived Distil worker logs."""
+"""Reproduce the Qwen SFT loss figures from archived Distil worker logs."""
 
 import argparse
 from ast import literal_eval
@@ -7,6 +7,7 @@ import json
 from math import isfinite
 from pathlib import Path
 import re
+from uuid import UUID
 
 import matplotlib
 
@@ -73,7 +74,8 @@ def extract(path, job_id):
     }
 
 
-def render(data, path):
+def render(data, path, *, title, subtitle):
+    salt = "clinical-handover-5k-training-loss" if path.stem == "training-loss" else "clinical-handover-qwen-scaling-loss"
     plt.rcParams.update({
         "font.family": "DejaVu Sans",
         "font.size": 9,
@@ -82,12 +84,10 @@ def render(data, path):
         "xtick.color": "#42545e",
         "ytick.color": "#42545e",
         "svg.fonttype": "none",
-        "svg.hashsalt": "clinical-handover-5k-training-loss",
+        "svg.hashsalt": salt,
     })
     fig, axes = plt.subplots(1, 2, figsize=(10.5, 4.9), facecolor="white")
     fig.subplots_adjust(left=0.10, right=0.97, top=0.73, bottom=0.21, wspace=0.27)
-    title = "Training loss across four Qwen students"
-    subtitle = "5,000 training examples per model · two supervised fine-tuning epochs"
     fig.text(0.10, 0.943, title, fontsize=17, weight="bold")
     fig.text(0.10, 0.895, subtitle, fontsize=10, color="#42545e")
 
@@ -136,28 +136,58 @@ def render(data, path):
     plt.close(fig)
 
 
+def load_scaling_runs(path):
+    runs = {}
+    for row in json.loads(path.read_text(encoding="utf-8-sig"))["runs"]:
+        model, size = row["model"], row["training_rows"]
+        if model not in ("Qwen3.5-4B", "Qwen3.5-2B") or size not in (7000, 10000):
+            raise ValueError(f"unexpected scaling variant {model} at {size} rows")
+        label = f"{model} · {size:,}"
+        if label in runs:
+            raise ValueError(f"duplicate scaling variant {label}")
+        runs[label] = (str(UUID(row["job_id"])), size)
+    if len(runs) != len(STYLES):
+        raise ValueError(f"expected {len(STYLES)} scaling variants")
+    return runs
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--logs-dir", type=Path, required=True, help="worker logs named <run-id>.log")
     parser.add_argument("--out-dir", type=Path, required=True)
+    parser.add_argument("--scaling-manifest", type=Path, help="cloud-runs.json for the four Qwen scaling variants")
     args = parser.parse_args()
     try:
+        if args.scaling_manifest:
+            runs = load_scaling_runs(args.scaling_manifest)
+            stem = "qwen-scaling-loss"
+            title = "Training loss by Qwen model and dataset size"
+            subtitle = "7,000 and 10,000 training examples · two supervised fine-tuning epochs"
+        else:
+            runs = {model: (job_id, 5000) for model, job_id in RUNS.items()}
+            stem = "training-loss"
+            title = "Training loss across four Qwen students"
+            subtitle = "5,000 training examples per model · two supervised fine-tuning epochs"
+
         data = {
             "source": "Distil Labs SLM worker logs",
             "fetch_command": "distil slm logs <run-id>",
-            "training_rows": 5000,
+            **({} if args.scaling_manifest else {"training_rows": 5000}),
             "point_fields": ["logged_epoch", "training_loss"],
             "models": {
-                model: extract(args.logs_dir / f"{job_id}.log", job_id)
-                for model, job_id in RUNS.items()
+                label: {
+                    **extract(args.logs_dir / f"{job_id}.log", job_id),
+                    **({"training_rows": size} if args.scaling_manifest else {}),
+                }
+                for label, (job_id, size) in runs.items()
             },
         }
         args.out_dir.mkdir(parents=True, exist_ok=True)
-        render(data, args.out_dir / "training-loss.svg")
-        (args.out_dir / "training-loss.json").write_text(
+        render(data, args.out_dir / f"{stem}.svg", title=title, subtitle=subtitle)
+        (args.out_dir / f"{stem}.json").write_text(
             json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8",
         )
-    except (OSError, ValueError, SyntaxError) as error:
+    except (OSError, ValueError, SyntaxError, KeyError) as error:
         parser.exit(1, f"{parser.prog}: {error}\n")
 
 

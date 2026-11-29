@@ -1,0 +1,9 @@
+# Preserve the bytes used to identify released data and Distil training settings.
+clinical-handover/study/public-source/cases.jsonl text eol=lf
+clinical-handover/study/scale-holdout/public-cases.jsonl text eol=lf
+clinical-handover/study/final-4b.yaml text eol=lf
+clinical-handover/study/dataset-4b.yaml text eol=lf
+clinical-handover/study/config.yaml text eol=lf
+clinical-handover/study/job_description.json text eol=lf
+clinical-handover/research-writeup/results/*.svg text eol=lf
+clinical-handover/research-writeup/results/*.json text eol=lf

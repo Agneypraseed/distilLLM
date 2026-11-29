@@ -17,6 +17,11 @@ from evaluate_local import report_facts
 VERSION = 1
 AUDIT_SEED = "clinical-handover-blind-audit-v1"
 QUOTAS = {"aci_bench": 40, "synthetic_challenge": 20}
+EXPANDED_QUOTAS = {
+    "aci_bench": 8, "synthetic_challenge": 20, "primock57": 6, "nhs_silver": 6,
+    "simsum": 5, "mts_dialog": 5, "meddeid": 5, "synthetic_hospital": 5,
+}
+EXPANDED_SEED = "clinical-handover-expanded-public-mix-audit-v1"
 DEFAULT_JUDGE = "openai.gpt-oss-120b"
 PARAMETERS_MILLION = {
     "Qwen3.5-4B": 4000,
@@ -225,10 +230,10 @@ def load_cases(test_path, manifest_path, *, accepted_sources=QUOTAS):
     return cases
 
 
-def case_selection(cases):
+def case_selection(cases, *, quotas=QUOTAS, seed=AUDIT_SEED):
     selected = []
-    ranked = sorted(cases.values(), key=lambda case: document_hash([AUDIT_SEED, case.case_id]))
-    for source_type, quota in QUOTAS.items():
+    ranked = sorted(cases.values(), key=lambda case: document_hash([seed, case.case_id]))
+    for source_type, quota in quotas.items():
         slices = defaultdict(deque)
         for case in ranked:
             if case.source_type == source_type:
@@ -245,23 +250,24 @@ def case_selection(cases):
     return selected
 
 
-def lock_payload(test_path, manifest_path, cases):
+def lock_payload(test_path, manifest_path, cases, *, expanded=False):
+    quotas, seed = (EXPANDED_QUOTAS, EXPANDED_SEED) if expanded else (QUOTAS, AUDIT_SEED)
     return {
         "version": VERSION,
-        "selection_seed": AUDIT_SEED,
-        "quotas": QUOTAS,
+        "selection_seed": seed,
+        "quotas": quotas,
         "test_sha256": sha_bytes(test_path.read_bytes()),
         "manifest_sha256": sha_bytes(manifest_path.read_bytes()),
         "selected": [
             {**case.metadata(), "note_sha256": sha_text(case.note)}
-            for case in case_selection(cases)
+            for case in case_selection(cases, quotas=quotas, seed=seed)
         ],
     }
 
 
 def lock_audit(args):
-    cases = load_cases(args.test, args.manifest)
-    lock = lock_payload(args.test, args.manifest, cases)
+    cases = load_cases(args.test, args.manifest, accepted_sources=EXPANDED_QUOTAS if args.expanded else QUOTAS)
+    lock = lock_payload(args.test, args.manifest, cases, expanded=args.expanded)
     lock["lock_sha256"] = document_hash(lock)
     if args.out.exists() and compact_json(read_document(args.out)) != compact_json(lock):
         raise ValueError("existing lock differs from the requested freeze")
@@ -270,7 +276,7 @@ def lock_audit(args):
 
 
 def read_lock(args, cases):
-    requested_lock = lock_payload(args.test, args.manifest, cases)
+    requested_lock = lock_payload(args.test, args.manifest, cases, expanded=args.expanded)
     requested_lock["lock_sha256"] = document_hash(requested_lock)
     saved = read_document(args.lock)
     if compact_json(saved) != compact_json(requested_lock):
@@ -378,7 +384,7 @@ def write_bundle(dataset, judge, examples):
 
 
 def packaging(args):
-    cases = load_cases(args.test, args.manifest)
+    cases = load_cases(args.test, args.manifest, accepted_sources=EXPANDED_QUOTAS if args.expanded else QUOTAS)
     lock = read_lock(args, cases)
     exports = model_exports(args.predictions)
     if args.teacher not in exports:
@@ -703,6 +709,7 @@ def retry_bundle(args):
 def input_paths(parser):
     parser.add_argument("--test", type=Path, required=True)
     parser.add_argument("--manifest", type=Path, required=True)
+    parser.add_argument("--expanded", action="store_true", help="use the frozen eight-source audit design")
 
 
 def main():

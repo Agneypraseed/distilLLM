@@ -1,0 +1,274 @@
+{
+  "teacher_mean_on_anchor": 0.8793,
+  "students": {
+    "Qwen3.5-4B": {
+      "5000": {
+        "native_base": 0.4403333333,
+        "native_tuned": 0.7764333333,
+        "native_test_rows": 300,
+        "json": {
+          "valid": 296,
+          "malformed": 4,
+          "missing": 0
+        },
+        "by_source": {
+          "aci_bench": {
+            "mean": 0.7,
+            "n": 200
+          },
+          "synthetic_challenge": {
+            "mean": 0.9293,
+            "n": 100
+          }
+        },
+        "anchor": {
+          "mean": 0.7764333333333333,
+          "scored": 300,
+          "expected": 300
+        }
+      },
+      "7000": {
+        "native_base": 0.398,
+        "native_tuned": 0.78875,
+        "native_test_rows": 400,
+        "json": {
+          "valid": 399,
+          "malformed": 1,
+          "missing": 0
+        },
+        "by_source": {
+          "aci_bench": {
+            "mean": 0.77475,
+            "n": 200
+          },
+          "synthetic_challenge": {
+            "mean": 0.9400000000000001,
+            "n": 100
+          },
+          "primock57": {
+            "mean": 0.68,
+            "n": 50
+          },
+          "nhs_silver": {
+            "mean": 0.651,
+            "n": 50
+          }
+        },
+        "anchor": {
+          "mean": 0.8298333333333333,
+          "scored": 300,
+          "expected": 300
+        },
+        "fresh": {
+          "mean": 0.6655,
+          "scored": 100,
+          "expected": 100
+        },
+        "change_from_5000_anchor": {
+          "gain_pp": 5.34,
+          "n": 300,
+          "confidence_interval_95_pp": [
+            2.736666666666667,
+            8.083333333333334
+          ]
+        }
+      },
+      "10000": {
+        "native_base": 0.396375,
+        "native_tuned": 0.7744,
+        "native_test_rows": 400,
+        "json": {
+          "valid": 400,
+          "missing": 0
+        },
+        "by_source": {
+          "aci_bench": {
+            "mean": 0.74675,
+            "n": 200
+          },
+          "synthetic_challenge": {
+            "mean": 0.9241,
+            "n": 100
+          },
+          "primock57": {
+            "mean": 0.68,
+            "n": 50
+          },
+          "nhs_silver": {
+            "mean": 0.68,
+            "n": 50
+          }
+        },
+        "anchor": {
+          "mean": 0.8058666666666666,
+          "scored": 300,
+          "expected": 300
+        },
+        "fresh": {
+          "mean": 0.68,
+          "scored": 100,
+          "expected": 100
+        },
+        "change_from_5000_anchor": {
+          "gain_pp": 2.943333333333331,
+          "n": 300,
+          "confidence_interval_95_pp": [
+            -0.22674999999999984,
+            6.203333333333333
+          ]
+        },
+        "change_from_7000_anchor": {
+          "gain_pp": -2.396666666666669,
+          "n": 300,
+          "confidence_interval_95_pp": [
+            -5.27,
+            0.4434166666666658
+          ]
+        },
+        "change_from_7000_fresh": {
+          "gain_pp": 1.4500000000000068,
+          "n": 100,
+          "confidence_interval_95_pp": [
+            -4.201249999999999,
+            7.3
+          ]
+        }
+      }
+    },
+    "Qwen3.5-2B": {
+      "5000": {
+        "native_base": 0.1153333333,
+        "native_tuned": 0.5954,
+        "native_test_rows": 300,
+        "json": {
+          "valid": 282,
+          "malformed": 18,
+          "missing": 0
+        },
+        "by_source": {
+          "aci_bench": {
+            "mean": 0.46425,
+            "n": 200
+          },
+          "synthetic_challenge": {
+            "mean": 0.8577,
+            "n": 100
+          }
+        },
+        "anchor": {
+          "mean": 0.5954,
+          "scored": 300,
+          "expected": 300
+        }
+      },
+      "7000": {
+        "native_base": 0.110875,
+        "native_tuned": 0.60205,
+        "native_test_rows": 400,
+        "json": {
+          "valid": 380,
+          "malformed": 20,
+          "missing": 0
+        },
+        "by_source": {
+          "aci_bench": {
+            "mean": 0.5735,
+            "n": 200
+          },
+          "synthetic_challenge": {
+            "mean": 0.8722,
+            "n": 100
+          },
+          "primock57": {
+            "mean": 0.418,
+            "n": 50
+          },
+          "nhs_silver": {
+            "mean": 0.36,
+            "n": 50
+          }
+        },
+        "anchor": {
+          "mean": 0.6730666666666667,
+          "scored": 300,
+          "expected": 300
+        },
+        "fresh": {
+          "mean": 0.389,
+          "scored": 100,
+          "expected": 100
+        },
+        "change_from_5000_anchor": {
+          "gain_pp": 7.766666666666666,
+          "n": 300,
+          "confidence_interval_95_pp": [
+            4.219916666666666,
+            11.406749999999999
+          ]
+        }
+      },
+      "10000": {
+        "native_base": 0.10475,
+        "native_tuned": 0.604375,
+        "native_test_rows": 400,
+        "json": {
+          "valid": 384,
+          "malformed": 16,
+          "missing": 0
+        },
+        "by_source": {
+          "aci_bench": {
+            "mean": 0.56725,
+            "n": 200
+          },
+          "synthetic_challenge": {
+            "mean": 0.8945,
+            "n": 100
+          },
+          "primock57": {
+            "mean": 0.368,
+            "n": 50
+          },
+          "nhs_silver": {
+            "mean": 0.409,
+            "n": 50
+          }
+        },
+        "anchor": {
+          "mean": 0.6763333333333333,
+          "scored": 300,
+          "expected": 300
+        },
+        "fresh": {
+          "mean": 0.3885,
+          "scored": 100,
+          "expected": 100
+        },
+        "change_from_5000_anchor": {
+          "gain_pp": 8.09333333333333,
+          "n": 300,
+          "confidence_interval_95_pp": [
+            4.1,
+            12.120249999999995
+          ]
+        },
+        "change_from_7000_anchor": {
+          "gain_pp": 0.326666666666664,
+          "n": 300,
+          "confidence_interval_95_pp": [
+            -3.4034166666666668,
+            4.050083333333332
+          ]
+        },
+        "change_from_7000_fresh": {
+          "gain_pp": -0.050000000000000044,
+          "n": 100,
+          "confidence_interval_95_pp": [
+            -8.65,
+            8.85
+          ]
+        }
+      }
+    }
+  }
+}

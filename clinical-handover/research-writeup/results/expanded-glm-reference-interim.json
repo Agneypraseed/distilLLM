@@ -1,0 +1,168 @@
+{
+  "scope": "Interim teacher reference evaluation",
+  "model": "zai.glm-5.3-low-thinking",
+  "judge_model": "zai.glm-5.3-low-thinking",
+  "metric": "llm-as-a-judge",
+  "units": "Scores are fractions from 0 to 1. Changes are percentage points.",
+  "evaluation_artifacts": {
+    "combined_test": {
+      "rows": 585,
+      "sha256": "0f1481ea74ae07181a96e323dd353e552e659b6e9d1e78721cdb75487135a507",
+      "bytes": 1946547
+    },
+    "combined_manifest": {
+      "rows": 585,
+      "sha256": "b6d8dafc8be82ee3491529da8fed0a3bcd6f5142500ad7b05b5367f987f98e59",
+      "bytes": 308395
+    },
+    "common_test": {
+      "rows": 400,
+      "sha256": "f82bcbb31e130eb61b757f714be66f0340eefe910b7fc0372b601ad4a7e7aec9",
+      "bytes": 1461836
+    },
+    "common_manifest": {
+      "rows": 400,
+      "sha256": "33e9cee9aef7b1dd5b792eb4a74c72312b72404c791504be1fbe47df162e113a",
+      "bytes": 186490
+    }
+  },
+  "effective_metadata_sha256": {
+    "config.yaml": "04ec79cae55f01859e882c9971352a4e518eda91623f5888c238fd59cd660bdb",
+    "job_description.json": "0e99b72d63c77c62db167c3e0140a0979fb777ca27c0c42c0c22eb565b2fb99a"
+  },
+  "repeats": {
+    "glm-reference-1": {
+      "distil_job_id": "9f5cff61-575a-4e6b-9c73-a8836534ebad",
+      "native_score": 0.8556410256,
+      "seven_array_schema": {
+        "expected": 585,
+        "valid": 572,
+        "malformed": 13,
+        "empty": 0,
+        "valid_rate": 0.9777777777777777
+      },
+      "export_sha256": {
+        "metrics": "2dfe4580dc508ba4aecf37ff0e51d7899d8ceccb11d457eacfa8061969f53d40",
+        "predictions": "892d5d572c6440342af04cd136f6d82a12a091ad2423e8b164b9a5391f893152"
+      }
+    },
+    "glm-reference-2": {
+      "distil_job_id": "986537e5-c3cd-4f9d-ad8a-7a2876af4e82",
+      "native_score": 0.8449059829,
+      "seven_array_schema": {
+        "expected": 585,
+        "valid": 571,
+        "malformed": 14,
+        "empty": 0,
+        "valid_rate": 0.976068376068376
+      },
+      "export_sha256": {
+        "metrics": "522106f682bd70050c46e0dd3896b8c9dbc8151fc7256f9b559cf6408e333396",
+        "predictions": "4208c9c24b3cbf04572a56eafc0bbd76a33f563a8fc03e9e6fe7c65ceb5449e3"
+      }
+    }
+  },
+  "matched": {
+    "all": {
+      "label": "Full benchmark",
+      "n": 585,
+      "run_1": 0.8556410256,
+      "run_2": 0.8449059829,
+      "repeat_mean": 0.8502735043,
+      "run_2_minus_run_1_pp": -1.07350427
+    },
+    "common": {
+      "label": "Original test",
+      "n": 400,
+      "run_1": 0.876375,
+      "run_2": 0.85955,
+      "repeat_mean": 0.8679625,
+      "run_2_minus_run_1_pp": -1.6825
+    },
+    "additional": {
+      "label": "Additional notes",
+      "n": 185,
+      "run_1": 0.8108108108,
+      "run_2": 0.8132432432,
+      "repeat_mean": 0.812027027,
+      "run_2_minus_run_1_pp": 0.24324324
+    }
+  },
+  "by_source": {
+    "aci_bench": {
+      "label": "ACI-BENCH",
+      "n": 200,
+      "run_1": 0.863,
+      "run_2": 0.854,
+      "repeat_mean": 0.8585,
+      "run_2_minus_run_1_pp": -0.9
+    },
+    "synthetic_challenge": {
+      "label": "Synthetic challenges",
+      "n": 100,
+      "run_1": 0.9265,
+      "run_2": 0.898,
+      "repeat_mean": 0.91225,
+      "run_2_minus_run_1_pp": -2.85
+    },
+    "primock57": {
+      "label": "PriMock57",
+      "n": 50,
+      "run_1": 0.835,
+      "run_2": 0.8194,
+      "repeat_mean": 0.8272,
+      "run_2_minus_run_1_pp": -1.56
+    },
+    "nhs_silver": {
+      "label": "NHS Silver",
+      "n": 50,
+      "run_1": 0.871,
+      "run_2": 0.845,
+      "repeat_mean": 0.858,
+      "run_2_minus_run_1_pp": -2.6
+    },
+    "simsum": {
+      "label": "SimSUM",
+      "n": 35,
+      "run_1": 0.9,
+      "run_2": 0.93,
+      "repeat_mean": 0.915,
+      "run_2_minus_run_1_pp": 3.0
+    },
+    "mts_dialog": {
+      "label": "MTS-Dialog",
+      "n": 50,
+      "run_1": 0.83,
+      "run_2": 0.816,
+      "repeat_mean": 0.823,
+      "run_2_minus_run_1_pp": -1.4
+    },
+    "meddeid": {
+      "label": "MedDeID",
+      "n": 50,
+      "run_1": 0.64,
+      "run_2": 0.667,
+      "repeat_mean": 0.6535,
+      "run_2_minus_run_1_pp": 2.7
+    },
+    "synthetic_hospital": {
+      "label": "Synthetic Hospital",
+      "n": 50,
+      "run_1": 0.9,
+      "run_2": 0.875,
+      "repeat_mean": 0.8875,
+      "run_2_minus_run_1_pp": -2.5
+    }
+  },
+  "equal_weight_eight_source_mean": {
+    "run_1": 0.8456875,
+    "run_2": 0.83805,
+    "repeat_mean": 0.84186875,
+    "run_2_minus_run_1_pp": -0.76375
+  },
+  "interpretation": [
+    "Both runs used the same notes, stored references, GLM 5.3 teacher and GLM 5.3 judge.",
+    "Scores measure agreement with study references. The benchmark includes simulated notes, and clinician-validated accuracy remains unmeasured.",
+    "Differences describe these two observed runs. Variation across future runs is unknown."
+  ]
+}

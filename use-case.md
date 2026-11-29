@@ -1,6 +1,6 @@
 # Offline Clinical Handover Assistant
 
-A nurse or community health worker enters fragmented clinical observations. The model turns them into a structured draft a doctor can review. Inference runs on the local device, including in a rural clinic or mobile unit with intermittent connectivity. The prototype covers the information-preparation step of a clinician-to-clinician handover. [AHRQ TeamSTEPPS handoff framework](https://www.ahrq.gov/teamstepps-program/curriculum/communication/overview/index.html)
+A nurse or community health worker enters fragmented clinical observations. The model turns them into a structured draft a doctor can review. The intended deployment is a laptop in a rural clinic or mobile unit with intermittent connectivity. The prototype covers the information-preparation step of a clinician-to-clinician handover. [AHRQ TeamSTEPPS handoff framework](https://www.ahrq.gov/teamstepps-program/curriculum/communication/overview/index.html)
 
 ## Input and output
 
@@ -18,8 +18,10 @@ Input is an English text note. The first output format is a JSON report with sev
 
 Negation, uncertainty, temporality, and the person a finding belongs to are evaluated separately. This is a text-to-text prototype. Its scope excludes images, speech recognition, and independent diagnosis or treatment recommendations. [Clinical assertion research](https://pmc.ncbi.nlm.nih.gov/articles/PMC3168320/)
 
-## Trial
+## Model selection
 
-The research question is whether a distilled 2B–4B student can approach a larger teacher on accurate, evidence-grounded handover generation and improve on the unmodified base model. Start with a 2B model for the AMD Ryzen 5 5500U laptop with 16 GB RAM. Measure latency, output validity, fact preservation, unsupported claims, and the preservation of negation, uncertainty, and timing. Use a $15 overall cap for the trial.
+Can a small model learn to preserve the meaning of a clinical note from GLM 5.3's written handovers? We selected Qwen3.5-4B for final cloud post-training after comparing 0.6B, 0.8B, 2B and 4B Qwen students. On 100 new notes, the 10,000-example 4B checkpoint scored 68.00% against the GLM reference rubric, compared with 38.85% for the 2B checkpoint. The offline inference target is an AMD Ryzen 5 5500U with six physical cores, twelve logical processors and 16 GB RAM. Peak memory, latency and quality after quantization require measurement on that laptop. [Results and model comparison](clinical-handover/research-writeup/article.md)
+
+## Initial trial
 
 The [pilot dataset](clinical-handover/dataset-uploads/pilot) includes three seed notes derived from the team's examples and 12 held-out notes. The [source list](clinical-handover/case-sources.md) identifies authored checks and published cases. Use clinical review before drawing conclusions about real patient use.

@@ -4,7 +4,7 @@
 
 A handover can be valid JSON and still change a consequential fact. If a note says a medication appears on an old list and current use is unclear, a report that marks the medication as current makes a stronger claim than the source. The Offline Clinical Handover Assistant turns English notes from healthcare workers into structured drafts for a receiving clinician. The intended setting includes clinics and mobile teams where connectivity may be intermittent. This experiment tests whether cloud fine-tuning helps small models preserve clinical meaning. [Project use case](../../use-case.md) · [AHRQ TeamSTEPPS on clinical handoffs](https://www.ahrq.gov/teamstepps-program/curriculum/communication/overview/index.html)
 
-Qwen3.5-4B led the 5,000-example comparison. Fine-tuning raised its score from 44.03% to 77.64% on Distil's 300-note benchmark. Two teacher runs averaged 87.93%. Distil's initial scheduler failures delayed the 4B evaluation until a matched retry completed. [Verified metrics](results/results.json) · [Run and failure ledger](evidence-ledger.md)
+Qwen3.5-4B scored **82.98%** on the original 300 notes after training on 7,000 examples, the highest student score on that benchmark. Two GLM teacher runs averaged 87.93%. At 10,000 examples, 4B scored slightly higher on a separate 100-note holdout while its original benchmark score fell. Distil's initial scheduler failures delayed the 4B evaluation until a matched retry completed. [Baseline metrics](results/results.json) · [Scaling results](results/qwen-scaling.json) · [Run and failure ledger](evidence-ledger.md)
 
 ## What a handover must preserve
 
@@ -19,6 +19,14 @@ The benchmark contains 200 notes from ACI-BENCH and 100 generated challenge note
 GLM 5.3 Low Thinking labels the seven-section references through Distil. The fresh challenge notes are designed to cover five semantic distinctions, with 20 selected examples of each. The development, challenge, and training jobs have distinct seed notes. The split checks use case-family identifiers, normalized exact matches, and word-trigram similarity. GLM authors the references and also acts as the teacher and reference-based judge, so its errors can be correlated across these roles. [Distil test-set workflow](https://www.distillabs.ai/docs/build/test-set/) · [Dataset checks](../study/prepare.py)
 
 ## Response distillation across five students
+
+The teacher supplies a completed handover for each input note. A response-level supervised objective trains the student to predict the next token of that handover, given the note and the preceding target tokens. For a note $x$, a teacher answer $y_T$ and student parameters $\theta$, the sequence loss takes the form
+
+$$
+\mathcal{L}(\theta; x,y_T)=-\sum_{t=1}^{|y_T|}\log p_\theta(y_{T,t}\mid x,y_{T,<t}).
+$$
+
+The saved pairs consist of the note and the teacher's answer. The worker's logged training loss measures how well the student fits the answer tokens. Whether a handover preserves a source fact requires a separate evaluation. [Distil training workflow](https://www.distillabs.ai/docs/build/model-training/)
 
 GLM generates new note–handover pairs. Distil's validator screens the responses for unsupported claims, misattribution, polarity, medication timing, omitted material findings, and schema errors. Local screening checks the schema and catches some duplicate and incompatible category assignments. We reviewed a 128-row preview before each training-generation phase and selected 2,500 accepted examples from each. The intake batch had a 57-word median, and the longer batch had a 123-word median. The public test notes had a 416-word median and the challenges had a 65-word median. Note length and source therefore differ across the two evaluation slices. The five architectures use the same assembled 5,000-example training set and the same preset of two epochs, per-device batch size four, four gradient-accumulation steps, and learning rate 2e-4. The student learns from the teacher's written answers through supervised fine-tuning. [Training configuration](../study/config.yaml) · [Distil training workflow](https://www.distillabs.ai/docs/build/model-training/)
 
@@ -89,10 +97,71 @@ The audit yielded 284 usable verdicts across 300 requested predictions, includin
 
 Qwen3.5-4B and Qwen3.5-2B advanced under the audit ranking. Even if all 15 missing 4B judgments had critical errors, the count would be 44/60, below 2B's 47/60. The smaller Qwen students had 48/60 and 49/60. In one audited foot-ulcer encounter, the source and teacher both recorded a clear bilateral lung exam. Qwen3.5-2B omitted it and labeled the blood-pressure reading as fasting, a qualifier absent from the note. The omission of a recorded observation occurred on three distinct ACI-BENCH cases the teacher passed. The other examples involved reported home blood-pressure readings and a documented normal motor exam. [Blinded audit results](results/audit-results.json) · [ACI-BENCH provenance](../study/public-source/README.md)
 
+An independent Claude Opus 5.5 Thinking regrade covered all 180 requested outputs for the teacher and the two finalists. It flagged 21/60 teacher outputs, 44/60 for 4B, and 49/60 for 2B. Five paired cases had a critical error only in 2B, and none only in 4B. The two audit judges agreed about the presence of a critical error on 28 of 59 comparable teacher outputs. On `D2N069`, Opus credited 4B for reproducing the documented current status of digoxin, while the benchmark reference recorded its status as unknown. The example gives a concrete reason to measure source fidelity alongside reference agreement. [Independent regrade and comparison](evidence-ledger.md#independent-source-first-regrade)
+
 ### Costs and scheduler recovery
 
 The initial five training quotes totaled $3.55. Submitted quotes for the first wave totaled $53.55, including data preparation, the two replacement jobs, and the audit. The observed prepaid balance moved from $199.58 to $197.91, a net $1.67 draw. Credits applied after the failed attempts. Both replacement jobs reported a managed SkyPilot configuration error. One 4B replacement finished supervised fine-tuning and evaluated the base, with its final evaluation export unavailable. A later 4B retry completed training, evaluation, and export with the same dataset and configuration. The scaling wave used Qwen models only. [Cost and failure records](evidence-ledger.md)
 
+## Scaling the two Qwen finalists
+
+The 7,000-row training set extends the original 5,000 by 2,000 examples. The 10,000-row set retains all 7,000 rows and adds another 3,000. Each extension draws equally from a broad pool and a pool focused on recorded and missing observations. The expansions preserve the handover schema, GLM judge, and training hyperparameters. We changed the data mixture relative to 5,000, and keeping two epochs increases the number of training updates at larger sizes. The experiment measures performance under that combined recipe. [Dataset construction and run records](evidence-ledger.md#dataset-size-follow-up)
+
+The primary comparison uses the same 300 frozen notes at all three sizes. The four scaling jobs also evaluate on 100 fresh public notes, consisting of 50 clinician-written PriMock57 mock consultation notes and 50 simulated inpatient notes from NHS England Silver. GLM labeled their seven-section references. This fresh set compares 7,000 with 10,000 for both models. [Holdout provenance](../study/scale-holdout/README.md) · [Chart and measurement plan](chart-plan.md)
+
+| Qwen student | Original 300 at 5,000 | Original 300 at 7,000 | Original 300 at 10,000 | Fresh 100 at 7,000 | Fresh 100 at 10,000 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Qwen3.5-4B | 77.64% | 82.98% | 80.59% | 66.55% | 68.00% |
+| Qwen3.5-2B | 59.54% | 67.31% | 67.63% | 38.90% | 38.85% |
+
+![Matched scores on the original 300 notes and fresh 100-note holdout](results/qwen-scaling.svg)
+
+*Each panel compares checkpoints on the same notes. The fresh panel starts at 7,000 rows, when that test set was introduced. The dashed line gives the two-run teacher mean for the original 300.*
+
+At 4B, moving from 5,000 to 7,000 examples raised the original score by 5.34 percentage points, with a paired 95% interval of +2.74 to +8.08. Moving from 7,000 to 10,000 changed the original score by −2.40 points and the fresh score by +1.45 points. Both paired intervals span zero. The larger run's fresh gain came from NHS Silver, which rose from 65.10% to 68.00%. On PriMock57, both 4B runs scored 68.00%.
+
+At 2B, the gain was concentrated in the first 2,000 added examples. The reference-based score on the original notes increased by 7.77 percentage points at 7,000 rows. The additional 3,000 rows changed it by 0.33 points, with a paired 95% interval of −3.40 to +4.05. The fresh mean was nearly unchanged. Within it, PriMock57 dropped from 41.80% to 36.80% while NHS Silver rose from 36.00% to 40.90%. The opposing source results are visible even when the aggregate moves by only 0.05 points.
+
+![Grouped reference-score bars for each of four benchmark sources](results/qwen-scaling-sources.svg)
+
+*Bars compare 7,000 and 10,000 rows within each source and model. The intervals resample notes within source and describe these checkpoints. Measuring variation across training seeds requires additional runs.* [Per-source scores and paired intervals](results/qwen-scaling.json)
+
+![Supervised fine-tuning loss at 7,000 and 10,000 rows for both finalists](results/qwen-scaling-loss.svg)
+
+*The two 7,000-row jobs each recorded 97 loss points. The two 10,000-row jobs each recorded 96. The horizontal axis uses fractional epoch to align both epochs across dataset sizes. Held-out behavior is measured separately for each source.* [Training-loss series](results/qwen-scaling-loss.json)
+
+All four cloud jobs completed. The 4B outputs passed the JSON schema on 399/400 notes at 7,000 rows and 400/400 at 10,000. The 2B counts were 380/400 and 384/400. The four jobs drew **$6.53** from the prepaid balance. From the start of the study through their completion, the observed balance moved from $199.58 to $190.46, a net **$9.13** draw. [Verified run records and credit snapshots](evidence-ledger.md#scaling-runs-and-observed-charges)
+
+## Training on independently published clinical notes
+
+The scaling results left a question open. Would the student preserve more facts if it saw the kinds of writing that were difficult at evaluation? We retained the original 10,000 examples and assembled four public sources for the next comparison. MTS-Dialog supplies short de-identified note sections, where the right answer can have six or seven empty arrays. SimSUM supplies respiratory encounters, MedDeID spans six UK and US document types, and Synthetic Hospital supplies longer records from simulated patients. Of the 12,771 eligible source notes sent for labeling or reserved for that purpose, 899 came from MTS-Dialog. The other three collections are synthetic. [Source counts, provenance and split rules](next-experiment.md)
+
+The new evaluation contains 585 notes. We preserved the original 400 and added 185 from held-out groups in the four new sources. The public-mix checkpoint adds accepted GLM-labeled public notes to the original training data. A second checkpoint adds newly generated GLM scenarios, using examples drawn exclusively from training families. A fresh run on the original data provides a comparison on the new cases. All three use Qwen3.5-4B and the same prompt and hyperparameters. With epochs fixed at two, larger datasets also give the optimizer more updates. [Data preparation and split checks](../study/expanded_mix.py)
+
+| Public source | Eligible candidate notes | Accepted training pairs | Distinct accepted source groups | Median input words |
+| --- | ---: | ---: | ---: | ---: |
+| SimSUM | 1,876 | 768 | 348 clinical profiles | 104 |
+| MTS-Dialog | 899 | 385 | 385 sections | 16 |
+| MedDeID | 6,462 | 3,887 | 3,887 source families | 208 |
+| Synthetic Hospital | 3,534 | 3,279 | 795 patients | 266 |
+| **Total** | **12,771** | **8,319** | **5,415 groups** | |
+
+The public mix therefore contains **18,319 training pairs**. The upstream model provider rejected an output in each of two Distil jobs, leaving 2,345 notes without an export. Across successful jobs, 10,417 label rows returned. The checks held 1,986 for potential source-fidelity issues, rejected 106 for invalid output, and excluded six that failed their source or split joins. A held row can contain a valid paraphrase that the checks could not verify. These exclusions measure screening yield.
+
+In each of the 128-note MedDeID and Synthetic Hospital previews, 127 outputs satisfied the strict handover structure check. Inspecting the source text revealed errors that this check could never catch. One teaching example called paracetamol a current medication although the note documented a single administration at 16:20. Another described proposed laboratory investigations as pending. Of the first 48 proposed seed pairs, a nonclinical source review identified 17 with a material status, category or information-preservation issue. We used this review to select seeds for the next generation stage. The 48 pairs were selected for coverage, so that fraction describes the seed pool. [Validation and seed-selection code](../study/expanded_qc.py)
+
+The independent audit covers 60 preselected notes, with 40 drawn from the seven published sources and 20 from the semantic challenges. Kimi saw only the source when it selected the material facts. Each accepted fact includes an evidence span found in the note. The resulting inventory contains 445 facts, with one to eight per note. The protocol applies the same fact IDs to every checkpoint with model identities masked. This fixes the denominator for critical omissions across models, addressing a problem observed in the earlier GPT-OSS audit. Kimi can still overlook a material fact when choosing its eight, especially in a long record. GLM also supplies both training targets and the native reference grade, so the two evaluations answer different questions. [Fixed-inventory audit procedure](../study/expanded_audit.py)
+
+### How the teacher handles eight sources
+
+GLM scored **85.56%** and **84.49%** on the same 585 notes, for a note-weighted mean of **85.03%**. Giving each of the eight sources equal weight yielded 84.19%. MedDeID was hardest for the teacher under its own rubric, averaging 65.35% across 50 notes. SimSUM averaged 91.50% across 35. Both runs returned all 585 outputs, with 572 and 571 passing the strict JSON schema. [Verified teacher exports and source aggregates](results/expanded-glm-reference-interim.json)
+
+![Two GLM teacher scores on each of eight clinical-note sources](results/expanded-glm-reference-interim.svg)
+
+*Each pair of marks comes from the two cloud evaluations. The differences include variation in both the generated handover and the automated grade. Two repeats measure the observed spread on these notes.*
+
 ## What remains for deployment
 
-The scores describe the benchmark and automated audit. Human agreement on critical facts and a prospective clinical workflow evaluation are separate evidence needed before patient-facing use. A later benchmark will export the selected checkpoint and measure quality after quantization, cold and warm latency, peak memory, and artifact size on the intended Ryzen 5 5500U laptop with 16 GB RAM. [Offline deployment procedure](../../hackathon.md#run-it-on-the-laptop-fast) · [DECIDE-AI reporting guideline](https://pmc.ncbi.nlm.nih.gov/articles/PMC9116198/)
+We chose Qwen3.5-4B for the Ryzen 5 5500U laptop because it led the smaller Qwen students on the shared cloud test, and a 4-bit export is a plausible fit for the 16 GB machine. For scale, the llama.cpp maintainers publish a 3.03 GB Q4_K_M weight file for the stock Qwen3.5-4B. Runtime memory also includes the context cache and working buffers. A later benchmark on the six-core, twelve-thread CPU will measure the trained artifact's size, cold and warm latency, peak memory and quality after quantization. [Published stock GGUF files](https://huggingface.co/ggml-org/Qwen3.5-4B-GGUF/tree/8d43d974efc48399cb58957ad49c8b26bf5a109c) · [Hackathon export procedure](../../hackathon.md#run-it-on-the-laptop-fast)
+
+The scores describe the benchmark and automated audit. Clinical use would require evidence of clinician agreement on critical facts, evaluation in the intended workflow, and training-data rights covering that use. Synthetic Hospital explicitly limits its intended use to research and excludes clinical decision-making. [Synthetic Hospital data card](https://github.com/sparkcpark/synthetic_hospital/blob/77cc57e9c595ce731bbdde4fabdcbd25a8458ae2/DATA_CARD.md) · [DECIDE-AI reporting guideline](https://pmc.ncbi.nlm.nih.gov/articles/PMC9116198/)

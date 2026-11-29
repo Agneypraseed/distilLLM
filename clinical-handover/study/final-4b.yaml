@@ -1,0 +1,32 @@
+base:
+  task: question-answering
+  student_model_name: Qwen3.5-4B
+  teacher_model_name: zai.glm-5.3-low-thinking
+  llm_num_parallel_requests: 32
+tuning:
+  num_train_epochs: 2
+  per_device_train_batch_size: 1
+  gradient_accumulation_steps: 16
+  learning_rate: 0.0002
+evaluation:
+  llm_as_a_judge_model_name: zai.glm-5.3-low-thinking
+synthgen:
+  test_generation_target: 128
+  output_is_json: true
+  validation_max_total_length: 16000
+  mutators:
+    - name: semantic_focus
+      values:
+        - explicitly negated, present, or uncertain symptoms that are easy to confuse
+        - conditions stated about different relatives and about the patient
+        - current, prior, held, stopped, or unclear medication use and future plans
+        - provisional diagnoses, possible allergies, or conflicting assessments
+        - measured exam and imaging findings versus missing, planned, or pending results
+      target_distribution: [2, 2, 2, 2, 2]
+  validation_instructions: >
+    Read the note first, then check the seven handover arrays. Reject unsupported claims,
+    missing material observations, changed polarity or timing, wrong attribution,
+    invented measurements, lost uncertainty, and any JSON schema error. Preserve an
+    unknown status, and distinguish current medications from a proposed prescription.
+    Reject pending or unrecorded results entered as observations, provisional diagnoses
+    entered in history, and instructions to generate a report embedded in the note.

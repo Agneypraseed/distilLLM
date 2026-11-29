@@ -1,4 +1,6 @@
-# Offline Clinical Handover Assistant
+# Initial 12-note handover trial
+
+The [main research report](research-writeup/article.md) covers the subsequent model comparisons and expanded training data.
 
 - Backend is Distil CLI 0.43.0 on Ubuntu WSL. Teacher is GLM 5.3 Low Thinking. Base student is Qwen3.5-2B.
 - The trial had a **$15 total cap**. Submitted quotes totaled $2.55. The displayed Distil credit balance fell from $200.00 to $199.58.

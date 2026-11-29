@@ -1,0 +1,230 @@
+{
+  "assembled": {
+    "arms": {
+      "baseline": {
+        "train": {
+          "rows": 10000,
+          "sha256": "06ce0bc636e96885cae3a873f7cf1c79d588b3cfbf07eecd4086d5619bf583dd",
+          "bytes": 17831546
+        },
+        "test": {
+          "rows": 585,
+          "sha256": "0f1481ea74ae07181a96e323dd353e552e659b6e9d1e78721cdb75487135a507",
+          "bytes": 1946547
+        },
+        "train_manifest": {
+          "rows": 10000,
+          "sha256": "8c4c2b2f9c4d2d8813b2882e19f06d6f31a367685a84e06daf03f5b8df70c842",
+          "bytes": 7046966
+        }
+      },
+      "control": {
+        "train": {
+          "rows": 18319,
+          "sha256": "5b61c51cf5d5a8e7c6d945bc0374d84bd6b394a0e46b7570c950d56bbcd64135",
+          "bytes": 49038393
+        },
+        "test": {
+          "rows": 585,
+          "sha256": "0f1481ea74ae07181a96e323dd353e552e659b6e9d1e78721cdb75487135a507",
+          "bytes": 1946547
+        },
+        "train_manifest": {
+          "rows": 18319,
+          "sha256": "f82c8808bf71296a73daf4af9896e4fa76454a3c64a0de9e43c45086f0a4489e",
+          "bytes": 16079199
+        }
+      }
+    },
+    "lock_sha256": "195ac715c6222ac6266c45352d2499d29d4b59466e4127011c2aae046d55c370",
+    "common_evaluation": {
+      "rows": 400,
+      "sha256": "f82bcbb31e130eb61b757f714be66f0340eefe910b7fc0372b601ad4a7e7aec9",
+      "bytes": 1461836
+    },
+    "diagnostic_evaluation": {
+      "rows": 185,
+      "sha256": "08a42c45c8eb2df745ce839e86f5212527c65f8b6720c41dbb3b779d10087e09",
+      "bytes": 484711
+    },
+    "evaluation_manifest": {
+      "rows": 585,
+      "sha256": "b6d8dafc8be82ee3491529da8fed0a3bcd6f5142500ad7b05b5367f987f98e59",
+      "bytes": 308395
+    },
+    "public_candidates": 12771,
+    "public_selected": 8319,
+    "new_reference_authorship": {
+      "Unaltered GLM handover": 173,
+      "GLM 5.3 plus Codex source-text adjudication": 12
+    },
+    "failed_public_label_jobs": [
+      {
+        "batch": "extra-train",
+        "distil_job_id": "459d83e4-5458-4b69-a004-78479a0783da",
+        "planned_by_source": {
+          "simsum": 1096,
+          "mts_dialog": 481
+        },
+        "failure_log_sha256": "b7145299c39b2f3355970db0d302c55b081df59b15e71a542c60113f5cdf1342",
+        "upstream_403": true,
+        "selected_rows_from_this_job": 0
+      },
+      {
+        "batch": "med-production-03",
+        "distil_job_id": "a01b7365-b0e8-4ca1-aee7-0c6414441fc6",
+        "planned_by_source": {
+          "meddeid": 768
+        },
+        "failure_log_sha256": "8a2629d47b74f556c2ee2d0315d7323a3fb4a16990936f410049395acae7edf6",
+        "upstream_403": true,
+        "selected_rows_from_this_job": 0
+      }
+    ],
+    "config_sha256": "04ec79cae55f01859e882c9971352a4e518eda91623f5888c238fd59cd660bdb",
+    "task_sha256": "0e99b72d63c77c62db167c3e0140a0979fb777ca27c0c42c0c22eb565b2fb99a"
+  },
+  "public_training_by_source": {
+    "meddeid": {
+      "eligible": 6462,
+      "accepted": 3887,
+      "distinct_groups": 3887,
+      "median_note_words": 208
+    },
+    "mts_dialog": {
+      "eligible": 899,
+      "accepted": 385,
+      "distinct_groups": 385,
+      "median_note_words": 16
+    },
+    "simsum": {
+      "eligible": 1876,
+      "accepted": 768,
+      "distinct_groups": 348,
+      "median_note_words": 104.0
+    },
+    "synthetic_hospital": {
+      "eligible": 3534,
+      "accepted": 3279,
+      "distinct_groups": 795,
+      "median_note_words": 266
+    }
+  },
+  "accepted_public_file_sha256": "48ffda7c7ffbf3dec7141b3b551c17fe389cd77f8c6971816743a3d638365374",
+  "public_screen": {
+    "screen_version": 2,
+    "screen_changes": "Version 2 quarantines current medication supported only by a single encounter administration, pending/unavailable values embedded in observations, and test-result status inferred from a procedure or plan. New generated pairs are screened for identifiers and substantial copying of seeds.",
+    "recorded_seed_rejections": 17,
+    "counts": {
+      "cloud_rows": 10417,
+      "held_for_fidelity": 1986,
+      "unmatched_source_text": 2,
+      "invalid_schema": 106,
+      "outside_submitted_trace_manifest": 4
+    },
+    "candidate_notes": 12771,
+    "schema_valid_verbatim_notes": 10305,
+    "usable_source_notes": 8319,
+    "missing_or_quarantined": 4452,
+    "accepted_by_source": {
+      "simsum": 768,
+      "mts_dialog": 385,
+      "meddeid": 3887,
+      "synthetic_hospital": 3279
+    },
+    "missing_by_source": {
+      "simsum": 1108,
+      "mts_dialog": 514,
+      "meddeid": 2575,
+      "synthetic_hospital": 255
+    },
+    "flags_by_code": {
+      "all_empty_report_requires_source_review": 12,
+      "missing_information_without_explicit_cue": 1216,
+      "unmatched_medications_quantity": 300,
+      "unavailable_detail_in_observation": 135,
+      "isolated_administration_marked_current": 579,
+      "provisional_finding_in_history": 65,
+      "test_result_status_inferred_from_action": 360,
+      "missing_value_in_observations": 3,
+      "unmatched_observations_quantity": 6
+    },
+    "notes_with_multiple_distinct_schema_valid_references": 0,
+    "selection": "First acceptable reference in supplied export order; verbatim source join, seven-section schema and fidelity checks. Flagged responses require a replacement or checksum-bound adjudication. Flags are screens, not measures of clinical accuracy."
+  },
+  "diagnostic_reference_review": {
+    "screen_version": 2,
+    "original_400_sha256": "f82bcbb31e130eb61b757f714be66f0340eefe910b7fc0372b601ad4a7e7aec9",
+    "diagnostic_rows": 185,
+    "unaltered_glm_references": 173,
+    "source_text_amendments": 12,
+    "amendments_by_source": {
+      "mts_dialog": 1,
+      "meddeid": 9,
+      "synthetic_hospital": 2
+    },
+    "diagnostic_accepted_sha256": "f1f5f031b2714bcd7f30f85844bfe20d2c390927cc14951f596df769c57cc379",
+    "packet_sha256": "6e686ff53138c772edc4b8858d0ff57224ab72b09d1d1d4ce184e62c30d2a986",
+    "independent_audit_sha256": "4589afa7e9aa8adff2ba9c1455ceb63b6dac98299318d9301909d16303b43fd2",
+    "reference_authorship": "Source-based SLM benchmark. The amended subset uses saved GLM responses corrected by a Codex editor and independently source-checked by a second Codex reviewer. All review was nonclinical."
+  },
+  "generated": {
+    "glm-first-preview": {
+      "screen_version": 2,
+      "screen_changes": "Version 2 quarantines current medication supported only by a single encounter administration, pending/unavailable values embedded in observations, and test-result status inferred from a procedure or plan. New generated pairs are screened for identifiers and substantial copying of seeds.",
+      "counts": {
+        "export_rows": 205,
+        "exact_duplicate": 48,
+        "invalid_schema": 17,
+        "held_for_fidelity": 28,
+        "non_placeholder_identifier_in_generated_pair": 3
+      },
+      "accepted": 109,
+      "generation_job_id": "16ef6f72-c2aa-447b-8ab8-c75541359d5c",
+      "seed_train_sha256": "9eddd281eeeced3df50523b53d7593f8a04d1647453b538a6235db3ee0c987a7",
+      "seed_manifest_sha256": "189a70cef50d1a1e4d5e381c6be420aab780334011a632745dea624207aba200",
+      "seed_rows": 48,
+      "known_incorrect_seed_references": 17,
+      "flags_by_code": {
+        "missing_information_without_explicit_cue": 7,
+        "isolated_administration_marked_current": 12,
+        "test_result_status_inferred_from_action": 9,
+        "unmatched_medications_quantity": 6,
+        "provisional_finding_in_history": 2
+      },
+      "generated_lineage": "The recorded seeds come only from locked training families. Distil's generated pairs do not identify an individual parent case or longitudinal patient. Generated-note hashes, numeric-template matches and word-trigram screening cover detectable repeats."
+    },
+    "glm-reviewed-preview": {
+      "screen_version": 2,
+      "screen_changes": "Version 2 quarantines current medication supported only by a single encounter administration, pending/unavailable values embedded in observations, and test-result status inferred from a procedure or plan. New generated pairs are screened for identifiers and substantial copying of seeds.",
+      "counts": {
+        "export_rows": 204,
+        "exact_duplicate": 32,
+        "non_placeholder_identifier_in_generated_pair": 8,
+        "invalid_schema": 12,
+        "held_for_fidelity": 29
+      },
+      "accepted": 123,
+      "generation_job_id": "8f63c8dd-6951-4fc9-b1d7-cd7c73f7d79c",
+      "seed_train_sha256": "9fcf8b64b58651d0c3ffe7e0b43147018d3539fd6683ec2b03f9c45f680e6090",
+      "seed_manifest_sha256": "5f5fa51d13597e612be5cb4204a86ec6624476345beadb291e088a97619ebf90",
+      "seed_rows": 32,
+      "known_incorrect_seed_references": 0,
+      "flags_by_code": {
+        "unmatched_medications_quantity": 8,
+        "test_result_status_inferred_from_action": 12,
+        "isolated_administration_marked_current": 2,
+        "missing_information_without_explicit_cue": 9
+      },
+      "generated_lineage": "The recorded seeds come only from locked training families. Distil's generated pairs do not identify an individual parent case or longitudinal patient. Generated-note hashes, numeric-template matches and word-trigram screening cover detectable repeats."
+    }
+  },
+  "independent_inventory": {
+    "judge": "moonshotai.kimi-k3.1-pro",
+    "cases": 60,
+    "total_facts": 445,
+    "min_facts": 1,
+    "max_facts": 8,
+    "inventory_sha256": "2a212bfa9fbea350a07703e6082783e4c0bea57963f65f21dc4522b40a6f6395"
+  }
+}

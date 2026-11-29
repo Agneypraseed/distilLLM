@@ -80,6 +80,20 @@ def verify_runtime(runtime_dir, *, benchmark_only=False):
     return {"build": release["build"], "commit": release["commit"], "files": actual}
 
 
+def checked_artifact(artifact):
+    manifest = load(artifact / "export-manifest.json")
+    model = artifact / manifest["model"]["filename"]
+    descriptor = artifact / "job_description.json"
+    template = artifact / "adapter" / "chat_template.jinja"
+    require(model.name == "narrative-Q4_K_M.gguf" and model.parent == artifact, "Expected the verified narrative export")
+    require(checksum(model) == manifest["model"]["sha256"] and model.stat().st_size == manifest["model"]["bytes"],
+            "The narrative GGUF differs from the export")
+    require(checksum(descriptor) == manifest["job_description_sha256"], "The native task descriptor changed")
+    proof = manifest["tokenizer_final"]
+    require(checksum(template) == proof["template_sha256"], "The archived chat template changed")
+    return manifest, model, descriptor, template
+
+
 def extract_adapter(archive, expected_sha, destination):
     require(re.fullmatch(r"[0-9a-f]{64}", expected_sha), "Provide the archive SHA-256 from the checkpoint receipt")
     require(checksum(archive) == expected_sha, "Checkpoint archive does not match the supplied SHA-256")

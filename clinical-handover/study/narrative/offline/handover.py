@@ -13,8 +13,8 @@ import sys
 from time import perf_counter
 import unicodedata
 
-from benchmark import CHAT, as_json, checked_artifact, running_server
-from export import checksum, load, require, verify_runtime, write_json
+from benchmark import CHAT, as_json, running_server
+from export import checked_artifact, checksum, load, require, verify_runtime, write_json
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "offline"))
 from narrative import NeedsRevision, format_response, request_for_note, revision_request
@@ -81,6 +81,9 @@ def generate(server, alias, system, note, context, timeout, *, normalize_nfc):
         for attempt_index in range(2):
             attempt = {"input_tokens": None, "http_status": None, "finish_reason": None, "content": None,
                        "generation_wall_seconds": None}
+            for message in payload["messages"]:
+                role = message["role"]
+                attempt[f"{role}_content_sha256"] = sha256(message["content"].encode("utf-8")).hexdigest()
             result["attempts"].append(attempt)
             status, budget = server.json(CHAT + "/input_tokens", 30, payload)
             tokens = budget.get("input_tokens") if isinstance(budget, dict) else None

@@ -1,8 +1,9 @@
 """Run the clinical handover app and its CPU model on this computer."""
 
 import argparse
-from contextlib import closing, contextmanager
+from contextlib import ExitStack, closing, contextmanager
 from functools import partial
+from hashlib import sha256
 from http.client import HTTPConnection, HTTPException
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import importlib.util
@@ -16,6 +17,7 @@ import subprocess
 import sys
 from threading import Lock, Thread
 from time import monotonic, sleep
+import unicodedata
 from urllib.parse import urlsplit
 import webbrowser
 
@@ -25,9 +27,12 @@ ASSETS = ROOT / "assets"
 HOST = "127.0.0.1"
 PORT = 8320
 MODEL_ALIAS = "Clinical-Handover-4B"
+STUDY_ALIAS = "Grounded-Narrative-Study"
+FINDINGS_LABEL = "Qwen3.5-4B · 18,319-pair checkpoint · Q4_K_M"
 NATIVE_BUILD = "b11669-620d2225c"
 APP_HEADER = "X-Clinical-Handover-App"
-APP_VERSION = "3"
+APP_VARIANT_HEADER = "X-Clinical-Handover-Variant"
+APP_VERSION = "4"
 CHAT = "/v1/chat/completions"
 CONTEXT_TOKENS = 4096
 OUTPUT_TOKENS = 768
@@ -175,9 +180,10 @@ def response_report(response):
 
 
 class NativeBackend:
-    def __init__(self, port, key=None):
+    def __init__(self, port, key=None, *, alias=MODEL_ALIAS):
         self.port = port
         self.key = key
+        self.alias = alias
         self.context = CONTEXT_TOKENS
 
     def call(self, path, payload=None, timeout=5):
@@ -210,7 +216,7 @@ class NativeBackend:
         if not isinstance(props, dict) or props.get("build_info") != NATIVE_BUILD:
             raise RuntimeError(f"The local server must use pinned llama.cpp {NATIVE_BUILD}.")
         model_path = props.get("model_path")
-        if props.get("model_alias") != MODEL_ALIAS or not isinstance(model_path, str) or Path(model_path).resolve() != model:
+        if props.get("model_alias") != self.alias or not isinstance(model_path, str) or Path(model_path).resolve() != model:
             raise RuntimeError("The local server is not running the specified handover checkpoint.")
         if props.get("chat_template") != template:
             raise RuntimeError("The local server is not using the archived handover chat template.")
@@ -221,45 +227,58 @@ class NativeBackend:
 
 
 class HandoverApp:
-    def __init__(self, backend, system_prompt, narrative):
+    def __init__(self, backend, system_prompt, narrative, *, draft_backend=None,
+                 draft_prompt=None, draft_label=FINDINGS_LABEL, normalize_draft_nfc=False):
         self.backend = backend
         self.system_prompt = system_prompt
         self.narrative = narrative
+        self.draft_backend = backend if draft_backend is None else draft_backend
+        self.draft_prompt = draft_prompt
+        self.draft_label = draft_label
+        self.normalize_draft_nfc = normalize_draft_nfc
         self.inference_lock = Lock()
 
+    def status(self):
+        findings = self.backend.ready()
+        separate_draft = self.draft_backend is not self.backend
+        draft = self.draft_backend.ready() if separate_draft else findings
+        return {"ready": draft and findings, "mode": "study" if separate_draft else "default",
+                "models": {"draft": self.draft_label, "findings": FINDINGS_LABEL},
+                "readiness": {"draft": draft, "findings": findings}}
+
     @contextmanager
-    def inference_slot(self):
+    def inference_slot(self, backend):
         if not self.inference_lock.acquire(blocking=False):
             raise AppError(429, "A handover is already being generated. Try again when it finishes.")
         try:
-            if not self.backend.ready():
+            if not backend.ready():
                 raise AppError(503, "The local model is unavailable. Restart the handover app.")
             yield
         finally:
             self.inference_lock.release()
 
-    def complete(self, request):
+    def complete(self, request, backend):
         output_tokens = request.get("max_tokens") if isinstance(request, dict) else None
         if type(output_tokens) is not int or not 1 <= output_tokens <= MAX_REPORT_TOKENS:
             raise AppError(500, "The local model request could not be prepared.")
         payload = {
             **request,
-            "model": MODEL_ALIAS,
+            "model": backend.alias,
             "tools": [],
             "chat_template_kwargs": {"enable_thinking": False},
             "stream": False,
             "cache_prompt": False,
         }
-        budget = self.backend.call(f"{CHAT}/input_tokens", payload, timeout=10)
+        budget = backend.call(f"{CHAT}/input_tokens", payload, timeout=10)
         tokens = budget.get("input_tokens") if isinstance(budget, dict) else None
         if type(tokens) is not int or tokens < 1:
             raise AppError(502, "The local model could not check the note length. Try again.")
-        if tokens + output_tokens >= self.backend.context:
+        if tokens + output_tokens >= backend.context:
             raise AppError(413, "This note exceeds the model's context. Shorten the note and try again.")
-        return self.backend.call(CHAT, payload, timeout=240)
+        return backend.call(CHAT, payload, timeout=240)
 
     def generate(self, note):
-        with self.inference_slot():
+        with self.inference_slot(self.backend):
             return response_report(self.complete({
                 "messages": [
                     {"role": "system", "content": self.system_prompt},
@@ -271,18 +290,23 @@ class HandoverApp:
                 "top_p": 0.8,
                 "top_k": 20,
                 "seed": 42,
-            }))
+            }, self.backend))
 
     def generate_report(self, note):
-        with self.inference_slot():
+        with self.inference_slot(self.draft_backend):
             try:
                 payload, source_spans = self.narrative.request_for_note(note)
             except ValueError:
                 raise AppError(422, "The app could not identify usable source text for a report. Check the note and try again.") from None
             if not source_spans:
                 raise AppError(422, "The note has no usable source text for a report. Enter more clinical detail.")
+            if self.draft_prompt is not None:
+                payload["messages"][0]["content"] = self.draft_prompt
+            if self.normalize_draft_nfc:
+                user = payload["messages"][1]
+                user["content"] = unicodedata.normalize("NFC", user["content"])
             for attempt in range(2):
-                response = self.complete(payload)
+                response = self.complete(payload, self.draft_backend)
                 completion_text(response)
                 try:
                     return self.narrative.format_response(response, source_spans, review_relationships=attempt == 1)
@@ -319,6 +343,9 @@ class HandoverHandler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
         self.send_header(APP_HEADER, APP_VERSION)
+        variant = getattr(self.server, "model_variant", None)
+        if variant is not None:
+            self.send_header(APP_VARIANT_HEADER, variant)
         if model:
             self.send_header("X-Gemini-Model", model)
         self.send_header("X-Content-Type-Options", "nosniff")
@@ -350,7 +377,7 @@ class HandoverHandler(BaseHTTPRequestHandler):
             return
         path = self.path.split("?", 1)[0]
         if path == "/api/status":
-            self.send_json(200, {"ready": self.server.app.backend.ready()})
+            self.send_json(200, self.server.app.status())
         elif path == "/api/online/status":
             import gemini_online
             import hospital_maps
@@ -490,7 +517,7 @@ def stop_native(process):
             process.wait()
 
 
-def reopen_existing(port, no_browser):
+def reopen_existing(port, no_browser, variant):
     if not port:
         return False
     try:
@@ -502,6 +529,8 @@ def reopen_existing(port, no_browser):
                 return False
             if version != APP_VERSION:
                 raise RuntimeError("Another handover app version is running. Press Ctrl+C in its window, then start this app again.")
+            if response.getheader(APP_VARIANT_HEADER) != variant:
+                raise RuntimeError("A different handover model configuration is running on this port. Stop it with Ctrl+C or choose another --port.")
     except (OSError, HTTPException):
         return False
     url = f"http://{HOST}:{port}/"
@@ -512,12 +541,12 @@ def reopen_existing(port, no_browser):
 
 
 @contextmanager
-def open_backend(args):
+def open_backend(args, *, alias=MODEL_ALIAS):
     model = require_file(args.model)
     template_file = require_file(args.chat_template)
     template = template_file.read_text(encoding="utf-8")
     if args.backend_url is not None:
-        backend = NativeBackend(args.backend_url)
+        backend = NativeBackend(args.backend_url, alias=alias)
         if not backend.ready():
             raise RuntimeError("The specified local llama-server is unavailable.")
         backend.verify(model, template)
@@ -527,7 +556,7 @@ def open_backend(args):
     runtime = require_file(args.runtime)
     key = secrets.token_urlsafe(32)
     command = [
-        str(runtime), "--model", str(model), "--alias", MODEL_ALIAS,
+        str(runtime), "--model", str(model), "--alias", alias,
         "--host", HOST, "--port", "0", "--api-key", key,
         "--offline", "--no-ui", "--no-agent", "--no-slots", "--no-cache-prompt", "--no-context-shift",
         "--cors-origins", "http://127.0.0.1:0", "--no-cors-credentials", "--log-verbosity", "3",
@@ -535,6 +564,8 @@ def open_backend(args):
         "--ctx-size", str(CONTEXT_TOKENS), "--parallel", "1", "--jinja", "--reasoning", "off",
         "--chat-template-file", str(template_file),
     ]
+    if alias == STUDY_ALIAS:
+        command.extend(("--cache-ram", "0"))
     env = {name: value for name, value in os.environ.items()
            if not name.upper().startswith(("LLAMA_", "GGML_"))
            and name.upper() != "GEMINI_API_KEY"}
@@ -553,7 +584,7 @@ def open_backend(args):
             raise RuntimeError("The local model did not start in time.") from None
         if not port:
             raise RuntimeError(f"llama-server exited while loading the model (code {process.poll()}).")
-        backend = NativeBackend(port, key)
+        backend = NativeBackend(port, key, alias=alias)
         while not backend.ready():
             if process.poll() is not None or monotonic() >= deadline:
                 raise RuntimeError("The local model did not become ready.")
@@ -572,6 +603,48 @@ def load_narrative():
     return module
 
 
+def study_artifact(args, task):
+    tools = ROOT.parent / "study" / "narrative" / "offline"
+    if str(tools) not in sys.path:
+        sys.path.insert(0, str(tools))
+    from export import checked_artifact, verify_file, verify_runtime
+
+    try:
+        artifact = args.narrative_artifact.resolve()
+        manifest, model, descriptor, template = checked_artifact(artifact)
+        trained_task = decode_json(descriptor.read_bytes())["task_description"]
+        if trained_task != task:
+            raise ValueError("The artifact's generation prompt differs from the narrative study task.")
+        base = manifest["base_repo"]
+        bases = decode_json((tools / "qwen-bases.json").read_bytes())
+        if base not in bases or bases[base]["revision"] != manifest["base_revision"]:
+            raise ValueError("The artifact does not name a pinned Qwen base.")
+        if manifest["model"]["quantization"] != "Q4_K_M":
+            raise ValueError("The narrative artifact must use the verified Q4_K_M export.")
+        runtime_path = require_file(args.runtime)
+        runtime = verify_runtime(runtime_path.parent, benchmark_only=True)
+        if (runtime_path.name != "llama-server.exe"
+                or runtime["files"][runtime_path.name] != manifest["runtime"]["files"][runtime_path.name]):
+            raise ValueError("The CPU runtime differs from the verified narrative export.")
+        released = decode_json((ROOT / "release-manifest.json").read_bytes())
+        for path, spec in ((args.model, released["model"]), (args.chat_template, released["template"])):
+            verify_file(require_file(path), spec["bytes"], spec["sha256"])
+        proof = manifest["tokenizer_final"]
+        normalize = proof["trained_normalizer"] == {"type": "NFC"} and not proof["probes"]["decomposed_unicode"]["match"]
+        identity = [manifest["distil_job_id"], manifest["model"]["sha256"], manifest["job_description_sha256"],
+                    proof["template_sha256"], released["model"]["sha256"]]
+    except (KeyError, TypeError, RecursionError) as error:
+        raise ValueError("The narrative artifact's verification manifest is incomplete.") from error
+    return {"model": model, "template": template, "label": f"{base.split('/')[-1]} · narrative study · Q4_K_M",
+            "task": trained_task, "normalize": normalize, "identity": identity}
+
+
+def model_variant(args, study):
+    profile = [str(path.resolve()) for path in (args.model, args.chat_template, args.runtime)]
+    profile += [args.backend_url, None if study is None else study["identity"]]
+    return sha256(json.dumps(profile).encode("utf-8")).hexdigest()
+
+
 def main():
     # The original laptop launcher also runs this file through runpy from a different directory.
     if str(ROOT) not in sys.path:
@@ -581,33 +654,47 @@ def main():
     parser.add_argument("--runtime", type=Path, default=ASSETS / "runtime" / "llama-server.exe")
     parser.add_argument("--chat-template", type=Path, default=ASSETS / "chat_template.jinja")
     parser.add_argument("--backend-url", type=backend_port, help="reuse a trusted matching llama-server on loopback")
+    parser.add_argument("--narrative-artifact", type=Path, help="use a verified narrative study export for the draft")
     parser.add_argument("--port", type=int, default=PORT, help="loopback UI port, or 0 to choose an available port")
     parser.add_argument("--no-browser", action="store_true", help="print the app URL without opening a browser")
     args = parser.parse_args()
     if not 0 <= args.port <= 65535:
         parser.error("--port must be between 0 and 65535")
+    if args.narrative_artifact and args.backend_url is not None:
+        parser.error("--narrative-artifact needs the app's managed CPU backends. Omit --backend-url.")
 
     description = decode_json((ROOT.parent / "study" / "job_description.json").read_bytes())
     prompt = description.get("task_description") if isinstance(description, dict) else None
     if not isinstance(prompt, str) or not prompt.strip():
         raise RuntimeError("The trained task description is missing.")
     narrative = load_narrative()
+    study = study_artifact(args, narrative.SYSTEM_PROMPT) if args.narrative_artifact else None
+    variant = model_variant(args, study)
 
     try:
         server = LocalServer((HOST, args.port), HandoverHandler)
     except OSError:
-        if reopen_existing(args.port, args.no_browser):
+        if reopen_existing(args.port, args.no_browser, variant):
             return
         raise
-    with server:
-        print("Starting the local handover model…", flush=True)
-        with open_backend(args) as backend:
+    with server, ExitStack() as stack:
+        print("Starting the local draft and findings models…" if study else "Starting the local handover model…",
+              flush=True)
+        backend = stack.enter_context(open_backend(args))
+        if study:
+            draft_args = argparse.Namespace(model=study["model"], chat_template=study["template"],
+                                            backend_url=None, runtime=args.runtime)
+            draft = stack.enter_context(open_backend(draft_args, alias=STUDY_ALIAS))
+            server.app = HandoverApp(backend, prompt, narrative, draft_backend=draft, draft_prompt=study["task"],
+                                    draft_label=study["label"], normalize_draft_nfc=study["normalize"])
+        else:
             server.app = HandoverApp(backend, prompt, narrative)
-            url = f"http://{HOST}:{server.server_port}/"
-            print(f"Open {url} in your browser. Press Ctrl+C to stop.", flush=True)
-            if not args.no_browser:
-                webbrowser.open(url)
-            server.serve_forever()
+        server.model_variant = variant
+        url = f"http://{HOST}:{server.server_port}/"
+        print(f"Open {url} in your browser. Press Ctrl+C to stop.", flush=True)
+        if not args.no_browser:
+            webbrowser.open(url)
+        server.serve_forever()
 
 
 if __name__ == "__main__":

@@ -42,7 +42,7 @@ function updateControls() {
   menu.hidden = busy;
   generate.textContent = busy ? "Generating…" : "Generate handover";
   status.dataset.state = busy ? "busy" : ready ? "ready" : "waiting";
-  status.lastElementChild.textContent = busy ? "Generating locally" : ready ? "Model ready" : "Waiting for model";
+  status.lastElementChild.textContent = busy ? "Generating locally" : ready ? "Ready for local generation" : "Waiting for local models";
 }
 
 function setFeedback(message, error = false) {
@@ -164,6 +164,7 @@ async function requestOutput(endpoint, source) {
       method: "POST",
       headers: {"Content-Type": "application/json"},
       cache: "no-store",
+      redirect: "error",
       body: JSON.stringify({note: source})
     });
     result = await response.json();
@@ -177,8 +178,15 @@ async function requestOutput(endpoint, source) {
 async function checkModel() {
   if (busy) return;
   try {
-    const response = await fetch("/api/status", {cache: "no-store"});
-    ready = response.ok && (await response.json()).ready === true;
+    const response = await fetch("/api/status", {cache: "no-store", redirect: "error"});
+    const data = response.ok ? await response.json() : null;
+    ready = data?.ready === true;
+    for (const [task, title] of [["draft", "Draft model"], ["findings", "Findings model"]]) {
+      const credit = find(task + "-model-credit");
+      const name = data?.models?.[task];
+      credit.textContent = typeof name === "string" ? title + " · " + name : "";
+      credit.hidden = !credit.textContent;
+    }
   } catch {
     ready = false;
   }
@@ -218,7 +226,7 @@ form.addEventListener("submit", async (event) => {
   }
   draft.removeAttribute("aria-busy");
 
-  // The model has one CPU slot. Render the prose before the second pass reads the original note.
+  // Render the draft before the second local pass reads the original note.
   phase = "Extracting findings";
   showProgress();
   findings.hidden = false;

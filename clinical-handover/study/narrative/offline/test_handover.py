@@ -44,6 +44,10 @@ class HandoverTests(TestCase):
         self.assertEqual(sent["messages"][1]["content"], "[1] Dizziness after café.")
         self.assertEqual(sent["model"], "verified-local")
         self.assertEqual(sent["tools"], [])
+        self.assertEqual(result["attempts"][0]["system_content_sha256"],
+                         sha256(sent["messages"][0]["content"].encode("utf-8")).hexdigest())
+        self.assertEqual(result["attempts"][0]["user_content_sha256"],
+                         sha256(sent["messages"][1]["content"].encode("utf-8")).hexdigest())
 
     def test_one_revision_preserves_source_and_shows_review_when_needed(self):
         note = "Patient remembers taking the dose. Nurse says the medication was not given."
@@ -55,6 +59,9 @@ class HandoverTests(TestCase):
         self.assertEqual(first["messages"][1], second["messages"][1])
         self.assertIn("App review note", printable(result["report"]))
         self.assertNotEqual(first["messages"][0], second["messages"][0])
+        first_evidence, revised_evidence = result["attempts"]
+        self.assertEqual(first_evidence["user_content_sha256"], revised_evidence["user_content_sha256"])
+        self.assertNotEqual(first_evidence["system_content_sha256"], revised_evidence["system_content_sha256"])
 
     def test_length_bad_citation_and_wrong_value_are_reported_without_retry(self):
         note = "Pulse 96/min, recorded by the nurse."

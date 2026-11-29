@@ -1,8 +1,10 @@
 import argparse
+from hashlib import sha256
 from io import BytesIO
 import json
 from pathlib import Path
 import sys
+from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
@@ -11,8 +13,8 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import hospital_maps
 from app import (  # noqa: E402
-    APP_HEADER, APP_VERSION, CHAT, CONTEXT_TOKENS, MODEL_ALIAS, OUTPUT_TOKENS, SECTIONS, HandoverApp, HandoverHandler,
-    backend_port, reopen_existing,
+    APP_HEADER, APP_VARIANT_HEADER, APP_VERSION, CHAT, CONTEXT_TOKENS, FINDINGS_LABEL, MODEL_ALIAS, OUTPUT_TOKENS,
+    ROOT, SECTIONS, STUDY_ALIAS, HandoverApp, HandoverHandler, backend_port, model_variant, reopen_existing, study_artifact,
 )
 
 
@@ -63,6 +65,7 @@ class StubNarrative:
 
 class StubBackend:
     context = CONTEXT_TOKENS
+    alias = MODEL_ALIAS
 
     def __init__(self):
         self.calls = []
@@ -129,7 +132,10 @@ class HandoverAppTests(unittest.TestCase):
     def test_core_routes_do_not_call_an_online_provider(self):
         with patch("gemini_online.generate", side_effect=AssertionError("unexpected outbound request")), \
              patch("gemini_online.setting", side_effect=AssertionError("offline path read credentials")):
-            self.assertEqual(self.request("GET", "/api/status"), (200, {"ready": True}))
+            self.assertEqual(self.request("GET", "/api/status"), (200, {
+                "ready": True, "mode": "default", "models": {"draft": FINDINGS_LABEL, "findings": FINDINGS_LABEL},
+                "readiness": {"draft": True, "findings": True},
+            }))
             self.assertEqual(self.post_note("A fictional note.", "/api/report")[0], 200)
             self.assertEqual(self.post_note("A fictional note.", "/api/handover")[0], 200)
             self.assertEqual(self.request("GET", "/.env")[0], 404)
@@ -213,7 +219,9 @@ class HandoverAppTests(unittest.TestCase):
         self.assertEqual([path for path, _ in self.backend.calls], [f"{CHAT}/input_tokens"])
 
     def test_request_checks_before_contacting_model(self):
-        self.assertEqual(self.request("GET", "/api/status"), (200, {"ready": True}))
+        status, payload = self.request("GET", "/api/status")
+        self.assertEqual(status, 200)
+        self.assertTrue(payload["ready"])
         self.assertEqual(self.post_note("fixture", host="other.local:8320")[0], 403)
         self.assertEqual(self.post_note("fixture", origin="http://other.local")[0], 403)
         self.assertEqual(self.post_note("fixture", media="text/plain")[0], 415)
@@ -232,17 +240,137 @@ class HandoverAppTests(unittest.TestCase):
         with patch("app.HTTPConnection") as connection, patch("app.webbrowser.open") as open_browser:
             response = connection.return_value.getresponse.return_value
             response.status = 200
-            response.getheader.return_value = None
-            self.assertFalse(reopen_existing(8320, no_browser=False))
+            headers = {}
+            response.getheader.side_effect = headers.get
+            self.assertFalse(reopen_existing(8320, no_browser=False, variant="expected"))
             open_browser.assert_not_called()
-            response.getheader.return_value = "1"
+            headers[APP_HEADER] = "3"
             with self.assertRaisesRegex(RuntimeError, "Another handover app version"):
-                reopen_existing(8320, no_browser=False)
+                reopen_existing(8320, no_browser=False, variant="expected")
             open_browser.assert_not_called()
-            response.getheader.return_value = APP_VERSION
-            self.assertTrue(reopen_existing(8320, no_browser=False))
-            response.getheader.assert_called_with(APP_HEADER)
+            headers[APP_HEADER] = APP_VERSION
+            for wrong_variant in (None, "same-version-different-model"):
+                headers[APP_VARIANT_HEADER] = wrong_variant
+                with self.assertRaisesRegex(RuntimeError, "different handover model configuration"):
+                    reopen_existing(8320, no_browser=False, variant="expected")
+                open_browser.assert_not_called()
+            headers[APP_VARIANT_HEADER] = "expected"
+            self.assertTrue(reopen_existing(8320, no_browser=False, variant="expected"))
             open_browser.assert_called_once_with("http://127.0.0.1:8320/")
+
+    def test_model_configuration_id_binds_mode_and_exact_study_artifact(self):
+        args = SimpleNamespace(model=Path("model.gguf"), chat_template=Path("template.jinja"),
+                               runtime=Path("llama-server.exe"), backend_url=None)
+        default = model_variant(args, None)
+        self.assertNotEqual(default, model_variant(args, {"identity": ["job-1", "gguf-1"]}))
+        self.assertNotEqual(model_variant(args, {"identity": ["job-1", "gguf-1"]}),
+                            model_variant(args, {"identity": ["job-1", "gguf-2"]}))
+        args.backend_url = 8319
+        self.assertNotEqual(default, model_variant(args, None))
+
+    def test_study_artifact_binds_task_export_and_shipped_findings_assets(self):
+        tools = ROOT.parent / "study" / "narrative" / "offline"
+        sys.path.insert(0, str(tools))
+        base = "Qwen/Qwen3.5-2B"
+        revision = json.loads((tools / "qwen-bases.json").read_bytes())[base]["revision"]
+        release = json.loads((ROOT / "release-manifest.json").read_bytes())
+        runtime_record = release["runtime"]["members"]["llama-server.exe"]
+        runtime = {"files": {"llama-server.exe": runtime_record}}
+        with TemporaryDirectory() as folder:
+            artifact = Path(folder).resolve()
+            (artifact / "adapter").mkdir()
+            model, descriptor, template = (artifact / name for name in (
+                "narrative-Q4_K_M.gguf", "job_description.json", "adapter/chat_template.jinja",
+            ))
+            for path, data in ((model, b"fixture"), (descriptor, b'{"task_description":"locked"}'), (template, b"jinja")):
+                path.write_bytes(data)
+            digest = lambda path: sha256(path.read_bytes()).hexdigest()
+            manifest = {
+                "base_repo": base, "base_revision": revision, "distil_job_id": "model-test",
+                "job_description_sha256": digest(descriptor), "runtime": runtime,
+                "model": {"filename": model.name, "sha256": digest(model), "bytes": model.stat().st_size,
+                          "quantization": "Q4_K_M"},
+                "tokenizer_final": {"template_sha256": digest(template), "trained_normalizer": {"type": "NFC"},
+                                    "probes": {"decomposed_unicode": {"match": False}}},
+            }
+            (artifact / "export-manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+            args = SimpleNamespace(narrative_artifact=artifact, runtime=artifact / "llama-server.exe",
+                                   model=artifact / "shipped.gguf", chat_template=artifact / "shipped.jinja")
+            for path in (args.runtime, args.model, args.chat_template):
+                path.touch()
+            with patch("export.verify_runtime", return_value=runtime), patch("export.verify_file") as verifier:
+                study = study_artifact(args, "locked")
+                self.assertEqual(study["model"], model)
+                self.assertEqual(study["label"], "Qwen3.5-2B · narrative study · Q4_K_M")
+                self.assertTrue(study["normalize"])
+                self.assertEqual([call.args for call in verifier.call_args_list], [
+                    (args.model, release["model"]["bytes"], release["model"]["sha256"]),
+                    (args.chat_template, release["template"]["bytes"], release["template"]["sha256"]),
+                ])
+                with self.assertRaisesRegex(ValueError, "generation prompt differs"):
+                    study_artifact(args, "incorrect")
+                model.write_bytes(b"modified")
+                with self.assertRaisesRegex(ValueError, "GGUF differs"):
+                    study_artifact(args, "locked")
+
+    def test_study_app_reports_models_and_routes_the_two_local_payloads(self):
+        draft = StubBackend()
+        draft.alias = STUDY_ALIAS
+        label = "Qwen3.5-2B · narrative study · Q4_K_M"
+        self.server.app = HandoverApp(self.backend, "findings task", self.narrative, draft_backend=draft,
+                                     draft_label=label, draft_prompt="verified narrative task",
+                                     normalize_draft_nfc=True)
+        self.server.model_variant = "study-fixture"
+        note = "Dizziness after cafe\u0301."
+        with patch("gemini_online.generate", side_effect=AssertionError("unexpected outbound request")), \
+             patch("gemini_online.setting", side_effect=AssertionError("offline path read credentials")):
+            status, headers, raw = self.raw_request("GET", "/api/status")
+            self.assertEqual(status, 200)
+            self.assertIn(b"X-Clinical-Handover-Variant: study-fixture", headers)
+            self.assertEqual(json.loads(raw), {
+                "ready": True, "mode": "study", "models": {"draft": label, "findings": FINDINGS_LABEL},
+                "readiness": {"draft": True, "findings": True},
+            })
+            self.assertEqual(self.post_note(note, "/api/report", origin="https://other.example")[0], 403)
+            self.assertEqual(draft.calls, [])
+            self.assertEqual(self.backend.calls, [])
+            status, report = self.post_note(note, "/api/report")
+            self.assertEqual(status, 200)
+            self.assertEqual(report["paragraphs"][0]["evidence"], [note])
+            self.assertEqual(self.backend.calls, [])
+            status, findings = self.post_note(note, "/api/handover")
+            self.assertEqual(status, 200)
+            self.assertEqual([section["title"] for section in findings["sections"]],
+                             [definition[0] for definition in SECTIONS.values()])
+        for target, model, task, source in (
+            (draft, STUDY_ALIAS, "verified narrative task", "Dizziness after café."),
+            (self.backend, MODEL_ALIAS, "findings task", note),
+        ):
+            self.assertEqual([path for path, _ in target.calls], [f"{CHAT}/input_tokens", CHAT])
+            self.assertEqual(target.calls[0][1], target.calls[1][1])
+            payload = target.calls[1][1]
+            self.assertEqual(payload["model"], model)
+            self.assertEqual(payload["messages"], [{"role": "system", "content": task},
+                                                   {"role": "user", "content": source}])
+            self.assertEqual(payload["tools"], [])
+            self.assertFalse(payload["cache_prompt"])
+
+    def test_study_failure_cannot_fall_back_and_both_endpoints_share_one_slot(self):
+        draft = StubBackend()
+        draft.alias = STUDY_ALIAS
+        self.server.app = HandoverApp(self.backend, "findings", self.narrative, draft_backend=draft)
+        with self.server.app.inference_lock:
+            for path in ("/api/report", "/api/handover"):
+                self.assertEqual(self.post_note("fixture", path)[0], 429)
+        with patch.object(draft, "ready", return_value=False):
+            status, data = self.request("GET", "/api/status")
+            self.assertEqual(status, 200)
+            self.assertFalse(data["ready"])
+            self.assertEqual(data["readiness"], {"draft": False, "findings": True})
+            self.assertEqual(self.post_note("fixture", "/api/report")[0], 503)
+            self.assertEqual(draft.calls, [])
+            self.assertEqual(self.backend.calls, [])
+            self.assertEqual(self.post_note("fixture", "/api/handover")[0], 200)
 
     def test_report_endpoint_returns_validated_model_prose(self):
         note = "Denies chest pain. ECG pending."

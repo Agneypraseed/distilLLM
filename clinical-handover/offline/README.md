@@ -1,6 +1,6 @@
 # Run the clinical handover workspace
 
-The workspace shows the English source note beside a handover written by the local model in connected clinical prose. Below the handover, a seven-section table lists the findings the same model extracted from the note. The laptop runs the 18,319-pair Qwen3.5-4B checkpoint through llama.cpp on its CPU. The instructions, examples, scripts and styles all load locally.
+The workspace shows the English source note beside a handover written by a local model in connected clinical prose. Below the handover, a seven-section table lists findings extracted from the note. By default, the 18,319-pair Qwen3.5-4B checkpoint performs both tasks through llama.cpp on the CPU. The instructions, examples, scripts and styles all load locally.
 
 ## Start on a prepared laptop
 
@@ -10,7 +10,7 @@ Double-click `start.cmd` in this directory, or run the following from the reposi
 .\clinical-handover\offline\start.cmd
 ```
 
-The launcher opens [the local workspace](http://127.0.0.1:8320/). A second launch opens the existing workspace. Keep the terminal running while using it. Press **Ctrl+C** in the launch terminal to stop the app and release the model's memory.
+The launcher opens [the local workspace](http://127.0.0.1:8320/). A second launch with the same version and model configuration opens that workspace. Keep the terminal running while using it. Press **Ctrl+C** in the launch terminal to stop the app and release the model's memory.
 
 1. Choose **Load example** or paste a de-identified English note into **Source note**. The examples cover family history, stopped medication, possible allergies and a documented urgent referral.
 2. Select **Generate handover**. The app supplies the instructions automatically. You can read and copy the draft as soon as it appears. Open **Review source excerpts** to see which lines the model cited for each paragraph.
@@ -22,6 +22,16 @@ The app numbers excerpts from the source and asks the 4B to generate report para
 The workspace calls `POST /api/report` for the narrative, then `POST /api/handover` for the findings table. Each request uses the same source note. If either pass fails, its section shows an error and the other result can still be reviewed. The original cloud study evaluated the structured output. A separate teacher–student task is prepared for measuring improvement in narrative reports. [Training objective and planned comparison](../study/narrative/README.md)
 
 A repeated sentence or wording that compares different accounts can trigger one local redraft. If the second draft still uses a relationship the app cannot verify from the wording alone, **Review needed** appears beside that paragraph, its excerpts open, and the clipboard text includes a labeled app review note. Both drafts are written by the same local model.
+
+### Use the narrative study export
+
+On the study branch, launch with Python 3.12 and pass the verified export directory containing `export-manifest.json`, the GGUF, the native task description and the archived chat template. Install the original findings checkpoint and pinned CPU runtime first. [Build the study export](../study/narrative/offline/README.md)
+
+~~~powershell
+.\clinical-handover\offline\start.cmd --narrative-artifact 'D:\Private\narrative-export'
+~~~
+
+The study model writes the draft with citations. The original 4B extractor independently reads the same note for the seven findings sections. The panels show each model's name. Both models stay loaded and generate in sequence on the CPU. If a workspace with different models already occupies port 8320, stop it with **Ctrl+C** or use `--port 8321`. The optional Gemini actions continue to use their separate consent controls.
 
 ## Optional online tools
 

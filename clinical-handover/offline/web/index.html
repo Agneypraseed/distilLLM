@@ -56,7 +56,7 @@
         <div class="panel-head">
           <div>
             <h2 id="draft-title" tabindex="-1">Handover draft</h2>
-            <p class="model-credit">Draft and findings model · Qwen3.5-4B · Q4_K_M</p>
+            <p id="draft-model-credit" class="model-credit" hidden></p>
           </div>
           <button id="copy" class="secondary" type="button" disabled>Copy text</button>
         </div>
@@ -68,6 +68,7 @@
         </details>
         <section id="findings" class="findings" aria-labelledby="findings-title" hidden>
           <h3 id="findings-title">Extracted findings</h3>
+          <p id="findings-model-credit" class="model-credit" hidden></p>
           <p id="findings-status" class="feedback" role="status"></p>
           <table id="findings-table" aria-labelledby="findings-title" hidden>
             <tbody></tbody>

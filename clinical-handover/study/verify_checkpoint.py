@@ -1,4 +1,4 @@
-"""Inspect the Distil research adapter used by clinical-handover/study/tools/merge.py, without extracting or loading it."""
+"""Verify a Distil Qwen adapter against its dataset, training and download receipts."""
 
 import argparse
 from collections import Counter, defaultdict
@@ -46,19 +46,19 @@ def document(data):
     return value
 
 
-def check_model(value):
-    if value not in (MODEL, "Qwen/" + MODEL):
-        raise ValueError("Model descriptor differs from the expected Qwen3.5-4B")
+def check_model(value, model):
+    if value not in (model, "Qwen/" + model):
+        raise ValueError(f"Model descriptor differs from the expected {model}")
 
 
-def check_training_config(data):
+def check_training_config(data, model):
     names = re.findall(r"(?m)^\s*student_model_name\s*:\s*([^#\r\n]+)", data.decode("utf-8-sig"))
     if len(names) != 1:
         raise ValueError("Expected one explicit student_model_name in the native training configuration")
-    check_model(names[0].strip().strip("\"'"))
+    check_model(names[0].strip().strip("\"'"), model)
 
 
-def check_ids(metadata, job, dataset):
+def check_ids(metadata, job, dataset, model):
     checked = set()
     for label, expected, fields in (("slm_id", job, ("slm_id", "job_id", "training_job_id")),
                                     ("dataset_id", dataset, ("dataset_id", "training_dataset_id"))):
@@ -68,12 +68,12 @@ def check_ids(metadata, job, dataset):
                     raise ValueError(f"{field} differs from the Distil training receipts")
                 checked.add(label)
     if "student_model_name" in metadata:
-        check_model(metadata["student_model_name"])
+        check_model(metadata["student_model_name"], model)
     return checked
 
 
-def adapter_settings(config, checksum):
-    check_model(config["base_model_name_or_path"])
+def adapter_settings(config, checksum, model):
+    check_model(config["base_model_name_or_path"], model)
     rank, alpha = config["r"], config["lora_alpha"]
     if (config["peft_type"] != "LORA" or type(rank) is not int or rank < 1
         or type(alpha) not in (int, float) or not math.isfinite(alpha) or alpha <= 0):
@@ -152,7 +152,7 @@ def inspect_weights(source, size):
     return info, metadata
 
 
-def inspect_archive(path, job, dataset):
+def inspect_archive(path, job, dataset, model=MODEL):
     found, embedded = {}, set()
     with path.open("rb") as raw:
         reader = HashReader(raw)
@@ -173,17 +173,17 @@ def inspect_archive(path, job, dataset):
                 with archive.extractfile(item) as source:
                     if key == WEIGHTS:
                         found[key], meta = inspect_weights(source, item.size)
-                        embedded.update(check_ids(meta, job, dataset))
+                        embedded.update(check_ids(meta, job, dataset, model))
                     else:
                         if not 0 < item.size <= 4 * BLOCK:
                             raise ValueError("Unexpected adapter configuration size")
                         data = source.read()
                         if key == CONFIG:
                             config = document(data)
-                            embedded.update(check_ids(config, job, dataset))
-                            found[key] = adapter_settings(config, sha256(data).hexdigest())
+                            embedded.update(check_ids(config, job, dataset, model))
+                            found[key] = adapter_settings(config, sha256(data).hexdigest(), model)
                         else:
-                            check_training_config(data)
+                            check_training_config(data, model)
                             found[key] = sha256(data).hexdigest()
         # Include any physical tar padding that the parser did not need to consume.
         while reader.read(BLOCK):
@@ -213,7 +213,7 @@ def receipt_path(value):
     return result
 
 
-def verify_download(archive, receipt, job):
+def verify_download(archive, receipt, job, model):
     directory = archive.parent.resolve(strict=True)
     files = receipt.get("files")
     if directory.name != job or not isinstance(files, list):
@@ -228,12 +228,17 @@ def verify_download(archive, receipt, job):
         if not path.is_file() or path.resolve(strict=True) != path:
             raise ValueError("A listed checkpoint file is missing or redirects to a different file")
     data = (directory / "config.yaml").read_bytes()
-    check_training_config(data)
+    check_training_config(data, model)
     return data, {"listed_files": list(names), "slm_uuid_directory_verified": True,
                   "sibling_training_config_sha256": sha256(data).hexdigest()}
 
 
 def collection_config(collected, receipt_file):
+    if "files" in collected:
+        path = receipt_file.with_name("config.yaml")
+        if not path.is_file() or sha256(path.read_bytes()).hexdigest() != collected["files"].get("config.yaml"):
+            raise ValueError("The training config differs from its native export manifest")
+        return path
     output = collected.get("output")
     if not output:
         return None
@@ -245,6 +250,7 @@ def collection_config(collected, receipt_file):
 
 
 def verify(args):
+    model = getattr(args, "model", MODEL)
     paths = {"submission": args.submission, "collection": args.collected, "dataset_upload": args.dataset_receipt}
     inputs = [args.archive, *paths.values()]
     download_path = getattr(args, "download_receipt", None)
@@ -263,16 +269,16 @@ def verify(args):
         or collected.get("kind") != "slm" or collected.get("status") != "JOB_SUCCESS"
         or str(UUID(collected["job_id"])) != job):
         raise ValueError("Expected a successful SLM collection for the submitted job and training dataset upload")
-    check_ids(submission, job, dataset)
-    check_ids(collected, job, dataset)
+    check_ids(submission, job, dataset, model)
+    check_ids(collected, job, dataset, model)
     receipts = [submission, collected]
     trained_config = args.trained_config
     download_provenance = None
     if download_path:
         downloaded = document(data["download"])
         receipts.append(downloaded)
-        check_ids(downloaded, job, dataset)
-        sibling, download_provenance = verify_download(args.archive, downloaded, job)
+        check_ids(downloaded, job, dataset, model)
+        sibling, download_provenance = verify_download(args.archive, downloaded, job, model)
         native_path = collection_config(collected, args.collected)
         if native_path:
             if trained_config and trained_config.resolve() != native_path.resolve():
@@ -283,7 +289,7 @@ def verify(args):
             if trained_config.resolve() == args.out.resolve() or trained_config.samefile(args.archive.with_name("config.yaml")):
                 raise ValueError("Expected a separate training configuration from the native results collection")
             download_provenance["collection_config_path_verified"] = native_path is not None
-    result = inspect_archive(args.archive, job, dataset)
+    result = inspect_archive(args.archive, job, dataset, model)
     result["archive_sha256_matched_to_receipt"] = False
     for receipt in receipts:
         for key in ("archive_sha256", "model_tar_sha256"):
@@ -291,11 +297,11 @@ def verify(args):
                 if receipt[key] != result["archive"]["sha256"]:
                     raise ValueError("Archive checksum differs from the recorded model artifact digest")
                 result["archive_sha256_matched_to_receipt"] = True
-    result.update(base_model="Qwen/" + MODEL, slm_id=job, training_dataset_id=dataset, collected_status="JOB_SUCCESS",
+    result.update(base_model="Qwen/" + model, slm_id=job, training_dataset_id=dataset, collected_status="JOB_SUCCESS",
                   receipt_sha256={key: sha256(value).hexdigest() for key, value in data.items()})
     if trained_config:
         native = trained_config.read_bytes()
-        check_training_config(native)
+        check_training_config(native, model)
         result["collected_training_config_sha256"] = sha256(native).hexdigest()
         if download_provenance:
             download_provenance["sibling_config_matches_collected_bytes"] = sibling == native
@@ -308,6 +314,7 @@ def verify(args):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archive", type=Path, help="model.tar from distil slm download")
+    parser.add_argument("--model", default=MODEL, help="Expected Distil student name, for example Qwen3.5-2B")
     parser.add_argument("--submission", type=Path, required=True, help="Distil create-from-dataset submission receipt")
     parser.add_argument("--collected", type=Path, required=True, help="terminal SLM collection receipt")
     parser.add_argument("--dataset-receipt", type=Path, required=True, help="training input direct-upload receipt")

@@ -18,7 +18,7 @@ import subprocess
 import sys
 from time import perf_counter, sleep
 
-from export import checksum, load, require, verify_runtime, write_json
+from export import checked_artifact, checksum, load, require, verify_runtime, write_json
 from tokenizer_check import probe_rows
 from windows_memory import MemorySampler, hardware
 
@@ -43,20 +43,6 @@ def numbered_spans(note):
         require(match and int(match[1]) == expected, "A frozen note does not contain consecutive numbered evidence")
         pieces.append(match[2])
     return pieces
-
-
-def checked_artifact(artifact):
-    manifest = load(artifact / "export-manifest.json")
-    model = artifact / manifest["model"]["filename"]
-    descriptor = artifact / "job_description.json"
-    template = artifact / "adapter" / "chat_template.jinja"
-    require(model.name == "narrative-Q4_K_M.gguf" and model.parent == artifact, "Expected the verified narrative export")
-    require(checksum(model) == manifest["model"]["sha256"] and model.stat().st_size == manifest["model"]["bytes"],
-            "The narrative GGUF differs from the export")
-    require(checksum(descriptor) == manifest["job_description_sha256"], "The native task descriptor changed")
-    proof = manifest["tokenizer_final"]
-    require(checksum(template) == proof["template_sha256"], "The archived chat template changed")
-    return manifest, model, descriptor, template
 
 
 def checked_inputs(artifact, cases_path, selection_path):

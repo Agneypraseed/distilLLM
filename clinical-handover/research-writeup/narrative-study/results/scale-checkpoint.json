@@ -1,0 +1,32 @@
+{
+  "distil_job": "c987fe1e-3034-4a23-a0fa-f37f9121acdb",
+  "training_dataset": "341392e3-f721-48f8-98ad-2f24e285bbfe",
+  "base_model": "Qwen/Qwen3.5-4B",
+  "training_examples": 3000,
+  "native_training_config_sha256": "bfdc03bfef2aa9c481434a3563b2525f3f0352ea78ee8fc6ce198571f175eb3a",
+  "archive": {
+    "filename": "model.tar",
+    "bytes": 359823360,
+    "sha256": "477285f080dc05d476ce34cb1ca19f09cff3dff5cbb57cc86e942559652aa5f8"
+  },
+  "adapter": {
+    "format": "LORA",
+    "rank": 64,
+    "weights_bytes": 339776632,
+    "weights_sha256": "abeda56c710e2851802aac144e35745700964a90332d2c2ce07b7f3a9944b1fa",
+    "tensor_count": 256
+  },
+  "download_verification": {
+    "transport": "Authenticated Distil REST API with validated byte ranges",
+    "provider_object_etag": "54ebaf9a51dc54c03548ed1c8ecfa65e-43",
+    "provider_etag_recomputed": true,
+    "etag_part_bytes": 8388608,
+    "provider_receipt_sha256": "61def57682ac0e4593be09074bb13ec92d88fc8f67877cb34ec700676399acdd"
+  },
+  "license_sha256": {
+    "LICENSE": "2dc912ae6f75c404cde95d6201362f099f1895959b165dd40fc7d47fbf779d11",
+    "TEACHER_LICENSE": "5681a508de25996c7c6f4bacc0b0661214158b806b3bf28feccea23e94b8360f",
+    "STUDENT_LICENSE": "4fd5e5d3d1c1aa893f0b7fc6bf35682a8178d26b1162452c312014391d86b9ff"
+  },
+  "selection_sha256": "49924fd87f2eb12675d352f142aa961b66e77f83f5325f4f0f1051a247826cb9"
+}

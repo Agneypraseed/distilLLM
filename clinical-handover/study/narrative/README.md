@@ -20,7 +20,7 @@ The selected prose checkpoint is Qwen3.5-4B trained on 3,000 examples. Its Disti
 distil slm download --destination .\clinical-handover-narrative c987fe1e-3034-4a23-a0fa-f37f9121acdb
 ```
 
-The native archive contains the LoRA adapter, inference client and model licenses. Use the Qwen3.5-4B base and the exact [training task](job_description.json) for reproduction. The archive grant covers noncommercial research within the U.S. and EEA, subject to its terms. Distil's published R&D terms restrict third-party access. The repository publishes the code and aggregate results. [Selected checkpoint and scores](../../research-writeup/narrative-study/results/scale-selection.json) · [Distil download instructions](https://www.distillabs.ai/docs/deployment/local-deployment/) · [Distil terms](https://www.distillabs.ai/terms-and-conditions/)
+The 359,823,360-byte native archive contains the rank-64 LoRA adapter, inference client and model licenses. Use the Qwen3.5-4B base and the exact training task for reproduction. The archive grant covers noncommercial research within the U.S. and EEA, subject to its terms. Distil's published R&D terms restrict third-party access. The repository publishes the code and aggregate results. [Training task](job_description.json) · [Archive and license checksums](../../research-writeup/narrative-study/results/scale-checkpoint.json) · [Distil download instructions](https://www.distillabs.ai/docs/deployment/local-deployment/) · [Distil terms](https://www.distillabs.ai/terms-and-conditions/)
 
 ## Running the study
 

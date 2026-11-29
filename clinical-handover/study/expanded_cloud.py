@@ -212,7 +212,10 @@ def ledger(args):
     for filename in sorted(args.receipts.glob("*-job.json")):
         label = filename.name.removesuffix("-job.json")
         job = json.loads(filename.read_text(encoding="utf-8-sig"))
-        quote = json.loads((args.receipts / (label + "-quote.json")).read_text(encoding="utf-8-sig"))
+        # The three full jobs use the revised explicit training configuration.
+        suffix = "-final-quote.json" if label in {"original-10k", "public-mix", "public-plus-glm"} else "-quote.json"
+        quote_file = args.receipts / (label + suffix)
+        quote = json.loads(quote_file.read_text(encoding="utf-8-sig"))
         if job["id"] in ids:
             raise ValueError("a paid job appears twice")
         ids.add(job["id"])
@@ -223,6 +226,7 @@ def ledger(args):
         records.append({"stage": label, "job_id": job["id"], "operation": job.get("operation") or completion.get("kind"),
                         "status": completion.get("status", job.get("status")), "rows_exported": completion.get("rows"),
                         "submitted": job.get("created_at"), "quoted_usd": quote["price"]["usd"],
+                        "quote_receipt": quote_file.name,
                         "charges_quoted": quote["charges"]})
     total = sum((Decimal(str(r["quoted_usd"])) for r in records), Decimal(0))
     payload = {"paid_submissions": len(records), "combined_quotes_usd": float(total),
@@ -266,6 +270,45 @@ def memory_smoke(args):
             "max_public_train_bytes": max(map(length, public_train)), "max_smoke_test_bytes": max(map(length, test))}
 
 
+def verify_cloud_datasets(assembly):
+    names = {"baseline": "original-10k", "control": "public-mix", "augmented": "public-plus-glm"}
+    verified = {}
+    for arm, expected in assembly["arms"].items():
+        label = names[arm]
+        receipts = ROOT / "receipts"
+        upload = json.loads((receipts / f"{label}-root.json").read_bytes())
+        sizes = json.loads((receipts / f"{label}-root-metrics.json").read_bytes())
+        if upload["status"] != "JOB_SUCCESS" or upload["operation"] != "direct_upload":
+            raise ValueError(f"{label}: incomplete Distil dataset upload")
+        result = {"distil_dataset_id": upload["id"]}
+        returned = ROOT / "roundtrip" / label
+        for filename, key in (("config.yaml", "config_sha256"), ("job_description.json", "task_sha256")):
+            value = sha256((returned / filename).read_bytes()).hexdigest()
+            if value != assembly[key]:
+                raise ValueError(f"{label}: Distil returned different {filename} bytes")
+            result[key] = value
+        for split in ("train", "test"):
+            path = returned / f"{split}.jsonl"
+            digest = sha256()
+            rows = 0
+            with path.open("rb") as source:
+                for line in source:
+                    digest.update(line)
+                    rows += bool(line.strip())
+            fingerprint = {"rows": rows, "bytes": path.stat().st_size, "sha256": digest.hexdigest()}
+            if expected[split] != fingerprint or sizes[f"{split}_data_size_bytes"] != fingerprint["bytes"]:
+                raise ValueError(f"{label}: downloaded {split} differs from the frozen upload")
+            result[split] = fingerprint
+        job_path = receipts / f"{label}-job.json"
+        if job_path.exists():
+            job = json.loads(job_path.read_bytes())
+            if job["dataset_id"] != upload["id"]:
+                raise ValueError(f"{label}: training submission used another dataset")
+            result["slm_id"] = job["id"]
+        verified[arm] = result
+    return verified
+
+
 def publish_evidence(args):
     def document(path):
         return json.loads(path.read_text(encoding="utf-8-sig"))
@@ -303,6 +346,29 @@ def publish_evidence(args):
         "judge": inventories["judge"], "cases": len(fact_counts), "total_facts": sum(fact_counts),
         "min_facts": min(fact_counts), "max_facts": max(fact_counts), "inventory_sha256": inventories["inventory_sha256"],
     }
+    if args.verify_uploads:
+        evidence["verified_cloud_datasets"] = verify_cloud_datasets(assembly)
+    if args.review_summary:
+        sample = document(ROOT / "qa/production-sample/summary.json")
+        targeted = document(ROOT / "qa/production-status-check/review-summary.json")
+        reviews = {}
+        for path in args.review_summary:
+            record = document(path)
+            reviews[path.parent.name] = {key: record[key] for key in (
+                "judge", "mode", "requested_rows", "training_pool_sha256", "request_sha256",
+                "grader_counts", "dispositions", "calibration", "confirmed_rejections",
+                "artifacts_sha256", "shards")}
+        evidence["training_label_review"] = {
+            "initial_sample": sample,
+            "targeted_medication_review": {key: targeted[key] for key in (
+                "input_sha256", "input_rows", "source_reviewed", "confirmed_by_class",
+                "overlap_with_prior_review_rejections", "additional_rejections", "rejections_sha256")},
+            "grader_reviews": reviews,
+        }
+    if args.quality_summary:
+        from expanded_quality import quality_evidence
+
+        evidence["training_data_quality"] = quality_evidence(args, assembly, ROOT)
     write_json(args.out, evidence)
     return {"out": str(args.out), "arms": list(assembly["arms"]), "public": assembly["public_selected"]}
 
@@ -332,6 +398,12 @@ def training_figure(args):
     totals = [arms[key]["train"]["rows"] for key in arm_keys]
     public = [sources[key]["accepted"] for key in public_keys]
     fresh = production["added_rows"]
+    quality = evidence.get("training_data_quality")
+    if quality is not None:
+        residual = quality["residual_source_review"]
+        if (residual["actual_training_additions"] != fresh
+                or residual["candidates"]["final_retained"] != fresh + residual["removed_at_final_deduplication"]):
+            raise ValueError("The augmentation count differs from the final training data quality evidence")
     counts = [totals[0], *public, fresh]
     if any(type(n) is not int or n <= 0 for n in [*counts, *totals, production["screened_rows"], origin["export_rows"]]):
         raise ValueError("Expected positive integer counts for all final training components")
@@ -415,6 +487,18 @@ def main():
     smoke.add_argument("--test-accepted", required=True, type=Path)
     evidence = sub.add_parser("evidence")
     evidence.add_argument("--novel-summary", nargs="*", default=[], type=Path)
+    evidence.add_argument("--review-summary", nargs="+", type=Path,
+                          help="verified aggregate calibration or production training-label reviews")
+    evidence.add_argument("--quality-summary", type=Path,
+                          help="binding final residual quality summary; adds both gates and the diagnostic pilot")
+    evidence.add_argument("--broad-review-summary", type=Path,
+                          default=ROOT / "qa/semantic-gate/full-results/summary.json")
+    evidence.add_argument("--followup-review-summary", type=Path,
+                          default=ROOT / "qa/semantic-gate/qwen-followup-results/summary.json")
+    evidence.add_argument("--dimension-pilot-summary", type=Path,
+                          default=ROOT / "qa/dimension-review/pilot-results/summary.json")
+    evidence.add_argument("--verify-uploads", action="store_true",
+                          help="match downloaded cloud training and test bytes, row counts and dataset IDs")
     evidence.add_argument("--out", type=Path, required=True)
     figure = sub.add_parser("training-figure", help="plot the three final training sets from published aggregate evidence")
     figure.add_argument("--evidence", type=Path, required=True)

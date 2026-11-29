@@ -2,14 +2,16 @@
 
 import argparse
 from collections import Counter
-from pathlib import Path
+import json
+from pathlib import Path, PurePosixPath
 import re
 from secrets import token_hex
+from uuid import UUID
 
 from audit.study_audit import (
     Case, EXPANDED_QUOTAS, EXPANDED_SEED, PLACEHOLDER, case_selection, compact_json,
     document_hash, expected_completion, load_cases, message_contents, normalized_note,
-    parse_json, prediction_content, rate, read_document, read_rows, sha_bytes, sha_text,
+    parse_json, prediction_content, rate, read_document, read_rows, required_string, sha_bytes, sha_text,
     validated_predictions, write_document, write_text,
 )
 from evaluate_local import FIELDS
@@ -19,6 +21,10 @@ ROOT = Path(__file__).resolve().parents[3] / ".trial-tools/study-run/expanded-pu
 JUDGE = "moonshotai.kimi-k3.1-pro"
 SOURCE_LOCK_SHA = "195ac715c6222ac6266c45352d2499d29d4b59466e4127011c2aae046d55c370"
 NOTE_SELECTION_SHA = "2ca83bb2e5dd480fff122ab03baa358e22a76182f5fe4c5ae75f656439d52e77"
+FROZEN_INVENTORY_SHA = "2a212bfa9fbea350a07703e6082783e4c0bea57963f65f21dc4522b40a6f6395"
+FIRST_TEACHER_REPEAT_SHA = "892d5d572c6440342af04cd136f6d82a12a091ad2423e8b164b9a5391f893152"
+INVENTORY_SHORT_SPAN_RETRY_EXPORT_SHA = "ea1ea7bb17b2b00c939fd7a114a20f32b04e9549021bd31133b0840ced1c731e"
+INVENTORY_SHORT_SPAN_RETRY_TASK_SHA = "8791c5dc168597dd92b1e4a1f1cbb0f4b28ff869b58b6abad3e9f9b36a28dae9"
 INVENTORY_VERSION = 1
 INVENTORY_PROMPT = """Build a fixed, source-only inventory of the material clinical facts needed for a handover.
 
@@ -126,7 +132,7 @@ def inventory_examples(chosen):
     return prompts, cases
 
 
-def write_bundle(folder, task, prompts):
+def bundle_files(task, prompts):
     config = {
         "base": {
             "task": "question-answering",
@@ -152,16 +158,24 @@ def write_bundle(folder, task, prompts):
                 {"role": "assistant", "content": compact_json(PLACEHOLDER)},
             ],
         }))
-    write_document(folder / "config.yaml", config)
-    write_document(folder / "job_description.json", {
+    description = {
         "task_description": task,
         "llm_as_a_judge_instructions": (
             "The assistant reference is an interface placeholder. Give 1 if the prediction is one "
             "JSON object with the keys specified by the task and 0 otherwise. "
             "Return only the score inside <score> tags."
         ),
-    })
-    write_text(folder / "test.jsonl", "".join(line + "\n" for line in examples))
+    }
+    return {
+        "config.yaml": json.dumps(config, ensure_ascii=False, indent=2) + "\n",
+        "job_description.json": json.dumps(description, ensure_ascii=False, indent=2) + "\n",
+        "test.jsonl": "".join(line + "\n" for line in examples),
+    }
+
+
+def write_bundle(folder, task, prompts):
+    for name, content in bundle_files(task, prompts).items():
+        write_text(folder / name, content)
 
 
 def check_inventory(content, case):
@@ -201,25 +215,46 @@ def check_inventory(content, case):
     return result
 
 
-def read_exports(paths, prompts, id_field, validator):
+def read_exports(paths, prompts, id_field, task, validator):
     valid = {}
     errors = {}
+    task_sha = sha_text(task)
     for path in paths:
+        accepted_task_sha = task_sha
+        # The final historical inventory retry requested shorter evidence spans.
+        # Trust that variant only for the original, checksum-bound native export.
+        if task == INVENTORY_PROMPT and sha_bytes(path.read_bytes()) == INVENTORY_SHORT_SPAN_RETRY_EXPORT_SHA:
+            accepted_task_sha = INVENTORY_SHORT_SPAN_RETRY_TASK_SHA
+        seen = set()
+        batch_valid, batch_errors = {}, {}
         for row in read_rows(path):
-            source = parse_json(message_contents(row.get("prompt"), "user"))
+            messages = row.get("prompt")
+            source = parse_json(message_contents(messages, "user"))
             key = source.get(id_field) if isinstance(source, dict) else None
             if not isinstance(key, str) or key not in prompts or source != prompts[key]:
                 raise ValueError(f"{path}: exported request differs from its frozen blinded prompt")
+            if (
+                [message.get("role") for message in messages] != ["system", "user"]
+                or sha_text(message_contents(messages, "system")) != accepted_task_sha
+            ):
+                raise ValueError(f"{path}: exported system rubric differs from the frozen task")
             if expected_completion(row) != PLACEHOLDER:
                 raise ValueError(f"{path}: unexpected interface reference in the blinded export")
             if key in valid:
                 continue
+            if key in seen:
+                batch_valid.pop(key, None)
+                batch_errors[key] = "duplicate response for one blinded ID in the same export"
+                continue
+            seen.add(key)
             try:
-                valid[key] = validator(key, prediction_content(row))
-            except ValueError as error:
-                errors[key] = str(error)
-            else:
-                errors.pop(key, None)
+                batch_valid[key] = validator(key, prediction_content(row))
+            except (RecursionError, ValueError) as error:
+                batch_errors[key] = str(error)
+        valid.update(batch_valid)
+        errors.update(batch_errors)
+        for key in batch_valid:
+            errors.pop(key, None)
     return valid, errors
 
 
@@ -244,7 +279,8 @@ def inventory_results(args):
     _, chosen, locks = locked_sources(args)
     prompts, notes = inventory_examples(chosen)
     results, errors = read_exports(
-        args.predictions, prompts, "note_id", lambda key, content: check_inventory(content, notes[key])
+        args.predictions, prompts, "note_id", INVENTORY_PROMPT,
+        lambda key, content: check_inventory(content, notes[key]),
     )
     return locks, prompts, notes, results, errors
 
@@ -279,6 +315,8 @@ def freeze_inventory(args):
         },
     }
     frozen["inventory_sha256"] = document_hash(frozen)
+    if frozen["inventory_sha256"] != FROZEN_INVENTORY_SHA:
+        raise ValueError("these inventories differ from the fixed fact inventory for this study")
     if args.out.exists() and read_document(args.out) != frozen:
         raise ValueError("the accepted fact inventories were previously frozen with different content")
     write_document(args.out, frozen)
@@ -290,7 +328,8 @@ def checked_frozen_inventory(path, chosen, locks):
     record = read_document(path)
     checksum = record.pop("inventory_sha256")
     if (
-        document_hash(record) != checksum or record["version"] != INVENTORY_VERSION
+        document_hash(record) != checksum or checksum != FROZEN_INVENTORY_SHA
+        or record["version"] != INVENTORY_VERSION
         or record["judge"] != JUDGE or record["task_sha256"] != sha_text(INVENTORY_PROMPT)
         or any(record.get(key) != value for key, value in locks.items())
     ):
@@ -356,13 +395,18 @@ def package_grades(args):
     prompts, items, export_fingerprints = {}, {}, {}
     for arm in ARMS:
         export = archives[arm]
+        export_sha = sha_bytes(export.read_bytes())
+        if arm == "teacher" and export_sha != FIRST_TEACHER_REPEAT_SHA:
+            raise ValueError("the blinded teacher arm must use the first archived GLM repeat")
         predictions = validated_predictions(export, graded_cases)
+        if sha_bytes(export.read_bytes()) != export_sha:
+            raise ValueError(f"{arm}: prediction export changed while packaging")
         if any(case.case_id not in predictions for case in chosen):
             raise ValueError(f"{arm}: official predictions miss at least one selected audit case")
-        if arm != "teacher" and len(predictions) != len(graded_cases):
+        if len(predictions) != len(graded_cases):
             raise ValueError(f"{arm}: expected all 585 official predictions")
         export_fingerprints[arm] = {
-            "rows": len(predictions), "sha256": sha_bytes(export.read_bytes()),
+            "rows": len(predictions), "sha256": export_sha,
         }
         for case in chosen:
             audit_id = document_hash([salt, inventory_sha, arm, case.case_id])[:24]
@@ -442,6 +486,8 @@ def grading_request(bundle):
         or mapping["judge"] != JUDGE or mapping["grade_task_sha256"] != sha_text(GRADE_PROMPT)
         or mapping["source_lock_sha256"] != SOURCE_LOCK_SHA
         or mapping["pre_model_selection_sha256"] != NOTE_SELECTION_SHA
+        or mapping["inventory_sha256"] != FROZEN_INVENTORY_SHA
+        or mapping["prediction_exports"]["teacher"] != {"rows": 585, "sha256": FIRST_TEACHER_REPEAT_SHA}
     ):
         raise ValueError("blinded audit mapping differs from the frozen grade request")
     items = mapping["items"]
@@ -450,11 +496,14 @@ def grading_request(bundle):
     if cloud:
         dataset = bundle / "dataset/test.jsonl"
         for row in read_rows(dataset):
-            payload = parse_json(message_contents(row["messages"], "user"))
+            messages = row["messages"]
+            payload = parse_json(message_contents(messages, "user"))
             key = payload["audit_id"]
             if (
                 key in prompts or key not in cloud
                 or document_hash(payload) != items[key]["prompt_sha256"]
+                or [message.get("role") for message in messages] != ["user", "assistant"]
+                or parse_json(message_contents(messages, "assistant")) != PLACEHOLDER
             ):
                 raise ValueError("invalid or repeated persisted blinded prompt")
             prompts[key] = payload
@@ -467,7 +516,8 @@ def grade_results(args):
     mapping, checksum, prompts = grading_request(args.bundle)
     items = mapping["items"]
     accepted, errors = read_exports(
-        args.predictions, prompts, "audit_id", lambda key, content: check_grade(content, items[key])
+        args.predictions, prompts, "audit_id", GRADE_PROMPT,
+        lambda key, content: check_grade(content, items[key]),
     )
     return mapping, checksum, prompts, accepted, errors
 
@@ -527,8 +577,7 @@ def summarize(rows):
     }
 
 
-def aggregate(args):
-    mapping, checksum, _, grades, errors = grade_results(args)
+def aggregate_rows(mapping, checksum, grades):
     result_rows = []
     for key, item in mapping["items"].items():
         grade = item.get("local_grade") or grades.get(key)
@@ -553,21 +602,171 @@ def aggregate(args):
             },
         }
     finished = sum(row["counts"] is not None for row in result_rows)
-    write_document(args.out / "audit-summary.json", {
+    summary = {
         "judge": JUDGE,
         "source_manifest_sha256": mapping["source_manifest_sha256"],
         "fixed_inventory_sha256": mapping["inventory_sha256"],
         "blinded_mapping_sha256": checksum,
+        "prediction_exports": mapping["prediction_exports"],
         "audit_rows": len(result_rows),
         "usable_rows": finished,
         "factual_denominator": "Distinct structured handover items with usable grades",
         "critical_definition": "One or more omitted or contradicted fixed facts or a critically unsupported item",
         "pass_definition": "Valid schema, every fixed fact preserved, and each structured item supported",
         "arms": summaries,
-    })
-    write_text(args.out / "audit-details.jsonl", "".join(compact_json(row) + "\n" for row in result_rows))
+    }
+    return summary, "".join(compact_json(row) + "\n" for row in result_rows)
+
+
+def aggregate(args):
+    mapping, checksum, _, grades, errors = grade_results(args)
+    summary, details = aggregate_rows(mapping, checksum, grades)
+    write_document(args.out / "audit-summary.json", summary)
+    write_text(args.out / "audit-details.jsonl", details)
     write_document(args.out / "validation-errors.json", errors)
-    print(f"Aggregated {finished} of {len(result_rows)} audit rows.")
+    print(f"Aggregated {summary['usable_rows']} of {summary['audit_rows']} audit rows.")
+
+
+def verified_native_run(archive, label, requested, row_count):
+    receipts = archive / "receipts"
+    sources = {
+        "upload": receipts / f"{label}-root.json",
+        "submission": receipts / f"{label}-job.json",
+        "download": receipts / f"{label}-root-download.json",
+        "collection": archive / "collected" / f"{label}.json",
+    }
+    raw = {name: path.read_bytes() for name, path in sources.items()}
+    records = {name: parse_json(content.decode("utf-8-sig")) for name, content in raw.items()}
+    if not all(isinstance(record, dict) for record in records.values()):
+        raise ValueError(f"{label}: expected native receipt objects")
+    upload, submission = records["upload"], records["submission"]
+    download, collection = records["download"], records["collection"]
+    dataset_id = str(UUID(required_string(upload, "id")))
+    job_id = str(UUID(required_string(submission, "id")))
+    if (
+        upload["status"] != "JOB_SUCCESS" or upload["operation"] != "direct_upload"
+        or upload.get("parent_dataset_id") is not None or upload.get("parent_prepared_traces_id") is not None
+        or submission["dataset_id"] != dataset_id or collection["job_id"] != job_id
+        or collection["name"] != label or collection["kind"] != "teacher-evaluation"
+    ):
+        raise ValueError(f"{label}: mismatched direct upload, submitted job or collection receipt")
+
+    files = download["files"]
+    if not isinstance(files, list) or not all(isinstance(path, str) for path in files):
+        raise ValueError(f"{label}: missing native round-trip file list")
+    returned_paths = [PurePosixPath(path.replace("\\", "/")) for path in files]
+    returned_names = {path.name for path in returned_paths}
+    if (
+        len(returned_names) != len(returned_paths) or not set(requested).issubset(returned_names)
+        or any(path.parent.name != dataset_id for path in returned_paths)
+    ):
+        raise ValueError(f"{label}: download receipt is not tied to the submitted dataset UUID")
+    roundtrip = archive / "roundtrip" / dataset_id
+    checksums = {}
+    for name, expected in requested.items():
+        content = (roundtrip / name).read_bytes()
+        if content != expected.encode("utf-8"):
+            raise ValueError(f"{label}: round-trip {name} differs from the original or retry package")
+        checksums[name] = sha_bytes(content)
+
+    proof = {
+        "job_id": job_id,
+        "dataset_id": dataset_id,
+        "status": collection["status"],
+        "requested_rows": row_count,
+        "exported_rows": 0,
+        "roundtrip_sha256": checksums,
+        "receipt_sha256": {name: sha_bytes(content) for name, content in raw.items()},
+    }
+    if collection["status"] in {"JOB_FAILURE", "JOB_FAILED", "JOB_CANCELLED", "JOB_CANCELED"}:
+        if any(collection.get(name) for name in ("output", "rows", "sha256")):
+            raise ValueError(f"{label}: terminal failure has contradictory result metadata")
+        return proof, None
+    if collection["status"] != "JOB_SUCCESS":
+        raise ValueError(f"{label}: expected a terminal collected teacher evaluation")
+
+    result = archive / "results" / label
+    expected_path = PurePosixPath("results", label, "predictions.jsonl")
+    if PurePosixPath(required_string(collection, "output").replace("\\", "/")) != expected_path:
+        raise ValueError(f"{label}: prediction path differs from the collection receipt")
+    predictions = result / "predictions.jsonl"
+    digest = sha_bytes(predictions.read_bytes())
+    returned_rows = sum(1 for _ in read_rows(predictions))
+    if digest != collection["sha256"] or not returned_rows or returned_rows != collection["rows"]:
+        raise ValueError(f"{label}: prediction digest or row count differs from the collection receipt")
+    native_metadata = {}
+    for name in ("config.yaml", "job_description.json"):
+        content = (result / name).read_bytes()
+        if content != requested[name].encode("utf-8"):
+            raise ValueError(f"{label}: native {name} differs from the grading dataset")
+        native_metadata[name] = sha_bytes(content)
+    config = read_document(result / "config.yaml")
+    if config["base"]["teacher_model_name"] != JUDGE or config["evaluation"]["llm_as_a_judge_model_name"] != JUDGE:
+        raise ValueError(f"{label}: native grading metadata does not identify {JUDGE}")
+    proof.update(exported_rows=returned_rows, predictions_sha256=digest, native_metadata_sha256=native_metadata)
+    return proof, predictions
+
+
+def verify_native_archive(args):
+    if len(set(args.runs)) != len(args.runs) or any(
+        not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]*", label) for label in args.runs
+    ):
+        raise ValueError("supply unique archive labels in submission order")
+    mapping, checksum, prompts = grading_request(args.bundle)
+    for name, expected in bundle_files(GRADE_PROMPT, prompts).items():
+        if (args.bundle / "dataset" / name).read_bytes() != expected.encode("utf-8"):
+            raise ValueError(f"{name}: original local grade bundle does not match its frozen request")
+    grades, errors, jobs, evidence = {}, {}, set(), []
+    for label in args.runs:
+        remaining = {key: prompt for key, prompt in prompts.items() if key not in grades}
+        if not remaining:
+            raise ValueError(f"{label}: no frozen grades remained at this point")
+        record, predictions = verified_native_run(
+            args.archive, label, bundle_files(GRADE_PROMPT, remaining), len(remaining),
+        )
+        if record["job_id"] in jobs:
+            raise ValueError("one native job cannot appear twice in the grade archive sequence")
+        jobs.add(record["job_id"])
+        new_grades, invalid = {}, {}
+        if predictions is not None:
+            new_grades, invalid = read_exports(
+                [predictions], remaining, "audit_id", GRADE_PROMPT,
+                lambda key, content: check_grade(content, mapping["items"][key]),
+            )
+            if sha_bytes(predictions.read_bytes()) != record["predictions_sha256"]:
+                raise ValueError(f"{label}: predictions changed during archive verification")
+        grades.update(new_grades)
+        errors.update(invalid)
+        for key in new_grades:
+            errors.pop(key, None)
+        record.update(new_usable_grades=len(new_grades), invalid_grade_ids=len(invalid))
+        evidence.append(record)
+    summary, details = aggregate_rows(mapping, checksum, grades)
+    proof = {
+        "judge": JUDGE,
+        "blinded_mapping_sha256": checksum,
+        "fixed_inventory_sha256": mapping["inventory_sha256"],
+        "grade_task_sha256": mapping["grade_task_sha256"],
+        "source_manifest_sha256": mapping["source_manifest_sha256"],
+        "audit_rows": summary["audit_rows"],
+        "usable_audit_rows": summary["usable_rows"],
+        "cloud_requested": len(prompts),
+        "cloud_usable": len(grades),
+        "deterministic_local_rows": summary["audit_rows"] - len(prompts),
+        "invalid_unresolved": len(errors),
+        "missing_unresolved": len(prompts) - len(grades) - len(errors),
+        "jobs": evidence,
+    }
+    if args.audit_results is not None:
+        summary_path = args.audit_results / "audit-summary.json"
+        details_path = args.audit_results / "audit-details.jsonl"
+        if read_document(summary_path) != summary or details_path.read_bytes() != details.encode("utf-8"):
+            raise ValueError("audit summaries or details do not match the verified native grade sequence")
+        proof["audit_summary_sha256"] = sha_bytes(summary_path.read_bytes())
+        proof["audit_details_sha256"] = sha_bytes(details_path.read_bytes())
+    proof["proof_sha256"] = document_hash(proof)
+    write_document(args.out, proof)
+    print(f"Verified {len(evidence)} native jobs and {summary['usable_rows']} of {summary['audit_rows']} audit rows.")
 
 
 def verified_figure_data(summary_path, details_path, chosen, locks):
@@ -577,6 +776,8 @@ def verified_figure_data(summary_path, details_path, chosen, locks):
     if (
         summary["judge"] != JUDGE
         or summary["source_manifest_sha256"] != locks["source_manifest_sha256"]
+        or summary["fixed_inventory_sha256"] != FROZEN_INVENTORY_SHA
+        or summary["prediction_exports"]["teacher"] != {"rows": 585, "sha256": FIRST_TEACHER_REPEAT_SHA}
         or summary["audit_rows"] != len(expected)
         or summary["usable_rows"] != len(expected)
         or set(summary["arms"]) != set(ARMS)
@@ -654,6 +855,7 @@ def verified_figure_data(summary_path, details_path, chosen, locks):
         "source_counts": dict(Counter(case.source_type for case in chosen)),
         **locks,
         "fixed_inventory_sha256": summary["fixed_inventory_sha256"],
+        "teacher_prediction_export_sha256": FIRST_TEACHER_REPEAT_SHA,
         "audit_summary_sha256": sha_bytes(summary_path.read_bytes()),
         "audit_details_sha256": sha_bytes(details_path.read_bytes()),
         "critical_error_definition": summary["critical_definition"],
@@ -769,6 +971,13 @@ def main():
         command.add_argument("--predictions", type=Path, nargs="*", default=[])
         command.add_argument("--out", type=Path, required=True)
         command.set_defaults(action=action)
+    verify = commands.add_parser("verify-native-archive", help="verify and summarize the native Kimi grade receipts")
+    verify.add_argument("--bundle", type=Path, required=True, help="the original blinded grade package")
+    verify.add_argument("--archive", type=Path, default=ROOT, help="directory containing receipts, collected, results and roundtrip")
+    verify.add_argument("--runs", nargs="+", required=True, help="native archive labels in submission order")
+    verify.add_argument("--audit-results", type=Path, help="verify the aggregate summary and detail files as well")
+    verify.add_argument("--out", type=Path, required=True, help="shareable receipt proof JSON path")
+    verify.set_defaults(action=verify_native_archive)
     chart = commands.add_parser("figure")
     source_arguments(chart)
     chart.add_argument("--summary", type=Path, required=True, help="validated audit-summary.json")
@@ -778,7 +987,7 @@ def main():
     args = parser.parse_args()
     try:
         args.action(args)
-    except (OSError, KeyError, TypeError, ValueError) as error:
+    except (OSError, KeyError, RecursionError, TypeError, ValueError) as error:
         parser.exit(1, f"{parser.prog}: {error}\n")
 
 

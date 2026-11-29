@@ -11,7 +11,7 @@ from uuid import UUID
 
 from audit.study_audit import load_cases, read_document, validated_predictions
 from prepare import write_json
-from report import METRIC, export_summary, paired_interval, save_svg
+from report import METRIC, export_summary, paired_interval, save_svg, score_chart
 from scale_report import subset_scores
 from scale_study import fingerprint as content_fingerprint
 from training_loss import STYLES, extract
@@ -145,6 +145,9 @@ def read_evaluation(assembly, manifest):
         "common_test": fingerprint(common_test),
         "common_manifest": fingerprint(common_manifest),
     }
+    if (artifacts["combined_test"]["sha256"] != COMBINED_TEST_SHA
+            or artifacts["combined_manifest"]["sha256"] != COMBINED_MANIFEST_SHA):
+        raise ValueError("the full test or manifest differs from the frozen 585-note benchmark")
     return cases, anchor, artifacts
 
 
@@ -359,13 +362,22 @@ def repeat_means(first, second):
     }
 
 
+def checked_job_id(runs, label, result, supplied_id=None):
+    receipt = read_document(runs.parent / "collected" / f"{label}.json")
+    job_id = str(UUID(receipt["job_id"]))
+    kind = "teacher-evaluation" if label in TEACHER_REPEATS else "slm"
+    if (receipt["name"] != label or receipt["kind"] != kind or receipt["status"] != "JOB_SUCCESS"
+            or receipt["rows"] != result["native_test_rows"]
+            or receipt["sha256"] != result["export_sha256"]["predictions"]
+            or (supplied_id is not None and supplied_id != job_id)):
+        raise ValueError(f"{label}: the terminal job receipt does not match its prediction export")
+    return job_id
+
+
 def summarize_teacher_repeats(assembly, manifest, runs, supplied_jobs):
     if any(label not in TEACHER_REPEATS for label in supplied_jobs):
         raise ValueError("teacher-only output accepts job IDs for GLM repeats")
     cases, anchor, artifacts = read_evaluation(assembly, manifest)
-    if (artifacts["combined_test"]["sha256"] != COMBINED_TEST_SHA
-            or artifacts["combined_manifest"]["sha256"] != COMBINED_MANIFEST_SHA):
-        raise ValueError("the full test or manifest differs from the frozen 585-note benchmark")
 
     baseline = assembly / "baseline"
     effective_hashes = metadata_digests(baseline)
@@ -385,13 +397,9 @@ def summarize_teacher_repeats(assembly, manifest, runs, supplied_jobs):
     repeats = {}
     seen = set()
     for label, run in teacher["repeats"].items():
-        receipt = read_document(runs.parent / "collected" / f"{label}.json")
-        job_id = str(UUID(receipt["job_id"]))
-        if (receipt["name"] != label or receipt["kind"] != "teacher-evaluation"
-                or receipt["status"] != "JOB_SUCCESS" or receipt["rows"] != len(cases)
-                or receipt["sha256"] != run["export_sha256"]["predictions"]
-                or supplied_jobs.get(label, job_id) != job_id or job_id in seen):
-            raise ValueError(f"{label}: collected teacher evaluation receipt does not match the export")
+        job_id = checked_job_id(runs, label, run, supplied_jobs.get(label))
+        if job_id in seen:
+            raise ValueError(f"{label}: the same teacher job was assigned to two repeats")
         seen.add(job_id)
         repeats[label] = {
             "distil_job_id": job_id,
@@ -492,6 +500,24 @@ def draw_teacher_repeats(results, path):
                  fontsize=9, color="#516571")
         save_svg(fig, path, Title=title, Description="Two reference-based scores by source with matched note counts.")
         plt.close(fig)
+
+
+def draw_full_scores(results, path):
+    import matplotlib.pyplot as plt
+
+    arms = results["arms"]
+    teacher = results.get("teacher", {})
+    chart = {
+        "students": {label: {"base": arm["native_base"], "tuned": arm["native_tuned"],
+                             "gain_pp": arm["base_to_tuned_pp"]} for label, arm in arms.items()},
+        "teacher": {label: {"score": run["native_score"]} for label, run in teacher.get("repeats", {}).items()},
+        "teacher_mean": teacher.get("native_mean"),
+        "test_rows": results["evaluation_counts"]["all"],
+    }
+    row_labels = {label: f"{display} ({arms[label]['training']['rows']:,})"
+                  for label, (_, display, _) in ARMS.items()}
+    with plt.rc_context(PLOT_RC):
+        score_chart(chart, path, row_labels=row_labels)
 
 
 def draw_source_scores(results, path):
@@ -656,7 +682,7 @@ def main():
                             teacher_repeats=args.teacher_repeats)
         run_results = {**results["arms"], **results.get("teacher", {}).get("repeats", {})}
         for label, job_id in jobs.items():
-            run_results[label]["distil_job_id"] = job_id
+            run_results[label]["distil_job_id"] = checked_job_id(args.runs, label, run_results[label], job_id)
         losses = loss_data(args.logs, jobs) if args.logs else None
         if losses:
             results["training_loss"] = {
@@ -665,6 +691,7 @@ def main():
             }
             results["training_loss_points_artifact"] = "expanded-training-loss.json"
         write_json(args.out / "expanded-study.json", results)
+        draw_full_scores(results, args.out / "expanded-study-base-to-tuned.svg")
         draw_source_scores(results, args.out / "expanded-study-sources.svg")
         draw_differences(results, args.out / "expanded-study-paired.svg")
         if losses:

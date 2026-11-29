@@ -22,6 +22,7 @@ EXPANDED = ASSEMBLY.parent
 LOCKED = ASSEMBLY / "locked"
 REVIEWED_SEEDS = EXPANDED / "inputs/glm-reviewed-preview"
 PRODUCTION_GENERATION = EXPANDED / "receipts/glm-reviewed-full-5000-job.json"
+PROSPECTIVE_REVIEW_SHA = "c31015ace5f9cc8227e8e7cb130304b3f6460982c803d616a9cd426785089157"
 BASE = SCALING / "datasets/10000"
 COMMON = SCALING / "datasets/evaluation/combined"
 LOCKS = {
@@ -937,6 +938,152 @@ def approved_record(row, location, seed_reviews=None):
     return row
 
 
+def spot_selection(pool, job_id, count, salt, exclude_reviewed):
+    rows = [record.value for record in pool.rows]
+    if count < 1 or len(rows) < count:
+        raise ValueError("the accepted pool must contain the complete requested sample")
+    seen = set()
+    for row in rows:
+        checksum = row["note_sha256"]
+        if (row["label_origin"]["generation_job_id"] != job_id or checksum in seen
+                or checksum != note_digest(row["note"]) or row["report_sha256"] != report_sha(row["report"])):
+            raise ValueError("source, label or job lineage differs from the accepted generation pool")
+        seen.add(checksum)
+    excluded = {record.value["case_id"] for path in exclude_reviewed for record in jsonl(path).rows}
+    eligible = [row for row in rows if row["case_id"] not in excluded]
+    if len(eligible) < count:
+        raise ValueError("there are too few previously unreviewed eligible cases")
+    prefix = job_id + "|" + (salt + "|" if salt else "")
+    def rank(row):
+        return digest((prefix + row["note_sha256"]).encode("ascii"))
+    selected = sorted(eligible, key=rank)[:count]
+    records = [{key: row[key] for key in ("case_id", "note_sha256", "report_sha256", "note", "report")}
+               for row in selected]
+    packet = encoded(records)
+    summary = {"generation_job_id": job_id, "candidate_pairs": len(rows), "sampled": len(selected),
+               "accepted_sha256": digest(pool.raw), "review_packet_sha256": digest(packet),
+               "selection": "Ascending SHA-256 of generation_job_id, pipe, and note_sha256."}
+    if salt or exclude_reviewed:
+        summary.update(selection="Ascending SHA-256 of the recorded prefix followed by note_sha256.",
+                       prefix=prefix, eligible_after_exclusions=len(eligible),
+                       exclusion_manifest_digests=[digest(path.read_bytes()) for path in exclude_reviewed])
+    return records, packet, summary
+
+
+def spot_check(args):
+    """Draw a reproducible source-review sample before correcting any production labels."""
+    _, packet, summary = spot_selection(jsonl(args.accepted), args.job_id, args.count, args.salt, args.exclude_reviewed)
+    immutable_files(args.out, {"review.jsonl": packet})
+    write_json(args.out / "selection.json", summary)
+    print(json.dumps(summary, indent=2))
+
+
+def replay_residual_gates(args):
+    """Recreate both native review collections, then match the exact ordered accepted streams."""
+    import expanded_label_review as review
+
+    result = review.read_document(args.qwen_accepted.with_name("summary.json"))
+    terminal = {"JOB_SUCCESS", "JOB_FAILURE", "JOB_FAILED", "JOB_CANCELED", "JOB_CANCELLED"}
+    if (result["mode"] != "followup" or result["judge"] != review.FOLLOWUP_JUDGE or not result["shards"]
+        or any(s["status"] not in terminal for s in result["shards"].values())):
+        raise ValueError("The final freeze requires terminal receipts for every Qwen follow-up shard")
+    options = argparse.Namespace(
+        package=args.qwen_package, first_package=args.broad_package, first_results=args.broad_accepted.parent,
+        pool=args.first_pass, generation_job_id=review.GENERATION_JOB, preview_packet=args.initial_packet,
+        preview_selection=args.initial_packet.with_name("selection.json"), confirmed_rejections=args.confirmed_status,
+        manual_review=[args.initial_packet.with_name(f"assessment-{suffix}.jsonl") for suffix in ("a", "b")],
+        judge=review.FOLLOWUP_JUDGE, judge_config=args.qwen_config, exports=EXPANDED / "results",
+        collected=EXPANDED / "collected", run_label=[f"{name}={s['run_label']}" for name, s in result["shards"].items()],
+    )
+    request, prompts, request_hash, original_sample = review.read_locked_request(options)
+    if request.get("required_grader") != review.FOLLOWUP_JUDGE or request["mode"] != "followup":
+        raise ValueError("Expected the frozen second-stage Qwen review of broad-pass pairs")
+    proof, artifacts = review.collect_artifacts(options, request, prompts, request_hash, original_sample)
+    if proof != result or any(args.qwen_accepted.with_name(n).read_bytes() != v for n, v in artifacts.items()):
+        raise ValueError("The final Qwen review summary or dispositions differ from native replay")
+    broad, qwen = jsonl(args.broad_accepted), jsonl(args.qwen_accepted)
+    if (digest(broad.raw) != request["parent"]["accepted_sha256"] or qwen.raw != artifacts["accepted.jsonl"]
+        or request["parent"]["retained_rows"] != len(broad.rows) or len(qwen.rows) != result["dispositions"].get("retained", 0)):
+        raise ValueError("Accepted training streams disagree with their two replayed review jobs")
+    verdicts = {r.value["case_id"]: r.value["disposition"] for r in jsonl(args.qwen_accepted.with_name("verdicts.jsonl")).rows}
+    return broad, qwen, verdicts
+
+
+def residual_packet(path, pool, count, exclusions):
+    import expanded_label_review as review
+
+    cases, packet, selection = spot_selection(pool, review.GENERATION_JOB, count, "post-screen-v1", exclusions)
+    if path.read_bytes() != packet or review.read_document(path.with_name("selection.json")) != selection:
+        raise ValueError(f"{path}: residual packet differs from the predeclared rank, source, or label")
+    if count == 40 and digest(packet) != PROSPECTIVE_REVIEW_SHA:
+        raise ValueError("The prospective 40-case review differs from the packet frozen before Qwen predictions")
+    return cases
+
+
+def residual_artifacts(args, broad, qwen, dispositions):
+    import expanded_label_review as review
+
+    exclusions = [args.initial_packet, args.confirmed_status]
+    prefix = residual_packet(args.prefix_packet, broad, 40, exclusions)
+    selected = residual_packet(args.selected_packet, qwen, 24, exclusions)
+    ratings, prefix_files = review.manual_assessments(args.prefix_assessments, prefix)
+    selected_ids = {c["case_id"] for c in selected}
+    overlap = selected_ids & ratings.keys()
+    extra_ids = {r.value["case_id"] for p in args.extra_assessments for r in jsonl(p).rows}
+    if not extra_ids <= selected_ids or selected_ids - ratings.keys() - extra_ids:
+        missing = sorted(selected_ids - ratings.keys() - extra_ids)
+        raise ValueError(f"Additional ratings must cover the remaining selected cases and belong to the final 24. Missing: {missing}")
+    extras, extra_files = review.manual_assessments(args.extra_assessments, [r for r in selected if r["case_id"] in extra_ids])
+    if any(ratings[key]["category"] != extras[key]["category"] for key in ratings.keys() & extras.keys()):
+        raise ValueError("Overlapping source assessments disagree on a final residual verdict")
+    all_ratings = ratings | extras
+    definite = {key for key, r in all_ratings.items() if r["category"] == "definite"}
+    retained = {row.value["case_id"] for row in qwen.rows}
+    if (len(retained) != len(qwen.rows) or set(dispositions) != {r.value["case_id"] for r in broad.rows}
+        or retained != {key for key, status in dispositions.items() if status == "retained"}):
+        raise ValueError("The Qwen case-level dispositions do not match the broad and follow-up streams")
+    cuts = retained & definite
+    initial_lines = qwen.raw.splitlines(keepends=True)
+    accepted = b"".join(line for line, row in zip(initial_lines, qwen.rows, strict=True) if row.value["case_id"] not in cuts)
+
+    def sample_stats(rows, file):
+        counts = Counter(all_ratings[r["case_id"]]["category"] for r in rows)
+        return {"n": len(rows), "counts": {c: counts[c] for c in review.REVIEW_CATEGORIES},
+                "definite_fraction": counts["definite"] / len(rows), "packet_sha256": digest(file.read_bytes())}
+
+    grouped = {}
+    for category in review.REVIEW_CATEGORIES:
+        states = Counter(dispositions[key] for key, r in ratings.items() if r["category"] == category)
+        n = sum(states.values())
+        grouped[category] = {"reviewed": n, "retained": states["retained"], "fraction": states["retained"] / n if n else None,
+                             "dispositions": dict(sorted(states.items()))}
+    evidence = {"first_pass": args.first_pass, "broad_accepted": args.broad_accepted,
+                "broad_summary": args.broad_accepted.with_name("summary.json"), "qwen_accepted": args.qwen_accepted,
+                "qwen_summary": args.qwen_accepted.with_name("summary.json"), "original_sample": args.initial_packet,
+                "confirmed_status": args.confirmed_status, "prospective_selection": args.prefix_packet.with_name("selection.json"),
+                "residual_selection": args.selected_packet.with_name("selection.json")}
+    summary = {
+        "candidates": {"broad_retained": len(broad.rows), "qwen_retained": len(qwen.rows), "new_confirmed_removed": len(cuts),
+                       "reviewed_definite_unique": len(definite), "already_withheld_by_qwen": len(definite - cuts),
+                       "final_retained": len(qwen.rows) - len(cuts)},
+        "prospective_40": sample_stats(prefix, args.prefix_packet), "residual_24": sample_stats(selected, args.selected_packet),
+        "qwen_retention_on_prospective_40": grouped, "overlap_40_and_24": len(overlap),
+        "newly_reviewed_for_24": len(selected_ids - overlap), "accepted_sha256": digest(accepted),
+        "evidence_sha256": {key: digest(path.read_bytes()) for key, path in evidence.items()} |
+                           {"prospective_assessments": [r["sha256"] for r in prefix_files],
+                            "additional_assessments": [r["sha256"] for r in extra_files]},
+        "interpretation": "Both samples use nonclinical Codex source review of training labels. The 40 were sampled before Qwen grading. The 24 were sampled among Qwen survivors before residual exclusions. Shared cases count once when removing confirmed errors. The remaining training examples have no clinical accuracy estimate.",
+    }
+    return accepted, summary
+
+
+def residual_freeze(args):
+    accepted, summary = residual_artifacts(args, *replay_residual_gates(args))
+    encoded_summary = (json.dumps(summary, indent=2, ensure_ascii=False) + "\n").encode()
+    immutable_files(args.out, {"accepted.jsonl": accepted, "quality-summary.json": encoded_summary})
+    print(json.dumps(summary, indent=2))
+
+
 def public_labels(paths, candidates):
     by_id = {c["case_id"]: c for c in candidates}
     accepted = {}
@@ -1217,9 +1364,18 @@ def assemble(args):
     generation = None
     if args.novel_accepted:
         receipt = getattr(args, "expected_generation_receipt", PRODUCTION_GENERATION)
-        if args.out.resolve() == (ASSEMBLY / "final").resolve() and receipt.resolve() != PRODUCTION_GENERATION.resolve():
-            raise ValueError("The final augmented arm requires the reviewed full production generation")
         screened = {path: jsonl(path) for path in args.novel_accepted}
+        if args.out.resolve() == (ASSEMBLY / "final").resolve():
+            if receipt.resolve() != PRODUCTION_GENERATION.resolve() or len(screened) != 1 or args.novel_limit is not None:
+                raise ValueError("The final augmented arm requires the complete residual-reviewed production pool")
+            path, records = next(iter(screened.items()))
+            audit = path.with_name("quality-summary.json")
+            if not audit.is_file():
+                raise ValueError("Run residual-freeze before assembling the final augmented arm")
+            quality = json.loads(audit.read_bytes())
+            if (quality["accepted_sha256"] != digest(records.raw) or quality["candidates"]["final_retained"] != len(records.rows)
+                or quality["prospective_40"]["packet_sha256"] != PROSPECTIVE_REVIEW_SHA or quality["residual_24"]["n"] != 24):
+                raise ValueError("The final augmentation does not match the residual-reviewed training rows")
         generation = generation_evidence(receipt, screened, candidates)
         index = anchors()
         for case in [*held, *candidates]:
@@ -1346,6 +1502,30 @@ def main():
     generated.add_argument("--adjudications", type=Path)
     generated.add_argument("--out", type=Path, required=True)
     generated.set_defaults(run=novel)
+    review = commands.add_parser("spot-check", help="sample accepted generated pairs for a separate source-text review")
+    review.add_argument("--accepted", required=True, type=Path)
+    review.add_argument("--job-id", required=True)
+    review.add_argument("--count", type=int, default=24)
+    review.add_argument("--salt", default="", help="use a distinct deterministic sample for a later review")
+    review.add_argument("--exclude-reviewed", nargs="*", type=Path, default=[],
+                        help="earlier case-ID packets to exclude from the sampling pool")
+    review.add_argument("--out", required=True, type=Path)
+    review.set_defaults(run=spot_check)
+    residual = commands.add_parser("residual-freeze", help="replay both training-label reviews and remove confirmed residual errors")
+    residual.add_argument("--first-pass", type=Path, required=True)
+    residual.add_argument("--broad-accepted", type=Path, required=True)
+    residual.add_argument("--qwen-accepted", type=Path, required=True)
+    residual.add_argument("--initial-packet", type=Path, required=True, help="original 24 with sibling selection and ratings")
+    residual.add_argument("--confirmed-status", type=Path, required=True, help="source-confirmed medication errors")
+    residual.add_argument("--prefix-packet", type=Path, required=True, help="frozen prospective 40 with sibling selection")
+    residual.add_argument("--prefix-assessments", type=Path, nargs=2, required=True)
+    residual.add_argument("--selected-packet", type=Path, required=True, help="predeclared 24 Qwen survivors with sibling selection")
+    residual.add_argument("--extra-assessments", type=Path, nargs="*", default=[], help="cover selected cases outside the prospective 40")
+    residual.add_argument("--broad-package", type=Path, default=EXPANDED / "qa/semantic-gate/full")
+    residual.add_argument("--qwen-package", type=Path, default=EXPANDED / "qa/semantic-gate/qwen-followup")
+    residual.add_argument("--qwen-config", type=Path, default=EXPANDED / "qa/semantic-gate/qwen-medium.yaml")
+    residual.add_argument("--out", type=Path, required=True)
+    residual.set_defaults(run=residual_freeze)
     build = commands.add_parser("assemble", help="freeze original, public-mix, and optional public-plus-GLM uploads on one 585-note test set")
     build.add_argument("--lock", type=Path, default=LOCKED)
     build.add_argument("--train-accepted", type=Path, nargs="+", required=True)

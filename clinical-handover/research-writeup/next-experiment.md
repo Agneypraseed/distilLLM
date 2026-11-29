@@ -40,6 +40,8 @@ For every checkpoint, report the native GLM grade and its source-specific means,
 
 We average both GLM teacher repetitions for native scores. We designated `glm-reference-1` as the single model output for the four-arm blinded audit before inspecting either repetition's predictions. The split checks establish separation inside this experiment. Prior exposure of the pretrained models to a published dataset is unknown.
 
+The original 400 cases had already informed the choice of Qwen3.5-4B and the earlier training-size comparison. We report them as a reused benchmark. The 185 additional cases came from source groups held out during data assembly. Their inputs and references froze before the expanded training submissions. Reporting both groups preserves the distinction between performance on familiar benchmark styles and performance on the added material.
+
 ## Augmentation from reviewed examples
 
 The public mix contains 18,319 pairs. We selected 32 training examples from distinct source groups, eight from each added corpus, after checking their handovers against the notes. The revised generator preview returned 172 new pairs in addition to 32 seed copies, and 123 of the new pairs passed the local checks. Both previews were excluded from training. The production generation job `69023bfa-a972-47da-9079-9208d9bedb4f` requested 5,000 candidate pairs at a quoted $50.240620. The final training count comes from the downloaded production export after screening and cross-split deduplication. [Accepted source counts and preview yields](results/expanded-data.json)

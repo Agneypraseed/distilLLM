@@ -100,10 +100,12 @@ def save_svg(figure, path, **metadata):
     Path(path).write_text(markup + "\n", encoding="utf-8", newline="\n")
 
 
-def score_chart(results, path):
+def score_chart(results, path, *, row_labels=None):
     import matplotlib.pyplot as plt
 
-    students = [(name, results["students"][name]) for name in MODELS if name in results["students"]]
+    if row_labels is None:
+        row_labels = {name: DISPLAY.get(name, name) for name in MODELS}
+    students = [(name, results["students"][name]) for name in row_labels if name in results["students"]]
     if not students:
         return
     fig, ax = plt.subplots(figsize=(9.2, 4.3), layout="constrained")
@@ -118,7 +120,7 @@ def score_chart(results, path):
         ax.scatter(base, row, color="#ffffff", edgecolor="#495963", zorder=3, s=44, label="Base" if row == 0 else None)
         ax.scatter(tuned, row, color="#156975", zorder=3, s=48, label="Fine-tuned" if row == 0 else None)
         ax.text(104, row, f"{result['gain_pp']:+.1f} pp", color="#224551", ha="left", va="center", fontsize=10)
-    ax.set_yticks(range(len(students)), [DISPLAY.get(name, name) for name, _ in students])
+    ax.set_yticks(range(len(students)), [row_labels[name] for name, _ in students])
     ax.set(xlim=(0, 114), xticks=range(0, 101, 20), xlabel="Distil reference-based judge score (%)")
     ax.invert_yaxis()
     ax.set_title(f"Fine-tuning gains on {results['test_rows']} held-out handover notes", loc="left", fontweight="bold")

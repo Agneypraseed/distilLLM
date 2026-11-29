@@ -60,6 +60,26 @@ Distil recorded a cluster interruption after the first 4B trainer reached two ep
 
 ![Native SFT loss through two epochs for four Qwen students and the interrupted first 4B attempt](results/training-loss.svg)
 
+## What the independent source audit found
+
+Kimi scored the first teacher run and four tuned students on the same 60 notes. A strict pass requires coherent prose, all inventoried critical facts preserved, zero material unsupported claims and fully supported paragraph citations. Of the 300 model–note pairs, 41 drafts failed the app's admissibility checks and 259 received a verified source verdict. Five verdicts arrived after a fixed reminder of the existing response-format rules. The two finalists stay the same across all possible outcomes for those five cases. [Independent audit counts and native evidence](results/audit-summary.json)
+
+| Model | Adjudicated | Unusable drafts | Critical-error cases among adjudicated | Critical error or unusable | Strict passes |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| GLM 5.3 High Thinking | 44 | 16 | 6/44 | 22/60 | 31/60 |
+| Qwen3-0.6B | 56 | 4 | 33/56 | 37/60 | 13/60 |
+| Qwen3.5-0.8B | 48 | 12 | 28/48 | 40/60 | 16/60 |
+| Qwen3.5-2B | 51 | 9 | 17/51 | 26/60 | 27/60 |
+| Qwen3.5-4B | 60 | 0 | 8/60 | 8/60 | 49/60 |
+
+![Strict source-grounded passes over all 60 locked notes for each model](results/source-grounded-pass.svg)
+
+The teacher's 16 unusable drafts account for most of its disadvantage on the combined measure. On matched notes, the 4B student alone passed 22 cases, the teacher alone passed four, both passed 27 and neither passed seven. Critical omissions affected six of the 4B drafts, and two drafts contained a material unsupported claim. The grade estimates fidelity to the source note using an AI reviewer. [Errors by clinical distinction](results/critical-error-distinctions.svg) · [Errors by dataset source](results/audit-by-source.svg)
+
+### What a correct citation can still miss
+
+In one synthetic MedDeID case, the source said the clinician would use the follow-up to check **whether the night-time cough had improved** and whether the patient still needed alginate regularly. Both the teacher and the 4B student cited the right excerpt. The teacher kept both questions. The student kept the medication question and wrote that the cough would be clarified, dropping the comparison with earlier symptoms. The blinded reviewer marked that source fact as partially preserved. This is one way a readable handover with a relevant citation can still lose information the receiving clinician needs. [MedDeID data source](../../study/narrative/sources/README.md)
+
 ## The 3,000, 7,000 and 10,000-example comparison
 
 The expansion starts with 9,500 source-screened candidates from 7,361 families before label production and review. A separate holdout has 100 new families, 25 each from MedDeID, MTS Dialog, Synthea and Synthetic Hospital. Exhaustive comparisons of the expansion bank with the fresh holdout found zero exact-note, qualifying near-text or family matches across 950,000 pairs. [Expansion source certificate](../../study/narrative/scaling/source-bank.json) · [Scaling protocol](../../study/narrative/scaling/protocol.md)
@@ -70,10 +90,12 @@ GPT-OSS accepted 90 of the 100 draft references on first review and flagged four
 
 The expansion also checked an error that the general training-label reviewer often missed. A lexical screen with source rereading confirmed unsupported patient gender attribution in 30 of 192 sampled original GLM drafts. GPT-OSS had approved 26 of those 30. A narrow language check would have held nine. In a separate 48-case training and development calibration, a Kimi specialist flagged 22 of 30 confirmed positives missed by the narrow check. The adoption threshold was 24 of 30. The specialist produced no false flags on 15 resolved clear controls, with one other clear control unresolved. The expanded training uses the general review and narrow check. [Training attribution audit and calibration](../../study/narrative/scaling/attribution.md)
 
+The independent audit advanced Qwen3.5-4B and Qwen3.5-2B. Distil accepted both models' training jobs at all three sizes against the fresh 100-note test. The 3,000-example controls rerun training with the original pairs to obtain outputs on that fresh benchmark. [Comparison protocol](../../study/narrative/scaling/protocol.md)
+
 ## Separate actor-dialogue panel
 
 The same mechanical check accepted 18 of the first 20 High Thinking outputs on a separate Google AMIE actor-dialogue panel. In both remaining cases the model wrote a documented numerical rating in words, which the literal check rejected, and assigned unsupported male pronouns. The actor-dialogue panel sits outside the 200-note test and the model-selection audit. [Evidence ledger](evidence-ledger.md)
 
 ## Publication status
 
-The native teacher and student outcomes are verified. The complete blinded ranking is pending. Deployment measurements follow the data-scale comparison. Narrative judgments here measure how well a response represents the given note. Clinical use would require its own evaluation. [Evidence ledger](evidence-ledger.md) · [Figure plan](chart-plan.md)
+The initial 200-note comparison and its blinded ranking are verified. The six fresh-holdout runs are in progress. The laptop benchmark and Google AMIE transfer audit follow selection of the scaled checkpoint. [Evidence ledger](evidence-ledger.md) · [Figure plan](chart-plan.md)

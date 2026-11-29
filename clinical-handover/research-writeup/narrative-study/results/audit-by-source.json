@@ -1,0 +1,135 @@
+{
+  "audit_summary_sha256": "8752953191250e025364c0882dcb82e8e2869275931e338a052ebcd77d314375",
+  "arms": {
+    "teacher-first": {
+      "mts_dialog": {
+        "notes": 15,
+        "confirmed_critical_error": 2,
+        "unusable": 2,
+        "unresolved": 0
+      },
+      "synthetic_hospital": {
+        "notes": 15,
+        "confirmed_critical_error": 2,
+        "unusable": 1,
+        "unresolved": 0
+      },
+      "synthea_native": {
+        "notes": 15,
+        "confirmed_critical_error": 0,
+        "unusable": 11,
+        "unresolved": 0
+      },
+      "meddeid": {
+        "notes": 15,
+        "confirmed_critical_error": 2,
+        "unusable": 2,
+        "unresolved": 0
+      }
+    },
+    "Qwen3-0.6B": {
+      "mts_dialog": {
+        "notes": 15,
+        "confirmed_critical_error": 5,
+        "unusable": 1,
+        "unresolved": 0
+      },
+      "synthetic_hospital": {
+        "notes": 15,
+        "confirmed_critical_error": 10,
+        "unusable": 0,
+        "unresolved": 0
+      },
+      "synthea_native": {
+        "notes": 15,
+        "confirmed_critical_error": 8,
+        "unusable": 3,
+        "unresolved": 0
+      },
+      "meddeid": {
+        "notes": 15,
+        "confirmed_critical_error": 10,
+        "unusable": 0,
+        "unresolved": 0
+      }
+    },
+    "Qwen3.5-0.8B": {
+      "mts_dialog": {
+        "notes": 15,
+        "confirmed_critical_error": 5,
+        "unusable": 1,
+        "unresolved": 0
+      },
+      "synthetic_hospital": {
+        "notes": 15,
+        "confirmed_critical_error": 7,
+        "unusable": 3,
+        "unresolved": 0
+      },
+      "synthea_native": {
+        "notes": 15,
+        "confirmed_critical_error": 7,
+        "unusable": 6,
+        "unresolved": 0
+      },
+      "meddeid": {
+        "notes": 15,
+        "confirmed_critical_error": 9,
+        "unusable": 2,
+        "unresolved": 0
+      }
+    },
+    "Qwen3.5-2B": {
+      "mts_dialog": {
+        "notes": 15,
+        "confirmed_critical_error": 2,
+        "unusable": 0,
+        "unresolved": 0
+      },
+      "synthetic_hospital": {
+        "notes": 15,
+        "confirmed_critical_error": 5,
+        "unusable": 3,
+        "unresolved": 0
+      },
+      "synthea_native": {
+        "notes": 15,
+        "confirmed_critical_error": 6,
+        "unusable": 2,
+        "unresolved": 0
+      },
+      "meddeid": {
+        "notes": 15,
+        "confirmed_critical_error": 4,
+        "unusable": 4,
+        "unresolved": 0
+      }
+    },
+    "Qwen3.5-4B": {
+      "mts_dialog": {
+        "notes": 15,
+        "confirmed_critical_error": 1,
+        "unusable": 0,
+        "unresolved": 0
+      },
+      "synthetic_hospital": {
+        "notes": 15,
+        "confirmed_critical_error": 2,
+        "unusable": 0,
+        "unresolved": 0
+      },
+      "synthea_native": {
+        "notes": 15,
+        "confirmed_critical_error": 3,
+        "unusable": 0,
+        "unresolved": 0
+      },
+      "meddeid": {
+        "notes": 15,
+        "confirmed_critical_error": 2,
+        "unusable": 0,
+        "unresolved": 0
+      }
+    }
+  }
+}

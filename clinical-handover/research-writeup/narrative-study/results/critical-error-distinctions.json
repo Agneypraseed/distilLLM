@@ -1,0 +1,77 @@
+{
+  "audit_summary_sha256": "8752953191250e025364c0882dcb82e8e2869275931e338a052ebcd77d314375",
+  "distinctions": [
+    "presentation",
+    "negation",
+    "attribution",
+    "medication_status",
+    "uncertainty",
+    "observations",
+    "chronology",
+    "pending_or_planned",
+    "other"
+  ],
+  "arms": {
+    "teacher-first": {
+      "adjudicated_notes": 44,
+      "cases_with_error": {
+        "other": 2,
+        "uncertainty": 1,
+        "pending_or_planned": 1,
+        "attribution": 2
+      }
+    },
+    "Qwen3-0.6B": {
+      "adjudicated_notes": 56,
+      "cases_with_error": {
+        "negation": 5,
+        "presentation": 10,
+        "observations": 9,
+        "medication_status": 3,
+        "other": 5,
+        "chronology": 6,
+        "pending_or_planned": 9,
+        "attribution": 7,
+        "uncertainty": 1
+      }
+    },
+    "Qwen3.5-0.8B": {
+      "adjudicated_notes": 48,
+      "cases_with_error": {
+        "chronology": 5,
+        "presentation": 7,
+        "other": 5,
+        "observations": 5,
+        "pending_or_planned": 7,
+        "uncertainty": 3,
+        "attribution": 8,
+        "medication_status": 5,
+        "negation": 1
+      }
+    },
+    "Qwen3.5-2B": {
+      "adjudicated_notes": 51,
+      "cases_with_error": {
+        "presentation": 6,
+        "attribution": 4,
+        "chronology": 7,
+        "medication_status": 4,
+        "other": 4,
+        "pending_or_planned": 5,
+        "uncertainty": 1,
+        "negation": 1
+      }
+    },
+    "Qwen3.5-4B": {
+      "adjudicated_notes": 60,
+      "cases_with_error": {
+        "chronology": 1,
+        "presentation": 2,
+        "medication_status": 2,
+        "uncertainty": 1,
+        "pending_or_planned": 1,
+        "attribution": 1
+      }
+    }
+  }
+}

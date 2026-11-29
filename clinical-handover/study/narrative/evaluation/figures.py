@@ -34,6 +34,7 @@ SOURCE_LABELS = {
     "simsum": "SimSUM",
     "aci_bench": "ACI-Bench",
 }
+MODEL_LABELS = {"teacher-first": "GLM 5.3 High Thinking", "scale-teacher": "GLM 5.3 High Thinking"}
 ANSI_COLOR = re.compile(r"\x1b\[[0-9;]*m")
 WORKER_INTERRUPTION = re.compile(
     rb"(?m)^(?:\x1b\[[0-9;]*m)*The job cluster is preempted or failed\.(?:\x1b\[[0-9;]*m)*[ \t]*\r?(?:\n|$)"
@@ -72,9 +73,10 @@ def plot_audit(args):
     new_directory(args.out)
     with plt.rc_context(figure_settings("grounded-narrative-independent-audit")):
         fig, ax = plt.subplots(figsize=(8.4, max(3.2, .45 * len(labels) + 2)), layout="constrained")
-        ax.barh(labels, passed, color="#00756d", label="Demonstrated passes")
+        display = [MODEL_LABELS.get(name, name) for name in labels]
+        ax.barh(display, passed, color="#00756d", label="Demonstrated passes")
         if any(unresolved):
-            ax.barh(labels, unresolved, left=passed, facecolor="white", edgecolor="#684c88",
+            ax.barh(display, unresolved, left=passed, facecolor="white", edgecolor="#684c88",
                     linewidth=1.25, hatch="///", label="Unresolved grades")
         for y, (count, missing) in enumerate(zip(passed, unresolved, strict=True)):
             ax.annotate(f"{count}/{notes}" + (f"  ·  {missing} unresolved" if missing else ""),
@@ -115,7 +117,8 @@ def plot_error_slices(labels, rows, out, parent_sha):
         fig, ax = plt.subplots(figsize=(10.1, max(3.1, .49 * len(labels) + 2)), layout="constrained")
         colors = ax.imshow(values, aspect="auto", cmap="Blues", vmin=0, vmax=1)
         ax.set_xticks(range(len(DISTINCTIONS)), [word.replace("_", "\n").title() for word in DISTINCTIONS], fontsize=8.4)
-        ax.set_yticks(range(len(labels)), [f"{name} · n={count}" for name, count in zip(labels, row_counts, strict=True)])
+        ax.set_yticks(range(len(labels)), [f"{MODEL_LABELS.get(name, name)} · n={count}"
+                                         for name, count in zip(labels, row_counts, strict=True)])
         ax.tick_params(axis="both", length=0)
         for y, (count, errors) in enumerate(zip(row_counts, error_counts, strict=True)):
             for x, label in enumerate(DISTINCTIONS):
@@ -167,7 +170,7 @@ def plot_source_errors(labels, rows, out, parent_sha):
         fig, ax = plt.subplots(figsize=(8.6, max(3.1, .54 * len(labels) + 2)), layout="constrained")
         colors = ax.imshow(values, aspect="auto", cmap="Blues", vmin=0, vmax=1)
         ax.set_xticks(range(len(cohorts)), [SOURCE_LABELS.get(source, source) for source in cohorts])
-        ax.set_yticks(range(len(labels)), labels)
+        ax.set_yticks(range(len(labels)), [MODEL_LABELS.get(name, name) for name in labels])
         ax.tick_params(axis="both", length=0)
         for y, arm in enumerate(labels):
             for x, item in enumerate(metrics[arm].values()):

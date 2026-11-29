@@ -1,0 +1,26 @@
+{
+  "summary_sha256": "8752953191250e025364c0882dcb82e8e2869275931e338a052ebcd77d314375",
+  "locked_notes_per_arm": 60,
+  "arms": {
+    "teacher-first": {
+      "passed": 31,
+      "unresolved": 0
+    },
+    "Qwen3-0.6B": {
+      "passed": 13,
+      "unresolved": 0
+    },
+    "Qwen3.5-0.8B": {
+      "passed": 16,
+      "unresolved": 0
+    },
+    "Qwen3.5-2B": {
+      "passed": 27,
+      "unresolved": 0
+    },
+    "Qwen3.5-4B": {
+      "passed": 49,
+      "unresolved": 0
+    }
+  }
+}

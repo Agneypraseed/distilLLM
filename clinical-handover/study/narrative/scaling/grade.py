@@ -16,10 +16,15 @@ TEACHER_SHA = "243538e62c806cf1c55a7bcd6a56b1bded90afc02084c01cc9d05a83ecda4abf"
 LOCK_SHA = "6f8f42cc620d35722560671270c01cce0e75a76c150273bf5b271204927d0812"
 FACTS_SHA = "c801cb4127b6ab3d2bce8b5f92cd41bcfdf97f0f1c74716aa7d7c3cb5df4aff9"
 TEST_SHA = "1b825577c3a068e3d29c2dc631a695511c665fca7111fa28076ab591c8a891d7"
+BASE_GRADE_SHA = "e7b717d1526b2daa83b32f5d4d0b6663c05d764d79eb466ee386a7850bb4bcd8"
+FORMAT_GRADE_SHA = "66fa1c63ba50b1299366203ce015fe87a24706b2dba16256623d80784e1d94cb"
+MIN_ORIGINAL_ATTEMPTS = 5
 FAILURE = {"JOB_FAILED", "JOB_FAILURE", "JOB_CANCELED", "JOB_CANCELLED"}
 
 
 def context(run):
+    if (ev.digest(blind.GRADE_TASK), ev.digest(blind.CITATION_FORMAT_TASK)) != (BASE_GRADE_SHA, FORMAT_GRADE_SHA):
+        raise ValueError("The fixed clinical rubric or consistency reminder changed")
     scale = run / "scaling"
     measured = scale / "measured/native.json"
     result = ev.read_json(measured)
@@ -98,31 +103,45 @@ def packet(run, args, records, measured_sha, size, *, create):
     return root, plan, binding
 
 
-def round_datasets(root, number, prompts, binding):
+def round_datasets(root, number, prompts, binding, format_cases):
     directory = root / f"round-{number:02d}"
-    ids = sorted(prompts)
     size = binding["shard_size"]
-    plan = {f"scale-grade-r{number:02d}-s{1 + start // size:02d}": ids[start:start + size] for start in range(0, len(ids), size)}
+    plan, tasks = {}, {}
+    for keys, task in ((set(prompts) - set(format_cases), blind.GRADE_TASK), (set(format_cases), blind.CITATION_FORMAT_TASK)):
+        ids = sorted(keys)
+        for start in range(0, len(ids), size):
+            name = f"scale-grade-r{number:02d}-s{len(plan) + 1:02d}"
+            plan[name] = ids[start:start + size]
+            tasks[name] = task
+    stamp = {"round": number, "plan_sha256": binding["plan_sha256"], "shards": plan}
+    if format_cases:
+        evidence = data.encoded(format_cases[key] for key in sorted(format_cases))
+        stamp.update(rubrics={name:ev.digest(task) for name, task in tasks.items()},
+                     format_version=blind.CITATION_FORMAT_VERSION, private_format_eligibility_sha256=ev.digest(evidence))
     if not directory.exists():
         with TemporaryDirectory(dir=root) as temp:
             stage = Path(temp) / "round"
             for name, keys in plan.items():
-                blind.save_bundle(stage / name, REVIEWER, blind.GRADE_TASK, {k:prompts[k] for k in keys})
+                blind.save_bundle(stage / name, REVIEWER, tasks[name], {k:prompts[k] for k in keys})
                 notice(stage / name / "dataset")
-            ev.write_json(stage / "round.json", {"round": number, "plan_sha256": binding["plan_sha256"], "shards": plan})
+            if format_cases:
+                data.write_locked(stage / "private-format-eligibility.jsonl", evidence)
+            ev.write_json(stage / "round.json", stamp)
             commit_directory(stage, directory)
-    if ev.read_json(directory / "round.json") != {"round": number, "plan_sha256": binding["plan_sha256"], "shards": plan}:
+    if ev.read_json(directory / "round.json") != stamp:
         raise ValueError("Round no longer contains the complete pending mask")
+    if format_cases and (directory / "private-format-eligibility.jsonl").read_bytes() != evidence:
+        raise ValueError("Consistency remedy no longer matches the original returned attempts")
     for name, keys in plan.items():
         bundle = directory / name / "dataset"
         descriptor = ev.read_json(bundle / "job_description.json")
-        if (descriptor["task_description"] != blind.GRADE_TASK or descriptor.get("synthetic_data_generation_instructions") != ATTRIBUTION or
+        if (descriptor["task_description"] != tasks[name] or descriptor.get("synthetic_data_generation_instructions") != ATTRIBUTION or
                 ev.config_fields(bundle / "config.yaml", "base", ["teacher_model_name"])["teacher_model_name"] != REVIEWER):
             raise ValueError(f"{name}: independent rubric, source notice or reviewer changed")
         expected = [[("user", ev.compact(prompts[k])), ("assistant", ev.compact(blind.PLACEHOLDER))] for k in keys]
         if [ev.messages(r, "messages") for r in ev.read_rows(bundle / "test.jsonl")] != expected:
             raise ValueError(f"{name}: reviewer input differs from the frozen original pairs")
-    return directory, plan
+    return directory, plan, tasks
 
 
 def failed(run, name, dataset):
@@ -142,44 +161,106 @@ def grade(run, action, size):
     args, records, measured_sha = context(run)
     root, plan, binding = packet(run, args, records, measured_sha, size, create=action == "pack")
     remaining = dict(plan["prompts"])
-    paths, receipts = [], []
+    paths, receipts, format_exports = [], [], []
+    original_counts, last_error, attempts = Counter(), {}, {}
+    reminded, late = {}, {}
     number = 1
     while remaining:
-        directory, shards = round_datasets(root, number, remaining, binding)
-        public_status = {"round": number, "locked_pairs": len(plan["cases"]), "requested_this_round": len(remaining),
+        qualified = {}
+        for key in remaining:
+            if key not in reminded and original_counts[key] >= MIN_ORIGINAL_ATTEMPTS and last_error.get(key) == blind.CITATION_CONSISTENCY_ERROR:
+                row = plan["cases"][key]
+                qualified[key] = {"review_id":key, "case_id":row["case_id"], "arm":row["arm"], "note_sha256":row["note_sha256"],
+                                  "candidate_sha256":row["candidate_sha256"], "verified_original_appearances":original_counts[key],
+                                  "latest_validation_error":last_error[key], "attempts":list(attempts[key])}
+        eligible = {} if reminded else qualified
+        late = qualified if reminded else {}
+        outstanding = {key:prompt for key, prompt in remaining.items() if key not in reminded and key not in late}
+        if not outstanding:
+            break
+        directory, shards, tasks = round_datasets(root, number, outstanding, binding, eligible)
+        for key in eligible:
+            reminded[key] = {**eligible[key], "round":number, "status":"awaiting"}
+        public_status = {"round": number, "locked_pairs": len(plan["cases"]), "requested_this_round": len(outstanding),
                          "immutable_plan_sha256": binding["plan_sha256"], "quality_dir": str(directory), "jobs": list(shards)}
+        if eligible or reminded:
+            public_status.update(consistency_reminders_this_round=len(eligible), held_unresolved=len(remaining)-len(outstanding))
         if action == "pack":
             return public_status
         awaiting = []
         for name, keys in shards.items():
             dataset = directory / name / "dataset"
+            reminder = tasks[name] == blind.CITATION_FORMAT_TASK
+            mode = blind.CITATION_FORMAT_VERSION if reminder else blind.GRADE_TRANSPORT_VERSION
             if not (run / "downloads" / name / "export-manifest.json").exists():
                 failure = failed(run, name, dataset)
                 if failure is None:
                     awaiting.append(name)
                 else:
-                    receipts.append(failure)
+                    receipts.append({**failure, "mode":mode, "rubric_sha256":ev.digest(tasks[name])})
+                    for key in keys:
+                        last_error[key] = None
+                        if reminder:
+                            reminded[key].update(status="unresolved", job_id=failure["job_id"], diagnostic=failure["terminal"])
                 continue
             path, proof = export(run, name, dataset)
             subset = {k:remaining[k] for k in keys}
-            valid, errors = blind.native_reviews([path], subset, blind.GRADE_TASK, lambda k,v:blind.check_grade(subset[k], v))
+            appeared = Counter()
+            valid, errors = blind.native_reviews([path], subset, blind.GRADE_TASK, lambda k,v:blind.check_grade(subset[k], v),
+                                                format_exports=[path] if reminder else [], attempt_counts=appeared)
             paths.append(path)
-            receipts.append({**proof, "valid":len(valid), "unresolved":len(keys)-len(valid), "invalid_reasons":dict(Counter(errors.values()))})
+            if reminder:
+                format_exports.append(path)
+            else:
+                original_counts.update(appeared)
+            receipts.append({**proof, "mode":mode, "rubric_sha256":ev.digest(tasks[name]), "valid":len(valid),
+                             "unresolved":len(keys)-len(valid), "invalid_reasons":dict(Counter(errors.values()))})
+            for key in keys:
+                if reminder:
+                    reminded[key].update(job_id=proof["job_id"], predictions_sha256=proof["predictions_sha256"],
+                                         status="accepted" if key in valid else "unresolved",
+                                         diagnostic=None if key in valid else errors.get(key, "missing exported verdict"))
+                elif key not in valid:
+                    last_error[key] = errors.get(key)
+                    attempts.setdefault(key, []).append({"round":number, "job_id":proof["job_id"], "predictions_sha256":proof["predictions_sha256"],
+                                                        "returned":bool(appeared[key]), "diagnostic":last_error[key]})
             for k in valid:
                 del remaining[k]
         if awaiting:
             return {**public_status, "awaiting": awaiting}
         number += 1
-    args.export = paths
+    if reminded:
+        evidence_path = root / "private-format-outcomes.jsonl"
+        data.write_locked(evidence_path, data.encoded(reminded[key] for key in sorted(reminded)))
+    if late:
+        late_path = root / "private-late-format-holds.jsonl"
+        data.write_locked(late_path, data.encoded(late[key] for key in sorted(late)))
+    recovery = {"original_rubric_sha256":BASE_GRADE_SHA, "reminder_rubric_sha256":FORMAT_GRADE_SHA,
+                "min_verified_original_appearances":MIN_ORIGINAL_ATTEMPTS, "pairs_sent_reminder":len(reminded),
+                "accepted_after_reminder":sum(row["status"] == "accepted" for row in reminded.values()),
+                "unresolved_after_reminder":sum(row["status"] == "unresolved" for row in reminded.values()),
+                "newly_qualified_after_reminder_round":len(late), "private_late_holds_sha256":ev.file_sha(late_path) if late else None,
+                "private_outcomes_sha256":ev.file_sha(evidence_path) if reminded else None}
+    if remaining:
+        if set(remaining) != set(late) | {key for key,row in reminded.items() if row["status"] == "unresolved"}:
+            raise ValueError("A pending case lacks an active retry or a documented final format failure")
+        status = {"status":"review_required", "locked_pairs":420, "requested_grades":len(plan["prompts"]),
+                  "verified_grades":len(plan["prompts"])-len(remaining), "format_recovery":recovery}
+        data.write_locked(root / "format-reminder-review-required.json", json_bytes(status))
+        return status
+    args.export = [path for path in paths if path not in format_exports]
+    args.format_export = format_exports
     with TemporaryDirectory(dir=root) as temp:
         args.out = Path(temp) / "final"
         blind.aggregate(args)
         result = ev.read_json(args.out / "audit-summary.json")
         if result["valid_grades"] != len(plan["prompts"]) or any(item["notes"] != 60 or item["unresolved"] for item in result["arms"].values()):
             raise ValueError("The final audit has an unverified source/candidate verdict")
+        if reminded and result["citation_format_reminder"]["usable"] != recovery["accepted_after_reminder"]:
+            raise ValueError("The shared grader and per-shard source ledger disagree on recovered verdicts")
         # The shared aggregator's architecture-only ranking belongs to the earlier four-student study.
         result.pop("student_selection")
-        result.update(native_measurement_sha256=measured_sha, grade_rounds=number-1, grade_jobs=receipts,
+        result.update(native_measurement_sha256=measured_sha, grade_rounds=number-1, grade_jobs=receipts, format_recovery=recovery,
                       selection_method="scaling/results.py rank on the six matched trials")
         ev.write_json(args.out / "audit-summary.json", result)
         final = root / "final"

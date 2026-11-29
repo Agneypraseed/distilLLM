@@ -1,0 +1,288 @@
+{
+  "measure_summary_sha256": "25ea17ec2f89042c79e500e0594ccb995b7e44b3c853b515001b7c888471afb4",
+  "references_sha256": "59d6f01dc1b600ea08ca97058c044d0d8b9ab31f82de420cd5e8a795253a9a9a",
+  "test_notes": 200,
+  "metric": "llm-as-a-judge",
+  "students": {
+    "Qwen3-0.6B": {
+      "job_id": "6c03b905-c694-4cbf-8afd-5f38d9cea69a",
+      "score": 0.7617,
+      "sha256": {
+        "metrics.json": "1e3d7bb266759ddca9056589140c529a7fb37834de68e7e909ba7a49eb478a7b",
+        "predictions.jsonl": "993b257bfe67f99daf2d88c6a7f5e44ecc5056fcf28efa9d0a96727c9ce9c912",
+        "config.yaml": "5c2a1cc52ea720b8a3611b41c58ee562bdf1bca877fe70c3a67a671103489e15"
+      },
+      "teacher_model_name": "zai.glm-5.3-high-thinking",
+      "student_model_name": "Qwen3-0.6B",
+      "llm_as_a_judge_model_name": "zai.glm-5.3-low-thinking",
+      "base_aggregate": 0.24715,
+      "training_configuration": {
+        "num_train_epochs": 2,
+        "per_device_train_batch_size": 1,
+        "gradient_accumulation_steps": 16,
+        "learning_rate": 0.0002
+      },
+      "submission_proof": {
+        "quoted_usd": 0.3997844,
+        "created_at": "2026-11-29T14:16:54.655087Z",
+        "request_sha256": "b82c7fa82eee2be2a14ab03a3590dd66e7a8dec915edc7279f56c76d238efb6a",
+        "job_sha256": "09249cee526345ccec43ae0c9245fb198df4d32e3b5b3b18f5d420843e37e541",
+        "quote_sha256": "f1b836331a5a7491fde69624fb9576ea68ec92eee028284ce930e18328a008c0",
+        "requested_config_sha256": "65eabec44ae7cea817cdec2bf07f97fd06a9183ca6ed630a8e977631b8e0dd68"
+      },
+      "mechanical_counts": {
+        "has_export_row": 200,
+        "returned": 200,
+        "json_object": 199,
+        "paragraph_schema": 198,
+        "plain_prose": 198,
+        "citations_in_range": 195,
+        "unique_citations_per_paragraph": 198,
+        "numeric_literals_in_citations": 188,
+        "app_renderable_one_pass": 187,
+        "app_renderable_with_relationship_review": 187,
+        "app_review_paragraphs": 0,
+        "admissible": 187
+      },
+      "gain_percentage_points": 51.455000000000005,
+      "gap_to_teacher_percentage_points": 19.779999999999998,
+      "gap_to_first_teacher_percentage_points": 19.519999999999992
+    },
+    "Qwen3.5-0.8B": {
+      "job_id": "755dfcc6-5a09-43be-ac2e-3188e8efad12",
+      "score": 0.72645,
+      "sha256": {
+        "metrics.json": "3e57d30f16822f33af6a370751318fc886397aad9b5a0d024317afea6f2a6660",
+        "predictions.jsonl": "694725bf9b7351ec0177e49b26d39e8be5d45b6d239abde1fdee76e136cf737f",
+        "config.yaml": "22a3845ce78fe1f15756593eea4a37af5518424b0a451410added8cf401f6f28"
+      },
+      "teacher_model_name": "zai.glm-5.3-high-thinking",
+      "student_model_name": "Qwen3.5-0.8B",
+      "llm_as_a_judge_model_name": "zai.glm-5.3-low-thinking",
+      "base_aggregate": 0.0064,
+      "training_configuration": {
+        "num_train_epochs": 2,
+        "per_device_train_batch_size": 1,
+        "gradient_accumulation_steps": 16,
+        "learning_rate": 0.0002
+      },
+      "submission_proof": {
+        "quoted_usd": 0.3997844,
+        "created_at": "2026-11-29T14:16:54.204780Z",
+        "request_sha256": "8813caabe1ff53e147de6b71eecada007e99354786491e0435ebe0b2d90d282b",
+        "job_sha256": "18ad572cdc71ebf016307b6c4be75fa87eecda179d3619dc6f5b44c0f8a6953d",
+        "quote_sha256": "f1b836331a5a7491fde69624fb9576ea68ec92eee028284ce930e18328a008c0",
+        "requested_config_sha256": "72b3b5ccf9360b0db17c9b234d427a2f88e6427c36e15b4a4f8e2d909797bfb7"
+      },
+      "mechanical_counts": {
+        "has_export_row": 200,
+        "returned": 200,
+        "json_object": 197,
+        "paragraph_schema": 191,
+        "plain_prose": 190,
+        "citations_in_range": 188,
+        "unique_citations_per_paragraph": 191,
+        "numeric_literals_in_citations": 170,
+        "app_renderable_one_pass": 170,
+        "app_renderable_with_relationship_review": 170,
+        "app_review_paragraphs": 0,
+        "admissible": 170
+      },
+      "gain_percentage_points": 72.00500000000001,
+      "gap_to_teacher_percentage_points": 23.305,
+      "gap_to_first_teacher_percentage_points": 23.044999999999995
+    },
+    "Qwen3.5-2B": {
+      "job_id": "75d574ac-a8ae-4a6d-b3e2-5e0767deca5f",
+      "score": 0.82635,
+      "sha256": {
+        "metrics.json": "bd1b473f15db15f0544f7971339b5e73c74a7d846cf2a93dc6733287559d138c",
+        "predictions.jsonl": "37d314311c8affd637f35d8de6b6b0a676ee781fa86e952613da262556080980",
+        "config.yaml": "050c0144430b9a44d5c6e0431e64f5bf1efacc5a5ce9d47bca88f3b3e428ac66"
+      },
+      "teacher_model_name": "zai.glm-5.3-high-thinking",
+      "student_model_name": "Qwen3.5-2B",
+      "llm_as_a_judge_model_name": "zai.glm-5.3-low-thinking",
+      "base_aggregate": 0.121325,
+      "training_configuration": {
+        "num_train_epochs": 2,
+        "per_device_train_batch_size": 1,
+        "gradient_accumulation_steps": 16,
+        "learning_rate": 0.0002
+      },
+      "submission_proof": {
+        "quoted_usd": 0.999461,
+        "created_at": "2026-11-29T14:16:54.502121Z",
+        "request_sha256": "a0d04909a30058840d61e50b94b9401c3a7aa057ac13324eac3469eeaeeaa2d7",
+        "job_sha256": "9dada639c42b2b69d00bacc20874f1d223c31dc921694ab8d657bef0212231c0",
+        "quote_sha256": "a62f67ea931c43f82f84b538b369f8733c7f3e2719a22cc57d268f28a34db628",
+        "requested_config_sha256": "379e2ede3890e2880ec4e1907bb9f8b0aa79dd58945aa62bef3432cc96b17a62"
+      },
+      "mechanical_counts": {
+        "has_export_row": 200,
+        "returned": 200,
+        "json_object": 199,
+        "paragraph_schema": 195,
+        "plain_prose": 195,
+        "citations_in_range": 194,
+        "unique_citations_per_paragraph": 195,
+        "numeric_literals_in_citations": 175,
+        "app_renderable_one_pass": 175,
+        "app_renderable_with_relationship_review": 175,
+        "app_review_paragraphs": 0,
+        "admissible": 175
+      },
+      "gain_percentage_points": 70.5025,
+      "gap_to_teacher_percentage_points": 13.315,
+      "gap_to_first_teacher_percentage_points": 13.054999999999994
+    },
+    "Qwen3.5-4B": {
+      "job_id": "f3d58f90-b8a9-41af-99ad-1ebb5da6911d",
+      "score": 0.95695,
+      "sha256": {
+        "metrics.json": "c55dc01a1a973057cab99f2365363d5d146d45f6b0d8c4e3497f9ab62a4461a5",
+        "predictions.jsonl": "f65dd74bcc85b4477c5e76f74e88efa3c90ed4b1637ae64cb200fdbcf5820c8b",
+        "config.yaml": "bfdc03bfef2aa9c481434a3563b2525f3f0352ea78ee8fc6ce198571f175eb3a"
+      },
+      "teacher_model_name": "zai.glm-5.3-high-thinking",
+      "student_model_name": "Qwen3.5-4B",
+      "llm_as_a_judge_model_name": "zai.glm-5.3-low-thinking",
+      "base_aggregate": 0.5571,
+      "training_configuration": {
+        "num_train_epochs": 2,
+        "per_device_train_batch_size": 1,
+        "gradient_accumulation_steps": 16,
+        "learning_rate": 0.0002
+      },
+      "submission_proof": {
+        "quoted_usd": 0.999461,
+        "created_at": "2026-11-29T14:16:53.939515Z",
+        "request_sha256": "f64c69ae72abe43e94350580df80c33712d1d54f6b2ede7da3f68d1ff1100749",
+        "job_sha256": "245c717057b7d64172cbc83f75b75b6375492fa47d075e14f126fd882ffe5c97",
+        "quote_sha256": "a62f67ea931c43f82f84b538b369f8733c7f3e2719a22cc57d268f28a34db628",
+        "requested_config_sha256": "746c607c1a33142cda11f62a42be4df4a258b6daac4949312a006edae81f316e"
+      },
+      "mechanical_counts": {
+        "has_export_row": 200,
+        "returned": 200,
+        "json_object": 200,
+        "paragraph_schema": 200,
+        "plain_prose": 200,
+        "citations_in_range": 200,
+        "unique_citations_per_paragraph": 200,
+        "numeric_literals_in_citations": 198,
+        "app_renderable_one_pass": 198,
+        "app_renderable_with_relationship_review": 198,
+        "app_review_paragraphs": 0,
+        "admissible": 198
+      },
+      "gain_percentage_points": 39.98499999999999,
+      "gap_to_teacher_percentage_points": 0.2550000000000052,
+      "gap_to_first_teacher_percentage_points": -0.004999999999999449
+    }
+  },
+  "teachers": {
+    "teacher-first": {
+      "job_id": "421bc894-71a3-4937-86dc-4dcee14a2d8e",
+      "score": 0.9569,
+      "sha256": {
+        "metrics.json": "e71026e8f034880bd8c2e1c55a115fa07774e718c95664bd37fe53b3b5aa2936",
+        "predictions.jsonl": "a0785417c0474ae146c160e5bf762bf4ba8b581f47c7b733dcb7093c8edbdaa0",
+        "config.yaml": "746c607c1a33142cda11f62a42be4df4a258b6daac4949312a006edae81f316e"
+      },
+      "teacher_model_name": "zai.glm-5.3-high-thinking",
+      "student_model_name": "Qwen3.5-4B",
+      "llm_as_a_judge_model_name": "zai.glm-5.3-low-thinking"
+    },
+    "teacher-repeat": {
+      "job_id": "82438442-b197-486a-be22-7a51e5c5423c",
+      "score": 0.9621,
+      "sha256": {
+        "metrics.json": "584da672995c52bf0f1eadb09b77b1214ced7fabe0067583cb5a33942175ebeb",
+        "predictions.jsonl": "9d3b0154b68bec7cec0fa092340598bcff7870b77bb3a504ae1b54a456c425b0",
+        "config.yaml": "746c607c1a33142cda11f62a42be4df4a258b6daac4949312a006edae81f316e"
+      },
+      "teacher_model_name": "zai.glm-5.3-high-thinking",
+      "student_model_name": "Qwen3.5-4B",
+      "llm_as_a_judge_model_name": "zai.glm-5.3-low-thinking"
+    }
+  },
+  "teacher_mean": 0.9595,
+  "teacher_observed_range": [
+    0.9569,
+    0.9621
+  ],
+  "paired_output_comparisons": [
+    {
+      "left": "teacher-first",
+      "right": "teacher-repeat",
+      "locked_case_count": 200,
+      "matched_score_count": 200,
+      "dropped_from_pairing": 0,
+      "matched_returned_outputs": 200,
+      "identical_output_bytes": 0,
+      "right_minus_left": 0.0052,
+      "right_higher": 41,
+      "left_higher": 49,
+      "tied": 110
+    },
+    {
+      "left": "teacher-first",
+      "right": "Qwen3-0.6B",
+      "locked_case_count": 200,
+      "matched_score_count": 200,
+      "dropped_from_pairing": 0,
+      "matched_returned_outputs": 200,
+      "identical_output_bytes": 0,
+      "right_minus_left": -0.19519999999999998,
+      "right_higher": 21,
+      "left_higher": 150,
+      "tied": 29
+    },
+    {
+      "left": "teacher-first",
+      "right": "Qwen3.5-0.8B",
+      "locked_case_count": 200,
+      "matched_score_count": 200,
+      "dropped_from_pairing": 0,
+      "matched_returned_outputs": 200,
+      "identical_output_bytes": 0,
+      "right_minus_left": -0.23045000000000002,
+      "right_higher": 11,
+      "left_higher": 160,
+      "tied": 29
+    },
+    {
+      "left": "teacher-first",
+      "right": "Qwen3.5-2B",
+      "locked_case_count": 200,
+      "matched_score_count": 200,
+      "dropped_from_pairing": 0,
+      "matched_returned_outputs": 200,
+      "identical_output_bytes": 0,
+      "right_minus_left": -0.13055,
+      "right_higher": 25,
+      "left_higher": 128,
+      "tied": 47
+    },
+    {
+      "left": "teacher-first",
+      "right": "Qwen3.5-4B",
+      "locked_case_count": 200,
+      "matched_score_count": 200,
+      "dropped_from_pairing": 0,
+      "matched_returned_outputs": 200,
+      "identical_output_bytes": 0,
+      "right_minus_left": 4.9999999999995605e-05,
+      "right_higher": 44,
+      "left_higher": 72,
+      "tied": 84
+    }
+  ],
+  "shared_training": {
+    "dataset_id": "ac295f86-533a-491e-bb4b-4f10820c5c5a",
+    "approved_training_rows": 3000,
+    "training_file_sha256": "2cb0b10e32033c4aedf2afb2dd2b4217ee2b7e9033aae742bd8c7eef14ab4d76",
+    "composition_certificate_sha256": "46c4d02e55cbc6d2a8dc640013dd0270be21994bd6469f6fd7232b8629ca109c"
+  }
+}

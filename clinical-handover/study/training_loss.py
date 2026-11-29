@@ -36,8 +36,8 @@ def numeric(value):
     return type(value) in (float, int) and isfinite(value)
 
 
-def extract(path, job_id, *, include_timing=False):
-    raw = path.read_bytes()
+def extract(path, job_id, *, include_timing=False, source_bytes=None, allow_incomplete=False):
+    raw = path.read_bytes() if source_bytes is None else source_bytes
     points = {}
     summaries = set()
     timings = set()
@@ -60,18 +60,19 @@ def extract(path, job_id, *, include_timing=False):
             summaries.add((epoch, entry["train_loss"]))
             if include_timing and all(numeric(entry.get(key)) and entry[key] > 0 for key in timing_fields):
                 timings.add(tuple(entry[key] for key in timing_fields))
-    if not points or len(summaries) != 1:
+    if len(summaries) > 1 or (not allow_incomplete and (not points or not summaries)) or (summaries and not points):
         raise ValueError(f"{path}: expected logged training points and one consistent run summary")
-    end_epoch, mean_loss = summaries.pop()
-    if not 0 < min(points) <= max(points) <= end_epoch:
+    end_epoch, mean_loss = summaries.pop() if summaries else (None, None)
+    first, last = (min(points), max(points)) if points else (None, None)
+    if points and (first <= 0 or (end_epoch is not None and last > end_epoch)):
         raise ValueError(f"{path}: logged points exceed the recorded training span")
     result = {
         "run_id": job_id,
         "raw_log_sha256": sha256(raw).hexdigest(),
         "unique_points": len(points),
         "replayed_numeric_records": numeric_records - len(points),
-        "first_logged_epoch": min(points),
-        "last_logged_epoch": max(points),
+        "first_logged_epoch": first,
+        "last_logged_epoch": last,
         "completed_epoch": end_epoch,
         "whole_run_train_loss": mean_loss,
         "points": sorted(points.items()),

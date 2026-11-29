@@ -6,13 +6,14 @@ from collections import Counter, defaultdict
 from math import isclose, isfinite
 from pathlib import Path
 import re
+from types import SimpleNamespace
 from uuid import UUID
 
 import matplotlib
 
 from blind import DISTINCTIONS
 from evaluate import (
-    DISTIL_METRICS, RANKED_STUDENTS, admissible, compact, config_fields, file_sha, load_cases, messages,
+    DISTIL_METRICS, RANKED_STUDENTS, admissible, compact, config_fields, digest, file_sha, load_cases, messages,
     new_directory, open_lock, parse_assignments, predictions, read_json, read_rows, strict_object, structural,
     user_message, verify_inputs, write_json,
 )
@@ -34,6 +35,9 @@ SOURCE_LABELS = {
     "aci_bench": "ACI-Bench",
 }
 ANSI_COLOR = re.compile(r"\x1b\[[0-9;]*m")
+WORKER_INTERRUPTION = re.compile(
+    rb"(?m)^(?:\x1b\[[0-9;]*m)*The job cluster is preempted or failed\.(?:\x1b\[[0-9;]*m)*[ \t]*\r?(?:\n|$)"
+)
 LABEL_BUILD = re.compile(r"Building labels for train dataset:\s*100%[^\r\n]*?\|\s*([0-9,]+)/([0-9,]+)", re.I)
 ROW_OBSERVATIONS = {
     "explicit_post_tokenization_training_rows": re.compile(
@@ -223,13 +227,9 @@ def plot_composition(args):
     if (len(selected) != summary["student_training_rows"] or
         counts["Training upload"] != summary["training_by_source"] or exposures != summary["training_by_prior_exposure"]):
         raise ValueError("reconstructed training sources or prior exposures differ from the frozen summary")
-    cohorts = sorted(set.union(*(set(value) for value in counts.values())),
-                     key=lambda name: (list(SOURCE_LABELS).index(name) if name in SOURCE_LABELS else len(SOURCE_LABELS), name))
-    if len(cohorts) > len(COLORS):
-        raise ValueError("the figure palette does not cover every dataset source")
     totals = {name: sum(group.values()) for name, group in counts.items()}
     new_directory(args.out)
-    write_json(args.out / "dataset-composition.json", {
+    evidence = {
         "dataset_id": str(UUID(root["id"])), "uploaded_sha256": upload, "cohort_summary_sha256": file_sha(summary_path),
         "upload_receipt_sha256": file_sha(args.root_receipt), "uploaded_files_receipt_sha256": file_sha(args.input_receipt),
         "provider_roundtrip_manifest_sha256": file_sha(roundtrip_path),
@@ -238,12 +238,26 @@ def plot_composition(args):
         "training_by_prior_exposure": dict(sorted(exposures.items())),
         "groups": {label: {"notes": totals[label], "source_counts": dict(sorted(group.items()))}
                    for label, group in counts.items()},
-    })
+    }
+    write_json(args.out / "dataset-composition.json", evidence)
+    render_composition(evidence, args.out / "dataset-composition.svg")
+
+
+def render_composition(evidence, svg):
+    groups = evidence["groups"]
+    counts = {name: group["source_counts"] for name, group in groups.items()}
+    totals = {name: group["notes"] for name, group in groups.items()}
+    if not groups or any(sum(group.values()) != totals[name] or totals[name] < 1 for name, group in counts.items()):
+        raise ValueError("invalid composition denominators")
+    observed = set().union(*(set(value) for value in counts.values()))
+    cohorts = [source for source in SOURCE_LABELS if source in observed]
+    if set(cohorts) != observed:
+        raise ValueError("one or more sources lack a composition figure label")
     with plt.rc_context(figure_settings("grounded-narrative-dataset-composition")):
         fig, ax = plt.subplots(figsize=(8.4, 3.8), layout="constrained")
         offsets = [0.] * len(counts)
         for source, color in zip(cohorts, COLORS, strict=False):
-            values = [group[source] for group in counts.values()]
+            values = [group.get(source, 0) for group in counts.values()]
             widths = [100 * value / total for value, total in zip(values, totals.values(), strict=True)]
             ax.barh(range(len(counts)), widths, left=offsets, color=color, height=.56,
                     label=SOURCE_LABELS.get(source, source))
@@ -258,7 +272,7 @@ def plot_composition(args):
         ax.set_xticks((0, 25, 50, 75, 100), labels=("0%", "25%", "50%", "75%", "100%"))
         ax.grid(axis="x", color="white", alpha=.35)
         ax.legend(loc="upper center", bbox_to_anchor=(.5, -.2), ncol=min(3, len(cohorts)), frameon=False)
-        save_svg(fig, args.out / "dataset-composition.svg", Title=ax.get_title(),
+        save_svg(fig, svg, Title=ax.get_title(),
                  Description="Each bar shows a source mix and counts. The 60-note audit is part of the held-out test.")
         plt.close(fig)
 
@@ -474,16 +488,24 @@ def plot_native(args):
         row["gap_to_teacher_percentage_points"] = 100 * (teacher_mean - row["score"])
         if "teacher-first" in teachers:
             row["gap_to_first_teacher_percentage_points"] = 100 * (teachers["teacher-first"]["score"] - row["score"])
-    write_json(args.out / "native-scores.json", {
+    evidence = {
         "measure_summary_sha256": file_sha(args.summary), "references_sha256": summary["references_sha256"],
         "test_notes": notes, "metric": metric, "students": results, "teachers": teachers,
         "teacher_mean": teacher_mean, "teacher_observed_range": [min(observed), max(observed)],
         "paired_output_comparisons": summary["paired"], "shared_training": shared_training,
-    })
+    }
+    write_json(args.out / "native-scores.json", evidence)
+    render_native(evidence, args.out / "native-scores.svg")
+
+
+def render_native(evidence, svg):
+    minimum, maximum = evidence["teacher_observed_range"]
+    teacher_mean = evidence["teacher_mean"]
+    results, notes, metric = evidence["students"], evidence["test_notes"], evidence["metric"]
     with plt.rc_context(figure_settings("grounded-narrative-native-scores")):
         fig, ax = plt.subplots(figsize=(8.5, 4.2), layout="constrained")
-        if min(observed) != max(observed):
-            ax.axvspan(100 * min(observed), 100 * max(observed), color="#e9e5ec")
+        if minimum != maximum:
+            ax.axvspan(100 * minimum, 100 * maximum, color="#e9e5ec")
         ax.axvline(100 * teacher_mean, ls="--", color="#62516e", label="Teacher reference")
         for index, (model, row) in enumerate(results.items()):
             base, tuned = 100 * row["base_aggregate"], 100 * row["score"]
@@ -499,7 +521,7 @@ def plot_native(args):
         ax.grid(axis="x", color="#e2e8e8")
         ax.set_axisbelow(True)
         ax.legend(loc="upper left", bbox_to_anchor=(0, -.17), ncol=3, frameon=False)
-        save_svg(fig, args.out / "native-scores.svg", Title=ax.get_title(),
+        save_svg(fig, svg, Title=ax.get_title(),
                  Description="Base points are provider aggregates; tuned and teacher points match private per-note exports.")
         plt.close(fig)
 
@@ -549,43 +571,105 @@ def plot_loss(args):
         if label in runs or job in ids:
             raise ValueError("training logs must designate distinct labels and job IDs")
         worker = Path(path)
-        runs[label] = extract(worker, job, include_timing=True)
-        runs[label]["worker_evidence"] = worker_evidence(worker)
+        raw = worker.read_bytes()
+        manifest_sha = None
         if args.verify_native:
             manifest_path = worker.with_name("export-manifest.json")
             config = worker.with_name("config.yaml")
             manifest = read_json(manifest_path)
             if ((manifest["job_id"], manifest["kind"], manifest["status"]) != (job, "slm", "JOB_SUCCESS") or
-                manifest["files"].get(worker.name) != runs[label]["raw_log_sha256"] or
+                manifest["files"].get(worker.name) != digest(raw) or
                 manifest["files"].get(config.name) != file_sha(config) or
                 config_fields(config, "base", ("student_model_name",))["student_model_name"] != label):
                 raise ValueError("worker log differs from the completed native student archive")
-            runs[label]["collection_manifest_sha256"] = file_sha(manifest_path)
+            manifest_sha = file_sha(manifest_path)
+        runs[label] = worker_loss(worker, job, raw, manifest_sha)
+        if manifest_sha:
+            runs[label]["collection_manifest_sha256"] = manifest_sha
         ids.add(job)
     new_directory(args.out)
     metadata = {"series": ["logged_fractional_epoch", "logged_training_loss"], "runs": runs}
     write_json(args.out / "training-loss.json", metadata)
+    render_loss(metadata, args.out / "training-loss.svg")
+
+
+def worker_loss(path, job, raw, manifest_sha):
+    original_sha = digest(raw)
+    interruptions = list(WORKER_INTERRUPTION.finditer(raw))
+    if not interruptions:
+        return {**extract(path, job, include_timing=True, source_bytes=raw), "worker_evidence": worker_evidence(raw)}
+    replay = None
+    for repeated_marker in interruptions[1:]:
+        width = repeated_marker.start() - interruptions[0].start()
+        transcript = raw[:width]
+        if len(raw) < width * 2 or transcript != raw[width:width * 2]:
+            continue
+        end = width * 2
+        while raw[end:end + width] == transcript:
+            end += width
+        replay = {"exact_copies_omitted": end // width - 1, "transcript_bytes": width,
+                  "transcript_sha256": digest(transcript)}
+        raw = transcript + raw[end:]
+        interruptions = list(WORKER_INTERRUPTION.finditer(raw))
+        break
+    ends = [match.end() for match in interruptions] + [len(raw)]
+    attempts = []
+    for index, (begin, end) in enumerate(zip([0, *ends[:-1]], ends, strict=True), 1):
+        segment = raw[begin:end]
+        loss = extract(path, job, include_timing=True, source_bytes=segment, allow_incomplete=True)
+        log = ANSI_COLOR.sub("", segment.decode("utf-8"))
+        task_lines = "\n".join(line for line in log.splitlines() if f"(finetune-{job}," in line)
+        optimizer = task_lines.rfind("Training complete.")
+        deploying = task_lines.rfind("Generating deployment artifacts")
+        finish = task_lines.rfind("Finetuning complete.")
+        terminal = loss["completed_epoch"] is not None and 0 <= optimizer < deploying < finish
+        interrupted = index <= len(interruptions)
+        state = "interrupted" if interrupted else "native_complete" if manifest_sha and terminal else "terminal_unverified"
+        slice_sha = loss.pop("raw_log_sha256")
+        attempts.append({**loss, "attempt": index, "state": state, "log_slice_sha256": slice_sha,
+                         "worker_completion_sequence_observed": terminal, "worker_evidence": worker_evidence(segment)})
+    final = attempts[-1]
+    selected = final if final["state"] == "native_complete" else None
+    return {
+        **(selected or {"run_id": job, "points": []}), "raw_log_sha256": original_sha,
+        "cluster_interruptions": len(interruptions), "selected_attempt": selected["attempt"] if selected else None,
+        "selection_basis": "post-interruption worker training and deployment completion plus native success archive"
+        if selected else "terminal worker attempt could not be linked to native success",
+        "other_attempts": attempts[:-1] if selected else attempts, "exact_transcript_replay": replay,
+    }
+
+
+def render_loss(evidence, svg):
+    runs = evidence["runs"]
     with plt.rc_context(figure_settings("grounded-narrative-training-loss")):
         fig, ax = plt.subplots(figsize=(8.4, 4.8), layout="constrained")
         for index, (label, run) in enumerate(runs.items()):
-            epochs, losses = zip(*run["points"], strict=True)
-            ax.plot(epochs, losses, color=COLORS[index % len(COLORS)], linestyle=LINES[index % len(LINES)],
-                    marker="." if len(epochs) <= 12 else None, linewidth=1.8,
-                    label=f"{label} · {len(epochs)} samples")
+            if run["points"]:
+                epochs, losses = zip(*run["points"], strict=True)
+                selected = f" · attempt {run['selected_attempt']}" if run.get("selected_attempt") else ""
+                ax.plot(epochs, losses, color=COLORS[index % len(COLORS)], linestyle=LINES[index % len(LINES)],
+                        marker="." if len(epochs) <= 12 else None, linewidth=1.8,
+                        label=f"{label}{selected} · {len(epochs)} logged points")
+            for attempt in run.get("other_attempts", []):
+                if attempt["points"]:
+                    epochs, losses = zip(*attempt["points"], strict=True)
+                    state = "interrupted" if attempt["state"] == "interrupted" else "terminal link unverified"
+                    ax.plot(epochs, losses, color="#78909d", linestyle=(0, (2, 3)), alpha=.8, linewidth=1.2,
+                            label=f"{label} · attempt {attempt['attempt']}, {state}")
         ax.set(xlabel="Logged fractional epoch", ylabel="Training loss",
                title="SFT loss on grounded narrative targets")
         ax.set_ylim(bottom=0)
         ax.grid(color="#e2e8e8")
         ax.set_axisbelow(True)
         ax.legend(frameon=False)
-        save_svg(fig, args.out / "training-loss.svg", Title=ax.get_title(),
+        save_svg(fig, svg, Title=ax.get_title(),
                  Description="Each curve joins numeric training-loss observations recorded by its Distil worker.")
         plt.close(fig)
 
 
-def worker_evidence(path):
+def worker_evidence(raw):
     """Record literal training-stage counters and distinguish preprocessing from SFT."""
-    log = ANSI_COLOR.sub("", path.read_text(encoding="utf-8"))
+    log = ANSI_COLOR.sub("", raw.decode("utf-8"))
     rows = defaultdict(set)
     stage = None
     tokenization_seen = False
@@ -617,6 +701,24 @@ def worker_evidence(path):
         "literal_observed_counters": {name: sorted(values) for name, values in sorted(rows.items())},
         "effective_rows_observed": bool(rows["trainer_reported_examples"] or rows["explicit_post_tokenization_training_rows"]),
     }
+
+
+def replay(args):
+    new_directory(args.out)
+    rendered = []
+    for name, render in (("dataset-composition", render_composition),
+                         ("native-scores", render_native), ("training-loss", render_loss)):
+        source = args.results / (name + ".json")
+        if source.is_file():
+            render(read_json(source), args.out / (name + ".svg"))
+            rendered.append(name)
+    audit = args.results / "audit-summary.json"
+    if audit.is_file():
+        plot_audit(SimpleNamespace(summary=audit, arm=None, out=args.out / "audit"))
+        rendered.append("audit")
+    if not rendered:
+        raise ValueError("no available public composition, native, loss or audit result sidecars")
+    print("Replayed " + ", ".join(rendered))
 
 
 def main():
@@ -655,6 +757,10 @@ def main():
     command.add_argument("--verify-native", action="store_true")
     command.add_argument("--out", type=Path, required=True)
     command.set_defaults(handler=plot_loss)
+    command = commands.add_parser("replay")
+    command.add_argument("--results", type=Path, required=True)
+    command.add_argument("--out", type=Path, required=True)
+    command.set_defaults(handler=replay)
     args = parser.parse_args()
     try:
         return args.handler(args)

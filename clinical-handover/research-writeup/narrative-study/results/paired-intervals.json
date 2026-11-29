@@ -1,0 +1,70 @@
+{
+  "metric": "llm-as-a-judge",
+  "comparator": "teacher-first",
+  "test_notes": 200,
+  "sources": {
+    "mts_dialog": 80,
+    "synthea_native": 39,
+    "synthetic_hospital": 51,
+    "meddeid": 30
+  },
+  "differences": {
+    "teacher-repeat": {
+      "delta_pp": 0.5199999999999999,
+      "interval_95_pp": [
+        -1.235125,
+        2.46
+      ],
+      "higher": 41,
+      "lower": 49,
+      "tied": 110
+    },
+    "Qwen3-0.6B": {
+      "delta_pp": -19.52,
+      "interval_95_pp": [
+        -24.25,
+        -14.964875000000001
+      ],
+      "higher": 21,
+      "lower": 150,
+      "tied": 29
+    },
+    "Qwen3.5-0.8B": {
+      "delta_pp": -23.045,
+      "interval_95_pp": [
+        -27.94,
+        -18.274875
+      ],
+      "higher": 11,
+      "lower": 160,
+      "tied": 29
+    },
+    "Qwen3.5-2B": {
+      "delta_pp": -13.055,
+      "interval_95_pp": [
+        -17.045125000000002,
+        -9.175
+      ],
+      "higher": 25,
+      "lower": 128,
+      "tied": 47
+    },
+    "Qwen3.5-4B": {
+      "delta_pp": 0.004999999999999573,
+      "interval_95_pp": [
+        -1.835,
+        2.0949999999999993
+      ],
+      "higher": 44,
+      "lower": 72,
+      "tied": 84
+    }
+  },
+  "resamples": 10000,
+  "seed": 29112026,
+  "method": "Percentile bootstrap of candidate minus first-teacher judge scores. Resample matched case families with replacement within each source at its observed size. The same draws apply to every contrast. Intervals reflect case variation within this source mix, conditional on these runs and judge. They are marginal 95% intervals.",
+  "measure_summary_sha256": "25ea17ec2f89042c79e500e0594ccb995b7e44b3c853b515001b7c888471afb4",
+  "private_details_sha256": "1b68f479c80818ed12753cd41b80cace84ab0d0e3df305a68477e98c9502254e",
+  "teacher_certificate_sha256": "24ed64a2952ea44d419fa425c5fcb0acee45aba2287349988c8ad8b2f7ad71ec",
+  "native_certificate_sha256": "127a3be45e4703602f5f3c2f8822c7a991afb72298d9a2561e432e8cc2516774"
+}

@@ -1,12 +1,12 @@
 # Archived medical second-read proposal
 
-The [Offline Clinical Handover Assistant](../clinical-handover/log.md) superseded this pilot before any upload or charge.
+The [Offline Clinical Handover Assistant](../../clinical-handover/log.md) superseded this pilot before any upload or charge.
 
 - Entry B uses sourced historical cases in the repository. Backend is the Distil CLI on Ubuntu WSL.
 - Task type is question-answering. Teacher is `zai.glm-5.3-low-thinking`. CPU reference is 4-bit Qwen3.5-2B.
 - Use normalized exact match as the primary metric. Report the `needs_review` cases separately.
 - The abandoned trial had a $15 allowance and incurred $0 in cloud charges.
-- The [use case](../use-case.md) defines the scope. Labels are provisional pending clinical review. The trial checks execution and output behavior on retrospective cases.
+- The [original use case](https://github.com/Agneypraseed/distilLLM/blob/0d116b1/use-case.md) defines the scope. Labels are provisional pending clinical review. The trial checks execution and output behavior on retrospective cases.
 - Start with a free local CPU benchmark and the hackathon's paired teacher evaluations if the Distil session and quoted fees allow it. Review these results before a training decision.
 
 ## Lineage

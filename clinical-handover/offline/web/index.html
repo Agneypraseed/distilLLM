@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en" translate="no">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="referrer" content="no-referrer">
+  <title>Clinical Handover</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/app.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="frame masthead-inner">
+      <strong class="wordmark">Clinical Handover</strong>
+      <span class="model-status" id="model-status" role="status"><i aria-hidden="true"></i><span>Checking model</span></span>
+    </div>
+  </header>
+  <main class="frame">
+    <div class="intro">
+      <h1>Handover workspace</h1>
+      <p>Turn a clinical note into a draft for review.</p>
+    </div>
+    <div class="workspace">
+      <section class="panel source-panel" aria-labelledby="source-title">
+        <div class="panel-head">
+          <h2 id="source-title"><label for="note">Source note</label></h2>
+          <details id="examples">
+            <summary>Load example</summary>
+            <div class="example-list" aria-label="Fictional example notes">
+              <button type="button" data-example="dizzy">Dizziness and pending ECG</button>
+              <button type="button" data-example="meds">Family history and stopped medication</button>
+              <button type="button" data-example="allergy">Uncertain allergy and missing observations</button>
+            </div>
+          </details>
+        </div>
+        <form id="handover-form" autocomplete="off">
+          <textarea id="note" name="note" placeholder="Paste or type a clinical note…" autocomplete="off" spellcheck="false" autocapitalize="off" aria-describedby="note-count"></textarea>
+          <div id="note-count" class="note-count">0 / 8,000</div>
+          <div class="actions">
+            <button id="generate" class="primary" type="submit" disabled>Generate handover</button>
+            <button id="clear" class="quiet" type="button" disabled>Clear</button>
+          </div>
+          <p class="feedback" id="feedback" role="status"></p>
+        </form>
+      </section>
+      <section class="panel draft-panel" aria-labelledby="draft-title">
+        <div class="panel-head">
+          <h2 id="draft-title" tabindex="-1">Handover draft</h2>
+          <button id="copy" class="secondary" type="button" disabled>Copy text</button>
+        </div>
+        <p id="draft-placeholder" class="draft-placeholder">Your draft will appear here after you generate a handover.</p>
+        <dl id="draft" hidden></dl>
+        <p class="sr-only" id="announcement" role="status"></p>
+      </section>
+    </div>
+  </main>
+  <footer>
+    <div class="frame footer-inner">
+      <span>Qwen3.5-4B · Q4_K_M</span>
+      <span>Research use only. Review every handover against the source note.</span>
+    </div>
+  </footer>
+</body>
+</html>

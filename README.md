@@ -1,12 +1,24 @@
 # Offline Clinical Handover Assistant
 
-This research project distills an English note-to-handover task into a small Qwen model. A healthcare worker supplies observations in free text. The model drafts seven JSON sections covering symptoms, history, observations, medications, allergies, uncertainty and missing information. A receiving clinician can trace the draft back to the note. [Task and examples](use-case.md)
+Paste an English clinical note into the offline workspace to generate a seven-section handover you can read and copy as text. The selected model is **Qwen3.5-4B**, trained on **18,319 pairs** and quantized to **Q4_K_M**. The screen keeps the source note beside the draft so a reviewer can check symptoms, history, observations, medications, allergies, uncertainty and missing information. [Task and examples](use-case.md)
 
-We trained and evaluated in the Distil Labs cloud. GLM 5.3 Low Thinking supplied the targets. Qwen3.5-4B led the four completed Qwen size comparisons, so we selected it for a larger study and a later CPU benchmark on a Ryzen 5 5500U laptop with 16 GB RAM. [Model-size results and final report](clinical-handover/research-writeup/article.md)
+## Open the offline app
+
+On a Windows laptop with the model and runtime already set up, run this from the repository root.
+
+```powershell
+.\clinical-handover\offline\start.cmd
+```
+
+Choose **Load example** or paste a note, then select **Generate handover**. The app supplies the trained instructions on every request. The interface, model and formatter run on the same computer. GitHub contains the app, setup code, checksum manifest and study results. The tuned weights require a separately authorized local copy. [Setup and usage](clinical-handover/offline/README.md) · [Model card and availability](clinical-handover/offline/MODEL_CARD.md)
+
+## Study results
+
+We trained and evaluated in the Distil Labs cloud. GLM 5.3 Low Thinking supplied the targets. Qwen3.5-4B led the four completed Qwen size comparisons. Its selected 4-bit export occupies **2.52 GiB**. On a Ryzen 5 5500U with 16 GiB RAM, the median completion took **37.3 s** across six local benchmark requests and the model server peaked at **4.55 GiB** of resident memory. [Cloud experiments and laptop benchmark](clinical-handover/research-writeup/article.md)
 
 On 585 held-out notes, the 10,000-pair student scored **76.69%** on reference agreement. Adding 8,319 notes from four published sources raised its score to **84.84%**. Adding another 1,524 GLM-generated pairs yielded **84.59%** and valid JSON on **585/585** notes. The GLM teacher averaged **85.03%** across two evaluations. [Verified scores](clinical-handover/research-writeup/results/expanded-study.json) · [Training-data composition](clinical-handover/research-writeup/results/expanded-training-data.svg)
 
-On the locked 60-note source audit, Kimi found critical errors in **38/60** handovers for each larger student, and **22/60** were fully source-grounded. Both trained research adapters were downloaded for a future offline benchmark. Clinical validation remains open. [Independent audit](clinical-handover/research-writeup/results/expanded-independent-audit.json) · [Largest checkpoint record](clinical-handover/research-writeup/results/expanded-checkpoint.json)
+On the locked 60-note source audit, Kimi flagged critical errors in **38/60** handovers for each larger student, and **22/60** were fully source-grounded. This prototype is for research demonstrations with synthetic notes. Clinical validation remains open. [Independent audit](clinical-handover/research-writeup/results/expanded-independent-audit.json) · [Selected checkpoint record](clinical-handover/research-writeup/results/expanded-public-mix-checkpoint.json)
 
 | Explore the study | Contents |
 | --- | --- |
@@ -16,4 +28,4 @@ On the locked 60-note source audit, Kimi found critical errors in **38/60** hand
 | [Figure guide](clinical-handover/research-writeup/chart-plan.md) | What each chart measures and which measurements are still needed |
 | [Study implementation](clinical-handover/study) | Dataset assembly, source screening, evaluation and plotting |
 
-The organizers' [hackathon guide](hackathon.md) and [example projects](examples) provide the underlying Distil workflow. The [early handover pilot](clinical-handover/log.md) records the initial trial separately.
+The organizers' [hackathon guide](hackathon.md) and [example projects](examples) provide the Distil workflow. Historical material includes the [early handover pilot](clinical-handover/log.md) and the [retired second-read proposal](archive/medical-second-read/log.md).

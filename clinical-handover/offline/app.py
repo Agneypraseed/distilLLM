@@ -1,0 +1,499 @@
+"""Run the clinical handover app and its CPU model on this computer."""
+
+import argparse
+from contextlib import closing, contextmanager
+from http.client import HTTPConnection, HTTPException
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import json
+import os
+from pathlib import Path
+from queue import Empty, Queue
+import re
+import secrets
+import subprocess
+from threading import Lock, Thread
+from time import monotonic, sleep
+from urllib.parse import urlsplit
+import webbrowser
+
+
+ROOT = Path(__file__).resolve().parent
+ASSETS = ROOT / "assets"
+HOST = "127.0.0.1"
+PORT = 8320
+MODEL_ALIAS = "Clinical-Handover-4B"
+NATIVE_BUILD = "b11669-620d2225c"
+APP_HEADER = "X-Clinical-Handover-App"
+CHAT = "/v1/chat/completions"
+CONTEXT_TOKENS = 4096
+OUTPUT_TOKENS = 768
+MAX_NOTE_CHARS = 8000
+MAX_BODY_BYTES = MAX_NOTE_CHARS * 12 + 64
+MAX_BACKEND_BYTES = 256 * 1024
+EMPTY_SECTION = "No item extracted."
+STARTUP_TIMEOUT = 120
+
+# Order follows the trained task descriptor. Statuses and attribution are
+# retained in the draft instead of being inferred from the presence of an item.
+SECTIONS = {
+    "symptoms": ("Symptoms", {"finding", "status"}, {"present", "absent", "uncertain"}),
+    "history": ("History", {"finding", "subject", "status"}, {"reported", "denied"}),
+    "observations": ("Observations", {"name", "value"}, None),
+    "medications": (
+        "Medications", {"name", "status", "details"}, {"current", "historical", "held", "stopped", "unknown"},
+    ),
+    "allergies": ("Allergies", {"allergen", "status"}, {"documented", "possible", "denied"}),
+    "uncertainty": ("Uncertainty", None, None),
+    "missing_information": ("Missing information", None, None),
+}
+STATIC_FILES = {
+    "/": ("index.html", "text/html"),
+    "/index.html": ("index.html", "text/html"),
+    "/app.css": ("app.css", "text/css"),
+    "/app.js": ("app.js", "text/javascript"),
+    "/web/app.css": ("app.css", "text/css"),
+    "/web/app.js": ("app.js", "text/javascript"),
+}
+CONTROL_CHAR = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f\ud800-\udfff]")
+CHAT_MARKER = re.compile(r"<\|[A-Za-z0-9_]+\|>")
+LISTENING = re.compile(rb"listening on http://127\.0\.0\.1:([0-9]{1,5})\s*$")
+
+
+class AppError(Exception):
+    def __init__(self, status, message):
+        super().__init__(message)
+        self.status = status
+
+
+def decode_json(value):
+    def unique_keys(pairs):
+        result = dict(pairs)
+        if len(result) != len(pairs):
+            raise ValueError("Duplicate JSON key")
+        return result
+
+    def invalid_constant(_):
+        raise ValueError("Invalid JSON number")
+
+    if isinstance(value, bytes):
+        value = value.decode("utf-8")
+    return json.loads(value, object_pairs_hook=unique_keys, parse_constant=invalid_constant)
+
+
+def note_from_request(raw):
+    try:
+        data = decode_json(raw)
+    except (ValueError, RecursionError):
+        raise AppError(400, "Send the note as valid JSON.") from None
+    if not isinstance(data, dict) or set(data) != {"note"} or not isinstance(data["note"], str):
+        raise AppError(400, "Send one clinical note as text.")
+    note = data["note"]
+    if not note.strip():
+        raise AppError(400, "Enter a clinical note first.")
+    if len(note) > MAX_NOTE_CHARS:
+        raise AppError(413, f"Keep the note to {MAX_NOTE_CHARS:,} characters or fewer.")
+    if CONTROL_CHAR.search(note) or CHAT_MARKER.search(note):
+        raise AppError(400, "Remove unsupported control characters from the note and try again.")
+    return note
+
+
+def valid_text(value, allow_empty=False):
+    return isinstance(value, str) and (allow_empty or bool(value.strip())) and not CONTROL_CHAR.search(value)
+
+
+def format_item(section, entry):
+    if section == "symptoms":
+        return f"{entry['finding']} ({entry['status']})"
+    if section == "history":
+        return f"{entry['finding']} ({entry['subject']}, {entry['status']})"
+    if section == "observations":
+        return f"{entry['name']}: {entry['value']}"
+    if section == "medications":
+        status = f"{entry['name']} ({entry['status']})"
+        return f"{status} — {entry['details']}" if entry["details"] else status
+    return f"{entry['allergen']} ({entry['status']})"
+
+
+def render_handover(report):
+    if not isinstance(report, dict) or report.keys() != SECTIONS.keys():
+        raise ValueError("Seven arrays required")
+    sections = []
+    text = []
+    for section, (title, fields, statuses) in SECTIONS.items():
+        if not isinstance(report[section], list):
+            raise ValueError("Array required")
+        items = []
+        for entry in report[section]:
+            if fields is None:
+                if not valid_text(entry):
+                    raise ValueError("Invalid text item")
+                items.append(entry.strip())
+                continue
+            if not isinstance(entry, dict) or entry.keys() != fields:
+                raise ValueError("Invalid item fields")
+            if not all(valid_text(value, allow_empty=key == "details") for key, value in entry.items()):
+                raise ValueError("Invalid item value")
+            if statuses is not None and entry["status"] not in statuses:
+                raise ValueError("Unknown status")
+            items.append(format_item(section, {key: value.strip() for key, value in entry.items()}))
+        sections.append({"title": title, "items": items})
+        bullets = "\n".join("- " + item.replace("\n", "\n  ") for item in items)
+        text.append(f"{title}\n{bullets or EMPTY_SECTION}")
+    return {"sections": sections, "text": "\n\n".join(text)}
+
+
+def response_report(response):
+    invalid = "The local model did not produce a complete handover. Try again."
+    try:
+        choices = response["choices"]
+        if not isinstance(choices, list) or len(choices) != 1:
+            raise ValueError("One completion required")
+        choice = choices[0]
+        if choice["finish_reason"] == "length":
+            raise AppError(502, "The handover reached the output limit. Try a shorter note.")
+        if choice["finish_reason"] != "stop":
+            raise ValueError("Natural stop required")
+        message = choice["message"]
+        content = message["content"]
+        if message.get("tool_calls") or message.get("refusal") or not isinstance(content, str):
+            raise ValueError("A textual report is required")
+        return render_handover(decode_json(content))
+    except (TypeError, ValueError, KeyError, AttributeError, RecursionError):
+        raise AppError(502, invalid) from None
+
+
+class NativeBackend:
+    def __init__(self, port, key=None):
+        self.port = port
+        self.key = key
+        self.context = CONTEXT_TOKENS
+
+    def call(self, path, payload=None, timeout=5):
+        headers = {"Authorization": f"Bearer {self.key}"} if self.key else {}
+        body = None
+        if payload is not None:
+            body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+            headers["Content-Type"] = "application/json"
+        try:
+            with closing(HTTPConnection(HOST, self.port, timeout=timeout)) as conn:
+                conn.request("POST" if body is not None else "GET", path, body, headers)
+                response = conn.getresponse()
+                raw = response.read(MAX_BACKEND_BYTES + 1)
+                if response.status != 200 or len(raw) > MAX_BACKEND_BYTES:
+                    raise ValueError("Unexpected model response")
+                return decode_json(raw)
+        except TimeoutError:
+            raise AppError(504, "The local model took too long. Try a shorter note.") from None
+        except (OSError, HTTPException, ValueError, RecursionError):
+            raise AppError(502, "The local model could not complete the request. Try again.") from None
+
+    def ready(self):
+        try:
+            return self.call("/health", timeout=1) == {"status": "ok"}
+        except AppError:
+            return False
+
+    def verify(self, model, template):
+        props = self.call("/props")
+        if not isinstance(props, dict) or props.get("build_info") != NATIVE_BUILD:
+            raise RuntimeError(f"The local server must use pinned llama.cpp {NATIVE_BUILD}.")
+        model_path = props.get("model_path")
+        if props.get("model_alias") != MODEL_ALIAS or not isinstance(model_path, str) or Path(model_path).resolve() != model:
+            raise RuntimeError("The local server is not running the specified handover checkpoint.")
+        if props.get("chat_template") != template:
+            raise RuntimeError("The local server is not using the archived handover chat template.")
+        settings = props.get("default_generation_settings")
+        context = settings.get("n_ctx") if isinstance(settings, dict) else None
+        if type(context) is not int or context < CONTEXT_TOKENS or props.get("total_slots") != 1:
+            raise RuntimeError(f"The local server needs one slot and at least {CONTEXT_TOKENS:,} context tokens.")
+
+
+class HandoverApp:
+    def __init__(self, backend, system_prompt):
+        self.backend = backend
+        self.system_prompt = system_prompt
+        self.inference_lock = Lock()
+
+    def generate(self, note):
+        if not self.inference_lock.acquire(blocking=False):
+            raise AppError(429, "A handover is already being generated. Try again when it finishes.")
+        try:
+            if not self.backend.ready():
+                raise AppError(503, "The local model is unavailable. Restart the handover app.")
+            payload = {
+                "model": MODEL_ALIAS,
+                "messages": [
+                    {"role": "system", "content": self.system_prompt},
+                    {"role": "user", "content": note},
+                ],
+                "tools": [],
+                "response_format": {"type": "json_object"},
+                "chat_template_kwargs": {"enable_thinking": False},
+                "max_tokens": OUTPUT_TOKENS,
+                "temperature": 0.7,
+                "top_p": 0.8,
+                "top_k": 20,
+                "seed": 42,
+                "stream": False,
+                "cache_prompt": False,
+            }
+            budget = self.backend.call(f"{CHAT}/input_tokens", payload, timeout=10)
+            tokens = budget.get("input_tokens") if isinstance(budget, dict) else None
+            if type(tokens) is not int or tokens < 1:
+                raise AppError(502, "The local model could not check the note length. Try again.")
+            if tokens + OUTPUT_TOKENS >= self.backend.context:
+                raise AppError(413, "This note exceeds the model's context. Shorten the note and try again.")
+            return response_report(self.backend.call(CHAT, payload, timeout=240))
+        finally:
+            self.inference_lock.release()
+
+
+class HandoverHandler(BaseHTTPRequestHandler):
+    timeout = 10
+
+    def log_message(self, *_):
+        pass
+
+    def send_error(self, code, message=None, explain=None):
+        self.send_json(code, {"error": "The local app could not accept this request."})
+
+    def send_bytes(self, status, content_type, body):
+        self.send_response(status)
+        self.send_header("Content-Type", f"{content_type}; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header(APP_HEADER, "1")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header("Content-Security-Policy", (
+            "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; "
+            "font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+        ))
+        self.end_headers()
+        if self.command != "HEAD":
+            self.wfile.write(body)
+
+    def send_json(self, status, payload):
+        self.send_bytes(status, "application/json", json.dumps(payload, ensure_ascii=False).encode("utf-8"))
+
+    def allowed(self):
+        authority = f"{HOST}:{self.server.server_port}"
+        hosts = self.headers.get_all("Host", [])
+        origins = self.headers.get_all("Origin", [])
+        if hosts == [authority] and (not origins or origins == [f"http://{authority}"]):
+            return True
+        self.send_json(403, {"error": "Open the handover app at its local address."})
+        return False
+
+    def do_GET(self):
+        if not self.allowed():
+            return
+        path = self.path.split("?", 1)[0]
+        if path == "/api/status":
+            self.send_json(200, {"ready": self.server.app.backend.ready()})
+        elif path in STATIC_FILES:
+            filename, content_type = STATIC_FILES[path]
+            try:
+                body = (ROOT / "web" / filename).read_bytes()
+            except OSError:
+                self.send_json(404, {"error": "The local app asset is missing."})
+            else:
+                self.send_bytes(200, content_type, body)
+        else:
+            self.send_json(404, {"error": "Page not found."})
+
+    def do_HEAD(self):
+        self.do_GET()
+
+    def read_note(self):
+        media = self.headers.get_all("Content-Type", [])
+        if len(media) != 1 or media[0].split(";", 1)[0].strip().lower() != "application/json":
+            raise AppError(415, "Send the note as application/json.")
+        sizes = self.headers.get_all("Content-Length", [])
+        if len(sizes) != 1 or not re.fullmatch(r"[0-9]+", sizes[0]) or "Transfer-Encoding" in self.headers:
+            raise AppError(400, "Send one JSON request body with a valid length.")
+        if len(sizes[0]) > 8 or int(sizes[0]) > MAX_BODY_BYTES:
+            raise AppError(413, "The clinical note is too large.")
+        size = int(sizes[0])
+        try:
+            raw = self.rfile.read(size)
+        except TimeoutError:
+            raise AppError(408, "The app did not receive the complete note. Try again.") from None
+        if len(raw) != size:
+            raise AppError(400, "The note request was incomplete. Try again.")
+        return note_from_request(raw)
+
+    def do_POST(self):
+        if not self.allowed():
+            return
+        if self.path != "/api/handover":
+            self.send_json(404, {"error": "Page not found."})
+            return
+        try:
+            result = self.server.app.generate(self.read_note())
+        except AppError as error:
+            self.send_json(error.status, {"error": str(error)})
+        else:
+            self.send_json(200, result)
+
+
+class LocalServer(ThreadingHTTPServer):
+    allow_reuse_address = os.name != "nt"
+
+    def handle_error(self, request, client_address):
+        # Dropped browser connections and other request errors leave no log.
+        pass
+
+
+def require_file(path):
+    path = path.resolve()
+    if not path.is_file():
+        raise RuntimeError(f"Missing offline asset {path}. Install the local assets with setup.py.")
+    return path
+
+
+def backend_port(value):
+    try:
+        url = urlsplit(value)
+        port = url.port
+    except ValueError:
+        port = None
+    if not port or url.scheme != "http" or url.netloc != f"{HOST}:{port}" or url.path not in ("", "/") or url.query or url.fragment:
+        raise argparse.ArgumentTypeError(f"Use http://{HOST}:PORT for a local llama-server.")
+    return port
+
+
+def discover_native_port(stream, ports):
+    with stream:
+        for line in stream:
+            address = LISTENING.search(line)
+            if address:
+                ports.put(int(address.group(1)))
+                break
+        else:
+            ports.put(None)
+        # Keep draining the anonymous pipe. Output is never printed or written to disk.
+        while stream.read(65536):
+            pass
+
+
+def stop_native(process):
+    if process.poll() is None:
+        process.terminate()
+        try:
+            process.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            process.kill()
+            process.wait()
+
+
+def reopen_existing(port, no_browser):
+    if not port:
+        return False
+    try:
+        with closing(HTTPConnection(HOST, port, timeout=8)) as conn:
+            conn.request("GET", "/api/status")
+            response = conn.getresponse()
+            if response.status != 200 or response.getheader(APP_HEADER) != "1":
+                return False
+    except (OSError, HTTPException):
+        return False
+    url = f"http://{HOST}:{port}/"
+    print(f"The handover app is already running at {url}", flush=True)
+    if not no_browser:
+        webbrowser.open(url)
+    return True
+
+
+@contextmanager
+def open_backend(args):
+    model = require_file(args.model)
+    template_file = require_file(args.chat_template)
+    template = template_file.read_text(encoding="utf-8")
+    if args.backend_url is not None:
+        backend = NativeBackend(args.backend_url)
+        if not backend.ready():
+            raise RuntimeError("The specified local llama-server is unavailable.")
+        backend.verify(model, template)
+        yield backend
+        return
+
+    runtime = require_file(args.runtime)
+    key = secrets.token_urlsafe(32)
+    command = [
+        str(runtime), "--model", str(model), "--alias", MODEL_ALIAS,
+        "--host", HOST, "--port", "0", "--api-key", key,
+        "--offline", "--no-ui", "--no-agent", "--no-slots", "--no-cache-prompt", "--no-context-shift",
+        "--cors-origins", "http://127.0.0.1:0", "--no-cors-credentials", "--log-verbosity", "3",
+        "--device", "none", "--n-gpu-layers", "0", "--threads", "6", "--threads-batch", "6",
+        "--ctx-size", str(CONTEXT_TOKENS), "--parallel", "1", "--jinja", "--reasoning", "off",
+        "--chat-template-file", str(template_file),
+    ]
+    env = {name: value for name, value in os.environ.items() if not name.upper().startswith(("LLAMA_", "GGML_"))}
+    process = subprocess.Popen(
+        command, cwd=runtime.parent, env=env, stdin=subprocess.DEVNULL,
+        stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+    )
+    try:
+        ports = Queue(maxsize=1)
+        Thread(target=discover_native_port, args=(process.stdout, ports), daemon=True).start()
+        deadline = monotonic() + STARTUP_TIMEOUT
+        try:
+            port = ports.get(timeout=STARTUP_TIMEOUT)
+        except Empty:
+            raise RuntimeError("The local model did not start in time.") from None
+        if not port:
+            raise RuntimeError(f"llama-server exited while loading the model (code {process.poll()}).")
+        backend = NativeBackend(port, key)
+        while not backend.ready():
+            if process.poll() is not None or monotonic() >= deadline:
+                raise RuntimeError("The local model did not become ready.")
+            sleep(0.15)
+        backend.verify(model, template)
+        yield backend
+    finally:
+        stop_native(process)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--model", type=Path, default=ASSETS / "model.gguf")
+    parser.add_argument("--runtime", type=Path, default=ASSETS / "runtime" / "llama-server.exe")
+    parser.add_argument("--chat-template", type=Path, default=ASSETS / "chat_template.jinja")
+    parser.add_argument("--backend-url", type=backend_port, help="reuse a trusted matching llama-server on loopback")
+    parser.add_argument("--port", type=int, default=PORT, help="loopback UI port, or 0 to choose an available port")
+    parser.add_argument("--no-browser", action="store_true", help="print the app URL without opening a browser")
+    args = parser.parse_args()
+    if not 0 <= args.port <= 65535:
+        parser.error("--port must be between 0 and 65535")
+
+    description = decode_json((ROOT.parent / "study" / "job_description.json").read_bytes())
+    prompt = description.get("task_description") if isinstance(description, dict) else None
+    if not isinstance(prompt, str) or not prompt.strip():
+        raise RuntimeError("The trained task description is missing.")
+
+    try:
+        server = LocalServer((HOST, args.port), HandoverHandler)
+    except OSError:
+        if reopen_existing(args.port, args.no_browser):
+            return
+        raise
+    with server:
+        print("Starting the local handover model…", flush=True)
+        with open_backend(args) as backend:
+            server.app = HandoverApp(backend, prompt)
+            url = f"http://{HOST}:{server.server_port}/"
+            print(f"Open {url} in your browser. Press Ctrl+C to stop.", flush=True)
+            if not args.no_browser:
+                webbrowser.open(url)
+            server.serve_forever()
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except KeyboardInterrupt:
+        pass
+    except (AppError, OSError, RuntimeError, ValueError) as error:
+        raise SystemExit(str(error)) from None

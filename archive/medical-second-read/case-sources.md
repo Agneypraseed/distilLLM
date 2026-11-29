@@ -1,6 +1,6 @@
 # Pilot test case sources
 
-The 12 held-out rows represent 10 distinct published cases. Rows 11 and 12 deliberately withhold findings from two other held-out rows. The three training seeds are documented in [the use case](../use-case.md). All patient summaries were paraphrased. Clinical review of the input summaries and labels is pending.
+The 12 held-out rows represent 10 distinct published cases. Rows 11 and 12 deliberately withhold findings from two other held-out rows. The three training seeds are documented in [the original use case](https://github.com/Agneypraseed/distilLLM/blob/0d116b1/use-case.md). All patient summaries were paraphrased. Clinical review of the input summaries and labels is pending.
 
 | Test row | Expected label | Attribution | Basis |
 | ---: | --- | --- | --- |

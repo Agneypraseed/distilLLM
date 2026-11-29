@@ -7,3 +7,4 @@ clinical-handover/study/config.yaml text eol=lf
 clinical-handover/study/job_description.json text eol=lf
 clinical-handover/research-writeup/results/*.svg text eol=lf
 clinical-handover/research-writeup/results/*.json text eol=lf
+clinical-handover/offline/licenses/QWEN-LICENSE.txt -text whitespace=cr-at-eol

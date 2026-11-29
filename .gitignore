@@ -17,4 +17,5 @@ model.tar
 predictions.jsonl
 clinical-handover/**/output/
 clinical-handover/synthetic-data-generation-train/**/input/
+clinical-handover/offline/assets/
 __pycache__/

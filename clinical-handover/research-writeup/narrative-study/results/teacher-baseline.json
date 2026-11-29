@@ -1,0 +1,171 @@
+{
+  "metric": "llm-as-a-judge",
+  "test_notes": 200,
+  "source_lock_sha256": "1cdc1bc81a88b8c78551239ee4ee57516f9e9148bc962bccff6cdd708d3c2b98",
+  "reference_rows_sha256": "59d6f01dc1b600ea08ca97058c044d0d8b9ab31f82de420cd5e8a795253a9a9a",
+  "dataset_id": "54e73a80-7b5b-4383-9e6e-b53031bf04ad",
+  "uploaded_file_sha256": {
+    "config.yaml": "746c607c1a33142cda11f62a42be4df4a258b6daac4949312a006edae81f316e",
+    "job_description.json": "c1ceddb049a8d9d476ec7312cc4d7db61f972f9e8c0d9663cb579d22d0c443c1",
+    "test.jsonl": "59d6f01dc1b600ea08ca97058c044d0d8b9ab31f82de420cd5e8a795253a9a9a"
+  },
+  "measure_summary_sha256": "7a5b6f2f434464b4fac603089dc2e1f0a717cef9c66567c30fcef0b0bf816525",
+  "private_measure_details_sha256": "9315145502c65bdd42743d2fe40771847bcffd6878ab875f61098d2779befef3",
+  "fixed_blind_arm": "teacher-first",
+  "runs": {
+    "teacher-first": {
+      "job_id": "421bc894-71a3-4937-86dc-4dcee14a2d8e",
+      "score": 0.9569,
+      "sha256": {
+        "metrics.json": "e71026e8f034880bd8c2e1c55a115fa07774e718c95664bd37fe53b3b5aa2936",
+        "predictions.jsonl": "a0785417c0474ae146c160e5bf762bf4ba8b581f47c7b733dcb7093c8edbdaa0",
+        "config.yaml": "746c607c1a33142cda11f62a42be4df4a258b6daac4949312a006edae81f316e"
+      },
+      "teacher_model_name": "zai.glm-5.3-high-thinking",
+      "student_model_name": "Qwen3.5-4B",
+      "llm_as_a_judge_model_name": "zai.glm-5.3-low-thinking",
+      "quoted_usd": 5.7216504,
+      "request_sha256": "7b20734262eb53f0d4200d9d18db94c8688413a563083ec0b33dd40a4b76b3aa",
+      "submission_sha256": "95104fdf3623b98054970c24011d3633171bbf26c2bb0a82bfa11b2ce94694d9",
+      "quote_sha256": "69e182d39712039c39ed9c51646d0e56e6e80a3fede4a09a3337a9f8dacc53c3",
+      "mechanical_counts": {
+        "has_export_row": 200,
+        "returned": 200,
+        "json_object": 200,
+        "paragraph_schema": 200,
+        "plain_prose": 200,
+        "citations_in_range": 200,
+        "unique_citations_per_paragraph": 200,
+        "numeric_literals_in_citations": 159,
+        "app_renderable_one_pass": 159,
+        "app_renderable_with_relationship_review": 159,
+        "app_review_paragraphs": 0,
+        "admissible": 159
+      },
+      "admissibility_rejection_reasons": {
+        "Unmatched numerical finding": 41
+      },
+      "distil_means_by_app_admissibility": {
+        "admissible": {
+          "notes": 159,
+          "mean": 0.9554716981132074
+        },
+        "rejected": {
+          "notes": 41,
+          "mean": 0.9624390243902439
+        }
+      },
+      "would_pass_after_sourced_iso_date_rendering_only": {
+        "synthea_native": 25
+      }
+    },
+    "teacher-repeat": {
+      "job_id": "82438442-b197-486a-be22-7a51e5c5423c",
+      "score": 0.9621,
+      "sha256": {
+        "metrics.json": "584da672995c52bf0f1eadb09b77b1214ced7fabe0067583cb5a33942175ebeb",
+        "predictions.jsonl": "9d3b0154b68bec7cec0fa092340598bcff7870b77bb3a504ae1b54a456c425b0",
+        "config.yaml": "746c607c1a33142cda11f62a42be4df4a258b6daac4949312a006edae81f316e"
+      },
+      "teacher_model_name": "zai.glm-5.3-high-thinking",
+      "student_model_name": "Qwen3.5-4B",
+      "llm_as_a_judge_model_name": "zai.glm-5.3-low-thinking",
+      "quoted_usd": 5.7216504,
+      "request_sha256": "7b20734262eb53f0d4200d9d18db94c8688413a563083ec0b33dd40a4b76b3aa",
+      "submission_sha256": "63df7326f9c8a237dd1c23c9c80b183bf5e65019b7bdb8048c7003023743c60b",
+      "quote_sha256": "69e182d39712039c39ed9c51646d0e56e6e80a3fede4a09a3337a9f8dacc53c3",
+      "mechanical_counts": {
+        "has_export_row": 200,
+        "returned": 200,
+        "json_object": 200,
+        "paragraph_schema": 200,
+        "plain_prose": 200,
+        "citations_in_range": 200,
+        "unique_citations_per_paragraph": 200,
+        "numeric_literals_in_citations": 159,
+        "app_renderable_one_pass": 159,
+        "app_renderable_with_relationship_review": 159,
+        "app_review_paragraphs": 0,
+        "admissible": 159
+      },
+      "admissibility_rejection_reasons": {
+        "Unmatched numerical finding": 41
+      },
+      "distil_means_by_app_admissibility": {
+        "admissible": {
+          "notes": 159,
+          "mean": 0.9602515723270441
+        },
+        "rejected": {
+          "notes": 41,
+          "mean": 0.9692682926829269
+        }
+      },
+      "would_pass_after_sourced_iso_date_rendering_only": {
+        "synthea_native": 26
+      }
+    }
+  },
+  "paired": {
+    "left": "teacher-first",
+    "right": "teacher-repeat",
+    "locked_case_count": 200,
+    "matched_score_count": 200,
+    "dropped_from_pairing": 0,
+    "matched_returned_outputs": 200,
+    "identical_output_bytes": 0,
+    "right_minus_left": 0.0052,
+    "right_higher": 41,
+    "left_higher": 49,
+    "tied": 110
+  },
+  "by_source": {
+    "meddeid": {
+      "notes": 30,
+      "teacher_first_mean": 0.9826666666666667,
+      "teacher_repeat_mean": 0.975
+    },
+    "mts_dialog": {
+      "notes": 80,
+      "teacher_first_mean": 0.953875,
+      "teacher_repeat_mean": 0.9668749999999999
+    },
+    "synthea_native": {
+      "notes": 39,
+      "teacher_first_mean": 0.9553846153846154,
+      "teacher_repeat_mean": 0.9456410256410257
+    },
+    "synthetic_hospital": {
+      "notes": 51,
+      "teacher_first_mean": 0.9476470588235294,
+      "teacher_repeat_mean": 0.9596078431372549
+    }
+  },
+  "first_run_blind_eligibility": {
+    "locked_notes": 60,
+    "admissible": 44,
+    "by_source": {
+      "mts_dialog": {
+        "locked_notes": 15,
+        "admissible": 13
+      },
+      "meddeid": {
+        "locked_notes": 15,
+        "admissible": 13
+      },
+      "synthetic_hospital": {
+        "locked_notes": 15,
+        "admissible": 14
+      },
+      "synthea_native": {
+        "locked_notes": 15,
+        "admissible": 4
+      }
+    }
+  },
+  "app_admissibility_pairing": {
+    "rejected_both": 35,
+    "rejected_first_only": 6,
+    "rejected_repeat_only": 6
+  }
+}

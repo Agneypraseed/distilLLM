@@ -7,13 +7,14 @@ import json
 from pathlib import Path
 import subprocess
 import sys
+import time
 
 from distil_jobs import DEFAULT_RUN, OPERATIONS, cli, identity, read
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action', choices=['upload','quote','submit','status','collect'])
+    parser.add_argument('action', choices=['upload','quote','submit','status','collect','watch'])
     parser.add_argument('names', nargs='+', type=identity)
     parser.add_argument('--run-dir', type=Path, default=DEFAULT_RUN)
     parser.add_argument('--operation', choices=OPERATIONS)
@@ -28,7 +29,7 @@ def main():
     receipts = run / 'receipts'
     if len(set(args.names)) != len(args.names):
         parser.error('Duplicate job name')
-    if args.action in ('quote', 'status', 'collect') and not args.operation:
+    if args.action in ('quote', 'status', 'collect', 'watch') and not args.operation:
         parser.error('Specify --operation')
     if (args.quality_dir or args.bundle_dir) and args.action != 'upload':
         parser.error('Bundle directory options apply only to uploads')
@@ -43,7 +44,8 @@ def main():
             raise ValueError(f'Unsubmitted jobs cost {total}, live balance {balance}, wave maximum {args.max_total}')
 
     def action(name):
-        cmd = [sys.executable, str(Path(__file__).with_name('distil_jobs.py')), '--run-dir', str(run), args.action, name]
+        command = 'collect' if args.action == 'watch' else args.action
+        cmd = [sys.executable, str(Path(__file__).with_name('distil_jobs.py')), '--run-dir', str(run), command, name]
         if args.action == 'upload' and args.quality_dir:
             cmd.extend(['--bundle', str(args.quality_dir / name / 'dataset')])
         elif args.action == 'upload' and args.bundle_dir:
@@ -53,7 +55,7 @@ def main():
             cmd.extend([args.operation,parent])
             if args.config_dir:
                 cmd.extend(['--config',str(args.config_dir / (name+'.yaml'))])
-        elif args.action in ('status','collect'):
+        elif command in ('status','collect'):
             cmd.append(OPERATIONS[args.operation][0])
         result = subprocess.run(cmd,capture_output=True)
         if result.returncode:
@@ -62,6 +64,27 @@ def main():
         return {k:receipt[k] for k in ('id','status','job_id','price','balance','sufficient_balance') if k in receipt} | {'name':name}
 
     with ThreadPoolExecutor(max_workers=4) as pool:
+        if args.action == 'watch':
+            pending = dict.fromkeys(args.names)
+            errors = dict.fromkeys(args.names, 0)
+            failed = False
+            while pending:
+                for row in pool.map(action, list(pending)):
+                    name = row['name']
+                    state = row.get('status') or row.get('error') or 'Unknown status'
+                    if state != pending[name]:
+                        print(json.dumps(row), flush=True)
+                        pending[name] = state
+                    if 'error' in row:
+                        errors[name] += 1
+                    else:
+                        errors[name] = 0
+                    if state in {'JOB_SUCCESS','JOB_FAILED','JOB_FAILURE','JOB_CANCELLED','JOB_CANCELED'} or errors[name] == 3:
+                        del pending[name]
+                        failed |= state != 'JOB_SUCCESS'
+                if pending:
+                    time.sleep(35)
+            return int(failed)
         output = list(pool.map(action,args.names))
     print(json.dumps(output))
     if any('error' in row for row in output):

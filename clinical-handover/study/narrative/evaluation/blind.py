@@ -1,12 +1,13 @@
 """Prepare source-only references and grade blinded narrative candidates locally."""
 
 import argparse
-from collections import Counter
+from collections import Counter, defaultdict
 from pathlib import Path
 from secrets import token_hex
+from uuid import UUID
 
 from evaluate import (
-    RANKED_STUDENTS, VERSION, admissible, compact, digest, file_sha, lock_arguments, messages, new_directory,
+    RANKED_STUDENTS, VERSION, admissible, compact, config_fields, digest, file_sha, lock_arguments, messages, new_directory,
     open_lock, parse_assignments, predictions, read_json, read_rows, strict_object, structural,
     verify_inputs, write_json, write_rows,
 )
@@ -393,6 +394,29 @@ def pairs(left, right):
             "right_minus_left_among_resolved": (result["right_only"] - result["left_only"]) / paired if paired else None}
 
 
+def grade_archives(paths, model):
+    proofs = []
+    jobs = set()
+    for path in paths:
+        manifest_path = path.with_name("export-manifest.json")
+        config_path = path.with_name("config.yaml")
+        manifest = read_json(manifest_path)
+        job = str(UUID(manifest["job_id"]))
+        export_sha = file_sha(path)
+        config_sha = file_sha(config_path)
+        if (job in jobs or manifest["kind"] != "teacher-evaluation" or manifest["status"] != "JOB_SUCCESS" or
+            manifest["files"].get(path.name) != export_sha or manifest["files"].get(config_path.name) != config_sha):
+            raise ValueError("grading archive lacks a distinct completed native evaluation with matching bytes")
+        actual = config_fields(config_path, "base", ("teacher_model_name",))["teacher_model_name"]
+        if actual != model:
+            raise ValueError("native grade archive used a different teacher reviewer model")
+        proofs.append({"job_id": job, "reviewer": actual, "predictions_sha256": export_sha,
+                       "manifest_sha256": file_sha(manifest_path), "config_sha256": config_sha,
+                       "rows": len(read_rows(path))})
+        jobs.add(job)
+    return proofs
+
+
 def grading_plan(path, chosen, lock_sha, facts_sha, fixed):
     plan = read_json(path)
     if (plan["protocol"], plan["source_lock_sha256"], plan["facts_lock_sha256"], plan["rubric_sha256"], plan["transport_version"]) != (
@@ -446,6 +470,7 @@ def aggregate(args):
     fixed, inventory = read_inventory(args.facts_lock, chosen, lock_sha)
     plan = grading_plan(args.plan, chosen, lock_sha, facts_sha, fixed)
     rows, prompts, arms = plan["cases"], plan["prompts"], plan["exports"]
+    native_proof = grade_archives(args.export, plan["reviewer"]) if getattr(args, "verify_native_grades", False) else None
     checked, errors = native_reviews(args.export, prompts, GRADE_TASK,
                                      lambda key, grade: check_grade(prompts[key], grade))
     per_arm = {arm: {} for arm in arms}
@@ -461,6 +486,12 @@ def aggregate(args):
     new_directory(args.out)
     write_rows(args.out / "audit-details.jsonl", (item for arm in per_arm.values() for item in arm.values()))
     summaries = {name: {**arms[name], **summarize(list(values.values()), fixed)} for name, values in per_arm.items()}
+    for name, values in per_arm.items():
+        by_source = defaultdict(list)
+        for row in values.values():
+            by_source[row["source_type"]].append(row)
+        summaries[name]["by_source"] = {source: summarize(group, fixed)
+                                         for source, group in sorted(by_source.items())}
     missing_students = [name for name in RANKED_STUDENTS if name not in summaries]
     unresolved_students = [name for name in RANKED_STUDENTS if summaries.get(name, {}).get("unresolved", 0)]
     ranking = None
@@ -476,6 +507,7 @@ def aggregate(args):
         "fixed_teacher_export": plan.get("fixed_teacher_export"),
         "inventory": inventory, "grader": plan["reviewer"], "inventory_and_grader_same_model": inventory["reviewer"] == plan["reviewer"],
         "rubric_sha256": plan["rubric_sha256"], "transport_version": plan["transport_version"],
+        "native_grading_archives": native_proof,
         "grading_export_sha256": [file_sha(path) for path in args.export], "valid_grades": len(checked),
         "requested_grades": len(prompts), "invalid_grade_errors": dict(Counter(errors.values())),
         "arms": summaries,
@@ -531,6 +563,7 @@ def main():
     command.add_argument("--plan", type=Path, required=True)
     command.add_argument("--export", type=Path, action="append", default=[])
     command.add_argument("--compare", action="append", default=[], metavar="LEFT=RIGHT")
+    command.add_argument("--verify-native-grades", action="store_true")
     command.add_argument("--out", type=Path, required=True)
     command.set_defaults(handler=aggregate)
     args = parser.parse_args()

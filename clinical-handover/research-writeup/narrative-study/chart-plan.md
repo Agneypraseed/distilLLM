@@ -1,0 +1,23 @@
+# Figures for the grounded narrative study
+
+| Figure | Input and axes | Question | Status |
+| --- | --- | --- | --- |
+| Source composition | Direct-upload and selected source IDs joined to the train manifest, plus the frozen test and audit sample. Each bar shows shares and actual source counts. | Which sources contribute to training and evaluation? How does the audit balance the test sources? | [Composition and verified counts](results/dataset-composition.svg) · [Data](results/dataset-composition.json) |
+| Base and tuned scores by model | Native base and tuned aggregate from each SLM, plus verified teacher runs. Horizontal position is the declared judge score on the same frozen notes, and vertical position is the student model. Connect each base to its tuned score and mark the teacher reference. | How much does the provider score change after fine-tuning at each model size? How wide is the teacher gap? | Await complete native records and frozen test hash. Base per-note bars require separate matched exports. |
+| Source-grounded handovers | Blinded audit summary with successful cases, unresolved grades and locked notes. Compare the same teacher and tuned model positions. Add explicitly labeled clinical and paragraph-grounding denominators in a companion table. | Do higher-scoring drafts preserve critical facts and cite them? How often can the app render a draft on the first pass? | The independent source inventory covers all 60 locked notes. Await the complete set of candidate archives and independent grades. |
+| Errors by source distinction | Cases with at least one critical loss or unsupported claim in each category. Rows are arms and columns are attribution, medication status, negation, uncertainty, observations and timing, with the adjudicated case count shown per arm. | Which kinds of errors persist across model sizes? | Await audit. A note can contribute to several columns. |
+| Audit failures by dataset source | Critical clinical errors and unusable drafts, with 15 locked notes per source and arm. | Are the errors concentrated in a source or in the draft-format gate? | Await audit. Each cell separates the observed error and unusable counts. |
+| Paired change | A table or diverging bars for cases that move from pass to fail or fail to pass on the same notes. Show matched and unresolved denominators. | Are improvements recoveries on earlier failures, and how many regressions accompany them? | Await paired response exports. Keep aggregate-only base observations separate. |
+| Training loss | Raw Distil worker logs and exact training job IDs. Fractional epoch on the horizontal axis and logged SFT loss on the vertical axis. Report approved upload size alongside any explicit effective rows, truncation or filter counts from each worker. | How did each student fit the training targets? | Await complete worker logs. Loss uses its own scale and figure. |
+
+Keep the first two comparisons and the clearest diagnostic result in the article. Put additional plots next to their governing evidence. Preserve source types and observed prior exposure in any slice breakdown. For a single run per model, show uncertainty appropriate to the available scores and distinguish repeat-to-repeat variation from paired note-level variation. Label the smallest checkpoint Qwen3-0.6B. The three larger checkpoints use Qwen3.5. Model generation and parameter count both vary across these four checkpoints.
+
+## Measurements needed before external publication
+
+- Verify accepted train and test counts, distinct case families, split hashes, reference provenance and all four student job IDs. Record held-out source composition, routine presentations and earlier exposure checks.
+- Reconcile teacher scoring settings and repeat count. Use paired intervals only from aligned predictions and explain what was resampled. Distil’s base aggregate supports an aggregate improvement claim. A paired base fidelity claim needs an export under comparable settings.
+- Archive reviewer and rubric identities, rejected or missing verdicts, and disagreement on an independent sample. A clinician review is needed for a clinical claim.
+- Test date and quantity normalization on a fresh set of known equivalents and invalid conversions. Report the mechanical rejection rate, preservation of source meaning and any change in completeness under both checks.
+- Record each paid stage’s quote and actual charge, including failed and retried jobs. Keep latency, peak RAM and artifact size for a verified local export of the selected narrative adapter. A prompt-only local run uses a different checkpoint.
+
+[Reproducible evaluation and chart commands](../../study/narrative/evaluation/README.md)

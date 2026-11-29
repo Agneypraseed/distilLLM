@@ -33,6 +33,10 @@ We post-trained Qwen3.5-4B in Distil Labs on **18,319 note-to-structured-handove
 
 The app prompts the same checkpoint to write prose. In an internal AI review of six synthetic development notes, **4/6** narratives met every criterion. Two reports omitted who had recorded a fact. [Narrative review](clinical-handover/research-writeup/results/offline-narrative-smoke.json)
 
+### Training directly on handover prose
+
+On this study branch, GLM 5.3 High Thinking supplies source-cited handovers for four Qwen students, from 0.6B to 4B. All four use the same 3,000 screened examples and 200 held-out notes. A separate 20-case panel from Google’s AMIE study tests transfer to simulated patient conversations in Canada and India. The study article reports the cloud scores, the independent source audit and the available laptop measurements for these checkpoints. [Narrative study and figures](clinical-handover/research-writeup/narrative-study/article.md) · [Datasets and reproduction](clinical-handover/study/narrative/README.md)
+
 ## Measured laptop performance
 
 The benchmark ran on **Windows 11**, an **AMD Ryzen 5 5500U** with **6 cores and 12 logical processors**, and **16 GiB RAM**. Inference used six CPU threads and a 4,096-token context. The laptop has no dedicated GPU.

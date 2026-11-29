@@ -1,12 +1,34 @@
-# Narrative clinical handover experiment
+# Training a model to write the handover
 
-This is a proposed Distil Labs text-generation task. GLM 5.3 Low Thinking (`zai.glm-5.3-low-thinking`) would write cited handover reports from numbered clinical notes. A base `Qwen3.5-4B` would learn to write those reports directly. Training and the matched base–student evaluation are pending. The previous cloud scores cover seven-section extraction. A [local six-note check](../../research-writeup/results/offline-narrative-smoke.json) describes the existing checkpoint under the narrative prompt. Clinical validity remains unmeasured.
+Given a clinical note, the student writes one to three connected paragraphs for the clinician taking over care. Each paragraph identifies the numbered source excerpts supporting its claims. The offline app renders the prose and lets the reader inspect the original wording. For example, a pending ECG stays pending, and a parent’s medication history stays attributed to the parent. [Task and grading rubric](job_description.json) · [Offline app contract](../../offline/narrative.py)
 
-The task description matches the app’s system prompt exactly. The model writes one to three paragraphs in a JSON envelope. Each paragraph carries the integer IDs of its supporting excerpts. The app displays the prose alongside those original excerpts. The three original, hand-authored examples are training seeds. [Distil task](job_description.json) · [Seed pairs](train.jsonl) · [App contract](../../offline/narrative.py)
+## The experiment
 
-## Prospective evaluation
+GLM 5.3 High Thinking writes candidate targets from public source notes on Distil Labs. We compare Qwen3-0.6B, Qwen3.5-0.8B, Qwen3.5-2B and Qwen3.5-4B with the same source notes, accepted targets and evaluation prompt. The common settings are two epochs, a per-device batch of one, sixteen gradient-accumulation steps and a learning rate of 0.0002. GLM 5.3 Low Thinking supplies the platform’s reference-based score. An independent Kimi K3.1 Pro review checks each audited report against its actual note. [Configuration](config.yaml) · [Evaluation methods](evaluation/README.md)
 
-1. Separate source-case families across training, development and test before labeling. Reserve the three seed families for training. Refine the prompt on development notes, then freeze the system prompt, rubric, held-out source text, excerpt numbering and reference reports.
-2. Run the teacher, untouched base student and narrative-tuned student on the same frozen notes with the same prompt. Keep decoding settings matched where supported and record them. Save every response, including generation failures.
-3. Check each response against the app’s paragraph structure, ID ranges and numerical grounding checks. Have a blinded reviewer or an independent judge read the numbered note first and verify each claim against its cited excerpts. Count critical errors, critical omissions and source-grounded passes per note. Report the denominators, paragraph evidence accuracy, and prose ratings separately. Identify whether an LLM or a clinician reviewed the outputs.
-4. Report the paired change from base to tuned and the gap to the teacher. Show a source-supported error example and break down performance on medication status, attribution, negation, uncertainty and pending actions. Any improvement applies to writing handovers from supplied notes. General medical reasoning and clinical decision support would require their own evaluations.
+The final training upload contains **3,000 handovers from distinct case families**, all written by GLM 5.3 High Thinking. We checked paragraph structure and cited numbers against the source note, then used an independent GPT-OSS-120B review to screen the prose for material omissions and unsupported claims. Of the selected targets, 2,546 passed on the first attempt, 276 came from revisions, and 178 came from the frozen reserve. We kept 60 development cases and 200 test cases apart from training. [Verified dataset counts and hashes](../../research-writeup/narrative-study/results/dataset-composition.json) · [Source research and licences](sources/README.md) · [Target screening](label_gate.py)
+
+The held-out sources are Microsoft MTS-Dialog, Synthetic Hospital, MedDeID and fresh MITRE Synthea simulations. The blind audit uses 15 notes per source. Each has a different source family. Judges receive each note with its numbered excerpts, and candidate identities are hidden. A fixed four-note panel from the same sources measures CPU inference after the selected student's export. [Audit protocol](evaluation/README.md) · [Study article](../../research-writeup/narrative-study/article.md)
+
+A separate transfer test uses 20 published simulated visits from Google DeepMind and Google Research’s longitudinal AMIE study. Across five specialties, the panel includes ten cases from Canada and ten from India. Only the simulated patient’s self-contained statements enter the handover prompt. The 63 retained turns were checked against their original speaker and position. [AMIE panel, attribution and reproduction](sources/frontier-external/README.md)
+
+## Running the study
+
+Use `data_build.py` to prepare the input splits, `label_batches.py` to partition labeling requests, and `cloud_inputs.py` to build Distil upload directories. `distil_jobs.py` records the provider’s quote and job receipt for each operation. `wave.py` quotes, launches and collects independent jobs. Queries, predictions, weights and identifiable billing details stay in the private run directory. Each tool prints its arguments with `--help`.
+
+To reconstruct the original splits, the builder needs the pinned source snapshots and the earlier note inventory used to detect cross-study overlap. It validates their digests before selecting cases. The source guide includes the Synthea generator version, seeds and release hashes. A clean repository checkout contains the builders and source citations. The raw historical inventory lives in the research workspace. [Public source acquisition](../expanded-sources/README.md) · [Historical holdout inventory](../scale-holdout/README.md) · [Synthea generation](sources/README.md)
+
+From the repository root, with those inputs available, run the three commands in order.
+
+```powershell
+$narrativeRun = '../.trial-tools/narrative-study'
+$priorStudy = '../.trial-tools/study-run'
+$builder = 'clinical-handover/study/narrative/data_build.py'
+python $builder smoke --run $priorStudy --out "$narrativeRun/inputs"
+python $builder full --run $priorStudy --out "$narrativeRun/inputs" --synthea-dir "$narrativeRun/sources/synthea/release-us33"
+python $builder verify --run $priorStudy --out "$narrativeRun/inputs"
+```
+
+`cohort.py` freezes a single checked upload and creates a separate config for each student size. After checkpoint selection, the CPU tools build the Q4_K_M model, run the timing panel and accept a note from a file or stdin. [Offline handover commands](offline/README.md)
+
+The earlier 18,319-row checkpoint learned seven-section extraction. Its [published report](../../research-writeup/article.md) and [six-note narrative check](../../research-writeup/results/offline-narrative-smoke.json) describe that checkpoint. This study measures direct training on cited prose. All clinical accuracy estimates depend on the measured cases and named reviewer.

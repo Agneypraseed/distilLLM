@@ -136,7 +136,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--run-dir', type=Path, default=DEFAULT_RUN)
     sub = parser.add_subparsers(dest='action', required=True)
-    for action in ('balance', 'upload', 'quote', 'submit', 'status', 'collect'):
+    for action in ('balance', 'upload', 'download-root', 'quote', 'submit', 'status', 'collect'):
         cmd = sub.add_parser(action)
         cmd.add_argument('name', type=identity)
         if action == 'upload':
@@ -166,6 +166,8 @@ def main():
             raise ValueError('The bundle name already identifies different files')
         write(original, source)
         result = once(receipts / f'{key}-root.json', lambda: cli('dataset', 'create', '--data', bundle))
+    elif args.action == 'download-root':
+        result = collect(run, 'dataset', key, read(receipts / f'{key}-root.json')['id'])
     elif args.action == 'quote':
         request = {'operation': args.operation, 'parent': args.parent}
         if args.config:

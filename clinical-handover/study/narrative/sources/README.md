@@ -15,9 +15,10 @@ Use Java 17 or later and the [official Synthea v3.3.0 binary](https://github.com
 Run from the repository root with a new output directory. The raw text contains synthetic names, provider information, and a snapshot whose age refers to the end of simulation. Keep that raw export in scratch and pass only the selected notes to the study assembler.
 
 ```powershell
-$jar = 'D:/Me/Hacks/distilLLM/.trial-tools/narrative-study/sources/synthea/synthea-v3.3.0.jar'
-$native = 'D:/Me/Hacks/distilLLM/.trial-tools/narrative-study/sources/synthea/native-us-350'
-$selected = 'D:/Me/Hacks/distilLLM/.trial-tools/narrative-study/sources/synthea/release-us33'
+$syntheaDir = Join-Path (Resolve-Path '..') '.trial-tools/narrative-study/sources/synthea'
+$jar = Join-Path $syntheaDir 'synthea-v3.3.0.jar'
+$native = Join-Path $syntheaDir 'native-us-350'
+$selected = Join-Path $syntheaDir 'release-us33'
 $expected = '8ba04f7d73abadd5a377e41edf24c5c83935a1cb07c6d982cd5db731ef1cf445'
 if ((Get-FileHash -Algorithm SHA256 -LiteralPath $jar).Hash.ToLowerInvariant() -ne $expected) { throw 'Synthea digest mismatch' }
 if (Test-Path -LiteralPath $native) { throw 'Choose a fresh Synthea output directory' }
@@ -31,7 +32,7 @@ python -B clinical-handover/study/narrative/sources/prepare_synthea.py `
   --encounters "$native/text_encounters" --out $selected
 ```
 
-The selection reads the native `ENCOUNTER` and `CONTINUING` blocks, removes empty headings and layout whitespace, and strips facility names and the export-wide demographics and allergy snapshot. It preserves clinical lines, dates and measurement units in each retained section. Continuing conditions and medications are those the exporter reports as active across the encounter. The encounter-level medication block does not alone prove current use or administration. The corpus covers ordinary care documentation and contains no new biomedical protocols. [Pinned TextExporter](https://github.com/synthetichealth/synthea/blob/995cf2fd33e67918d4e33110d9f68ad248002221/src/main/java/org/mitre/synthea/export/TextExporter.java)
+The selection reads the native `ENCOUNTER` and `CONTINUING` blocks, removes empty headings and layout whitespace, and strips facility names and the export-wide demographics and allergy snapshot. It preserves clinical lines, dates and measurement units in each retained section. Continuing conditions and medications are those the exporter reports as active across the encounter. A medication listed at the encounter still needs explicit source evidence to establish current use or administration. [Pinned TextExporter](https://github.com/synthetichealth/synthea/blob/995cf2fd33e67918d4e33110d9f68ad248002221/src/main/java/org/mitre/synthea/export/TextExporter.java)
 
 The generator produced 17,735 encounter files from 350 simulated patient families. The filter accepted 4,650 notes, excluded 7,806 with insufficient encounter evidence, and excluded 5,279 longer than 3,000 characters. The raw file-set hash was `e20781113e02fa58c1dea65e473ab00613b3bcdab4c459bae2dcd03007bf385f`. Stable patient hashes determine the split before selection. The sampler balances eligible encounter settings and caps repetitive templates, with at most one note per held-out family and three candidates per training family. The final study assembler may further subsample this source, including limiting training to a single encounter per family.
 

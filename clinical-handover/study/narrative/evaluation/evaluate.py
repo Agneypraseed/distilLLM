@@ -64,6 +64,27 @@ def strict_object(text):
     return value
 
 
+def config_fields(path, section, names):
+    text = path.read_text(encoding="utf-8-sig")
+    if text.lstrip().startswith("{"):
+        values = strict_object(text)[section]
+        return {name: values[name] for name in names}
+    blocks = re.findall(rf"(?m)^{re.escape(section)}:[ \t]*\n((?:[ \t]+[^\n]*\n?)*)", text)
+    if len(blocks) != 1:
+        raise ValueError(f"{path}: expected a single {section} config section")
+    values = {}
+    for name in names:
+        matches = re.findall(rf"(?m)^  {re.escape(name)}:[ \t]*([^\r\n#]+)", blocks[0])
+        if len(matches) != 1:
+            raise ValueError(f"{path}: expected one {section}.{name} value")
+        literal = matches[0].strip()
+        try:
+            values[name] = json.loads(literal)
+        except json.JSONDecodeError:
+            values[name] = literal.strip("\"'")
+    return values
+
+
 @dataclass(frozen=True)
 class Case:
     case_id: str

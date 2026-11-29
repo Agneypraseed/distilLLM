@@ -1,0 +1,52 @@
+{
+  "dataset_id": "ac295f86-533a-491e-bb4b-4f10820c5c5a",
+  "uploaded_sha256": {
+    "config.yaml": "746c607c1a33142cda11f62a42be4df4a258b6daac4949312a006edae81f316e",
+    "job_description.json": "c1ceddb049a8d9d476ec7312cc4d7db61f972f9e8c0d9663cb579d22d0c443c1",
+    "test.jsonl": "59d6f01dc1b600ea08ca97058c044d0d8b9ab31f82de420cd5e8a795253a9a9a",
+    "train.jsonl": "2cb0b10e32033c4aedf2afb2dd2b4217ee2b7e9033aae742bd8c7eef14ab4d76"
+  },
+  "cohort_summary_sha256": "56df763451d10de8f65e0a31b9f5704eb1c55211b20db369db24b86a55240381",
+  "upload_receipt_sha256": "0a888f936fa86bc5f723c34cedce2a4e897d4b91430217af554d871c5704014c",
+  "uploaded_files_receipt_sha256": "0ce9182397aa534e29edb70892a35adf44b8e244205579581684e4cb4cc91821",
+  "provider_roundtrip_manifest_sha256": "6219aa810d2bfaef2a41dd2eefbe84b2c35a36604ec4fd082537886c7fa2d09d",
+  "source_lock_sha256": "1cdc1bc81a88b8c78551239ee4ee57516f9e9148bc962bccff6cdd708d3c2b98",
+  "train_source_manifest_sha256": "d0d3d9547d9af8c820512e27ba47298f7289f047cc21c98a0438c4cda7919361",
+  "test_source_manifest_sha256": "0c7f2a733f17d1f94a661c0aa13161e2a05063092314403849d152afc8093323",
+  "training_by_prior_exposure": {
+    "no_prior_case_or_family_match": 1156,
+    "previous_training_family": 400,
+    "previous_training_note": 1444
+  },
+  "groups": {
+    "Training upload": {
+      "notes": 3000,
+      "source_counts": {
+        "aci_bench": 3,
+        "meddeid": 1157,
+        "mts_dialog": 851,
+        "simsum": 246,
+        "synthea_native": 172,
+        "synthetic_hospital": 571
+      }
+    },
+    "Held-out test": {
+      "notes": 200,
+      "source_counts": {
+        "meddeid": 30,
+        "mts_dialog": 80,
+        "synthea_native": 39,
+        "synthetic_hospital": 51
+      }
+    },
+    "Blind audit subset": {
+      "notes": 60,
+      "source_counts": {
+        "meddeid": 15,
+        "mts_dialog": 15,
+        "synthea_native": 15,
+        "synthetic_hospital": 15
+      }
+    }
+  }
+}

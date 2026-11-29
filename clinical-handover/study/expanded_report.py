@@ -597,7 +597,7 @@ def loss_data(logs, job_ids):
         path = logs / f"{label}.log"
         if not path.is_file() and identifier:
             path = logs / f"{identifier}.log"
-        traces[label] = extract(path, identifier)
+        traces[label] = extract(path, identifier, include_timing=True)
     if len({trace["raw_log_sha256"] for trace in traces.values()}) != len(traces):
         raise ValueError("a worker log was assigned to more than one arm")
     return traces

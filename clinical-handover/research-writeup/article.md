@@ -12,7 +12,7 @@ The handover contains seven arrays for symptoms, history, observations, medicati
 
 In the 80-note development set, some generated labels put a pending lab result into both observations and missing information. The revised prompt assigns it to missing information alone. It also distinguishes symptoms that were denied from symptoms that were never checked, and keeps a one-time drug administration distinct from ongoing use. These changes fixed the contract before the model comparison.
 
-## How we construct the benchmark
+## The original 300-note benchmark
 
 The benchmark contains 200 notes from ACI-BENCH and 100 generated challenge notes. ACI-BENCH contains scripted and role-played encounters. Its encounter notes were generated and then checked or revised by domain experts. We use those notes as inputs to our note-to-JSON task, with the original split labels and case IDs preserved in the manifest. We selected all 120 encounters in the original test splits, 20 in validation, and 60 in training. All 200 are held out from this study's training. The public release makes prior model exposure possible. [ACI-BENCH paper](https://doi.org/10.1038/s41597-023-02487-3) · [Source selection and license](../study/public-source/README.md)
 
@@ -30,7 +30,7 @@ The saved pairs consist of the note and the teacher's answer. The worker's logge
 
 GLM generates new note–handover pairs. Distil's validator screens the responses for unsupported claims, misattribution, polarity, medication timing, omitted material findings, and schema errors. Local screening checks the schema and catches some duplicate and incompatible category assignments. We reviewed a 128-row preview before each training-generation phase and selected 2,500 accepted examples from each. The intake batch had a 57-word median, and the longer batch had a 123-word median. The public test notes had a 416-word median and the challenges had a 65-word median. Note length and source therefore differ across the two evaluation slices. The five architectures use the same assembled 5,000-example training set and the same preset of two epochs, per-device batch size four, four gradient-accumulation steps, and learning rate 2e-4. The student learns from the teacher's written answers through supervised fine-tuning. [Training configuration](../study/config.yaml) · [Distil training workflow](https://www.distillabs.ai/docs/build/model-training/)
 
-## How we compare the models
+## How we compared the initial checkpoints
 
 We ran the GLM teacher twice on the frozen benchmark. For each completed student, we compared Distil's reference-based judge score with its own base checkpoint and with the mean of the two teacher runs. Distil exposes the base scores as aggregates. We checked all available teacher and tuned predictions against the frozen inputs, computed scores by note source, and validated the seven-section JSON schema. Scores are conditional on the benchmark's mix of public scripted encounters and synthetic challenge cases.
 
@@ -38,7 +38,7 @@ We locked 40 ACI-BENCH and 20 challenge cases before opening the performance out
 
 In Together AI's translation study, an early run improved Lao and degraded Thai. Measuring both language slices made the regression visible. We follow that reporting pattern by keeping the ACI-BENCH and challenge results available alongside the aggregate and counting audited errors by clinical distinction. [Together AI's distillation study](https://www.together.ai/blog/distilling-kimi-into-qwen)
 
-## Results and running costs
+## Results and running costs at 5,000 training examples
 
 The GLM teacher scored **87.93%** on average across two Distil evaluations. Each export contained all 300 predictions, and each produced 296 schema-valid handovers. Reference-based scores on the public notes stayed within 0.09 percentage points across repeats. The generated challenge scores varied by 3.05 points. [Evidence ledger](evidence-ledger.md) · [Chart and measurement plan](chart-plan.md)
 
@@ -136,7 +136,7 @@ All four cloud jobs completed. The 4B outputs passed the JSON schema on 399/400 
 
 The scaling results left a question open. Would the student preserve more facts if it saw the kinds of writing that were difficult at evaluation? We retained the original 10,000 examples and assembled four public sources for the next comparison. MTS-Dialog supplies short de-identified note sections, where the right answer can have six or seven empty arrays. SimSUM supplies respiratory encounters, MedDeID spans six UK and US document types, and Synthetic Hospital supplies longer records from simulated patients. Of the 12,771 eligible source notes sent for labeling or reserved for that purpose, 899 came from MTS-Dialog. The other three collections are synthetic. [Source counts, provenance and split rules](next-experiment.md)
 
-The new evaluation contains 585 notes. We preserved the original 400 and added 185 from held-out groups in the four new sources. The public-mix checkpoint adds accepted GLM-labeled public notes to the original training data. A second checkpoint adds newly generated GLM scenarios, using examples drawn exclusively from training families. A fresh run on the original data provides a comparison on the new cases. All three use Qwen3.5-4B and the same prompt and hyperparameters. With epochs fixed at two, larger datasets also give the optimizer more updates. [Data preparation and split checks](../study/expanded_mix.py)
+The new evaluation contains 585 notes. We reused the 400 cases that informed the earlier model and dataset-size choices, and added 185 from held-out groups in four new sources. The public-mix checkpoint adds accepted GLM-labeled public notes to the original training data. A second checkpoint adds newly generated GLM scenarios, using examples drawn exclusively from training families. A fresh run on the original data provides a comparison on the new cases. All three use Qwen3.5-4B and the same prompt and hyperparameters. With epochs fixed at two, larger datasets also give the optimizer more updates. [Data preparation and split checks](../study/expanded_mix.py)
 
 | Public source | Eligible candidate notes | Accepted training pairs | Distinct accepted source groups | Median input words |
 | --- | ---: | ---: | ---: | ---: |
@@ -163,6 +163,14 @@ We then gave three reviewers identical source notes, proposed handovers and grad
 A flag could cite a different concern from the source review. We checked the three additional definite cases that Qwen flagged after GPT-OSS had passed them. Two flags matched the source-supported error. One mistook a one-time medication administration for evidence of ongoing use. We also tested four separate prompts per note. That version flagged 11 of 14 cases with definite errors but passed none of the six without a clear error. Thirty-nine of its 96 subjudgments failed output validation. We retained it as a calibration experiment.
 
 Across all 3,746 candidates the broad GPT-OSS pass returned 2,842 passes, 616 flags and 288 invalid responses. Separate text checks of narrowly defined medication-status errors confirmed 22 cases, two overlapping the original 14. Enforcing all 34 confirmed exclusions left **2,820** original GLM pairs for a second review. Repeating GPT-OSS on the calibration notes within the full run flagged only three of the 14 definite cases, down from six on the first run. Both runs used the same grading instructions. [Training-label review implementation](../study/expanded_label_review.py)
+
+Qwen3.8 Medium reviewed the 2,820 surviving pairs with the same instructions. It passed 1,533, flagged 1,196 and returned 91 invalid judgments. Before seeing Qwen's decisions, two Codex reviewers had checked 40 of these pairs against their source notes. Qwen rejected 16 of the 24 pairs where the reviewers found definite errors and retained 9 of the 10 where they found no clear error. The remaining six were uncertain.
+
+We then examined 24 pairs selected by a fixed hash order among the 1,533 that passed both automated reviews. Nine had a definite material discrepancy, five were uncertain and ten had no clear error. For example, one handover assigned a date to a bleeding episode when the source dated only the subsequent medication stop. Removing the nine definite errors left **1,524 fresh GLM pairs** for final assembly. The 40- and 24-case samples overlap on 22 cases, so pooling their error rates would double-count evidence. These source checks show how often an error could survive two reviewers on the sampled labels. [Selection, verification and exclusion code](../study/expanded_mix.py)
+
+![Training examples from each source in the three Qwen3.5-4B datasets](results/expanded-training-data.svg)
+
+*Every row in a smaller training set appears unchanged in the next larger set. The 19,843-pair upload contains 10,000 original GLM pairs, 8,319 public-source pairs with GLM targets and 1,524 fresh GLM pairs. We downloaded all three datasets from Distil and matched their training, test, configuration and task files byte for byte.* [Frozen dataset sizes, hashes and cloud IDs](results/expanded-data.json)
 
 The independent audit covers 60 preselected notes, with 40 drawn from the seven published sources and 20 from the semantic challenges. Kimi saw only the source when it selected the material facts. Each accepted fact includes an evidence span found in the note. The resulting inventory contains 445 facts, with one to eight per note. The protocol applies the same fact IDs to every checkpoint with model identities masked. This fixes the denominator for critical omissions across models, addressing a problem observed in the earlier GPT-OSS audit. Kimi can still overlook a material fact when choosing its eight, especially in a long record. GLM also supplies both training targets and the native reference grade, so the two evaluations answer different questions. [Fixed-inventory audit procedure](../study/expanded_audit.py)
 

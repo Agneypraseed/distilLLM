@@ -34,6 +34,23 @@
           "sha256": "f82c8808bf71296a73daf4af9896e4fa76454a3c64a0de9e43c45086f0a4489e",
           "bytes": 16079199
         }
+      },
+      "augmented": {
+        "train": {
+          "rows": 19843,
+          "sha256": "54b8a0e57285830b2f7dd1fd380fbb6fe31f32068c91dd28234a115ef2a4a56e",
+          "bytes": 52476245
+        },
+        "test": {
+          "rows": 585,
+          "sha256": "0f1481ea74ae07181a96e323dd353e552e659b6e9d1e78721cdb75487135a507",
+          "bytes": 1946547
+        },
+        "train_manifest": {
+          "rows": 19843,
+          "sha256": "8ba07ceb76246ae4043c7759721fa0c106ebd09a1ae795674010aa349675197e",
+          "bytes": 17892419
+        }
       }
     },
     "lock_sha256": "195ac715c6222ac6266c45352d2499d29d4b59466e4127011c2aae046d55c370",
@@ -217,7 +234,51 @@
         "missing_information_without_explicit_cue": 9
       },
       "generated_lineage": "The recorded seeds come only from locked training families. Distil's generated pairs do not identify an individual parent case or longitudinal patient. Generated-note hashes, numeric-template matches and word-trigram screening cover detectable repeats."
+    },
+    "glm-production-first-pass": {
+      "screen_version": 2,
+      "screen_changes": "Version 2 quarantines current medication supported only by a single encounter administration, pending/unavailable values embedded in observations, and test-result status inferred from a procedure or plan. New generated pairs are screened for identifiers and substantial copying of seeds.",
+      "counts": {
+        "export_rows": 5066,
+        "exact_duplicate": 32,
+        "held_for_fidelity": 802,
+        "invalid_schema": 309,
+        "non_placeholder_identifier_in_generated_pair": 177
+      },
+      "accepted": 3746,
+      "generation_job_id": "69023bfa-a972-47da-9079-9208d9bedb4f",
+      "seed_train_sha256": "9fcf8b64b58651d0c3ffe7e0b43147018d3539fd6683ec2b03f9c45f680e6090",
+      "seed_manifest_sha256": "5f5fa51d13597e612be5cb4204a86ec6624476345beadb291e088a97619ebf90",
+      "seed_rows": 32,
+      "known_incorrect_seed_references": 0,
+      "flags_by_code": {
+        "test_result_status_inferred_from_action": 327,
+        "missing_information_without_explicit_cue": 292,
+        "unmatched_medications_quantity": 159,
+        "provisional_finding_in_history": 20,
+        "isolated_administration_marked_current": 36,
+        "refill_gap_marked_held": 11,
+        "unavailable_detail_in_observation": 19
+      },
+      "generated_lineage": "The recorded seeds come only from locked training families. Distil's generated pairs do not identify an individual parent case or longitudinal patient. Generated-note hashes, numeric-template matches and word-trigram screening cover detectable repeats."
     }
+  },
+  "production_augmentation": {
+    "source": {
+      "generation_job_id": "69023bfa-a972-47da-9079-9208d9bedb4f",
+      "distil_job_id": "69023bfa-a972-47da-9079-9208d9bedb4f",
+      "seed_train_sha256": "9fcf8b64b58651d0c3ffe7e0b43147018d3539fd6683ec2b03f9c45f680e6090",
+      "seed_manifest_sha256": "5f5fa51d13597e612be5cb4204a86ec6624476345beadb291e088a97619ebf90",
+      "seed_rows": 32,
+      "known_incorrect_seed_references": 0,
+      "file": "glm-reviewed-full-5000/train.jsonl",
+      "file_sha256": "fac7689181b9888908bc23743237a3edb0b9f27cea098d0094426b7a640cdbe2",
+      "parent_dataset_id": "db8edd0f-aa79-461d-9639-0f959d5b172d",
+      "export_rows": 5066
+    },
+    "screened_rows": 1524,
+    "duplicate_rejections_at_merge": {},
+    "added_rows": 1524
   },
   "independent_inventory": {
     "judge": "moonshotai.kimi-k3.1-pro",
@@ -226,5 +287,996 @@
     "min_facts": 1,
     "max_facts": 8,
     "inventory_sha256": "2a212bfa9fbea350a07703e6082783e4c0bea57963f65f21dc4522b40a6f6395"
+  },
+  "verified_cloud_datasets": {
+    "baseline": {
+      "distil_dataset_id": "0ff3918a-b75c-4155-a2e5-f1b909da85cc",
+      "config_sha256": "04ec79cae55f01859e882c9971352a4e518eda91623f5888c238fd59cd660bdb",
+      "task_sha256": "0e99b72d63c77c62db167c3e0140a0979fb777ca27c0c42c0c22eb565b2fb99a",
+      "train": {
+        "rows": 10000,
+        "bytes": 17831546,
+        "sha256": "06ce0bc636e96885cae3a873f7cf1c79d588b3cfbf07eecd4086d5619bf583dd"
+      },
+      "test": {
+        "rows": 585,
+        "bytes": 1946547,
+        "sha256": "0f1481ea74ae07181a96e323dd353e552e659b6e9d1e78721cdb75487135a507"
+      },
+      "slm_id": "2a6facd6-cc1d-4342-bac2-559108cc39b8"
+    },
+    "control": {
+      "distil_dataset_id": "d661e384-4e2a-45cd-ab58-fa802f5bc001",
+      "config_sha256": "04ec79cae55f01859e882c9971352a4e518eda91623f5888c238fd59cd660bdb",
+      "task_sha256": "0e99b72d63c77c62db167c3e0140a0979fb777ca27c0c42c0c22eb565b2fb99a",
+      "train": {
+        "rows": 18319,
+        "bytes": 49038393,
+        "sha256": "5b61c51cf5d5a8e7c6d945bc0374d84bd6b394a0e46b7570c950d56bbcd64135"
+      },
+      "test": {
+        "rows": 585,
+        "bytes": 1946547,
+        "sha256": "0f1481ea74ae07181a96e323dd353e552e659b6e9d1e78721cdb75487135a507"
+      },
+      "slm_id": "dfb17e63-6bdd-4f6f-887b-fd372a81ae2b"
+    },
+    "augmented": {
+      "distil_dataset_id": "3d481916-a583-458b-bed7-c67f5f5f7385",
+      "config_sha256": "04ec79cae55f01859e882c9971352a4e518eda91623f5888c238fd59cd660bdb",
+      "task_sha256": "0e99b72d63c77c62db167c3e0140a0979fb777ca27c0c42c0c22eb565b2fb99a",
+      "train": {
+        "rows": 19843,
+        "bytes": 52476245,
+        "sha256": "54b8a0e57285830b2f7dd1fd380fbb6fe31f32068c91dd28234a115ef2a4a56e"
+      },
+      "test": {
+        "rows": 585,
+        "bytes": 1946547,
+        "sha256": "0f1481ea74ae07181a96e323dd353e552e659b6e9d1e78721cdb75487135a507"
+      },
+      "slm_id": "69f58fc5-12e3-455b-9b90-5234291699da"
+    }
+  },
+  "training_label_review": {
+    "initial_sample": {
+      "generation_job_id": "69023bfa-a972-47da-9079-9208d9bedb4f",
+      "candidate_pairs": 3746,
+      "sampled": 24,
+      "accepted_sha256": "eea9b00c7ec73b75f6f711a97ebbf8498a8419c78c6bb9bff1388b7c9841b6b9",
+      "review_packet_sha256": "a60bb0b04b8d690d28f1b598429759ec9091bb195a956870db8be20304e3a8ca",
+      "selection": "Ascending SHA-256 of generation_job_id, pipe, and note_sha256.",
+      "verdict_counts": {
+        "no_clear_error": 6,
+        "definite": 14,
+        "uncertain": 4
+      },
+      "rejected_before_freeze": 14,
+      "rejections_sha256": "4d33c4b4e52cf9b17c6995c8d5346fc8539eb3c77b63e0a62b251fcb87bfe4f6",
+      "assessment_sha256": {
+        "assessment-a.jsonl": "609fb77801b39143c28fb9d4a4d2fb198df3e8681b457d4d6790f79cc6253d35",
+        "assessment-b.jsonl": "93fa376ca76c53958e102447a30dd7f2464a526f30f30278165fb40465605edd"
+      },
+      "review_type": "Independent nonclinical source-text checks of generated training targets before the final freeze."
+    },
+    "targeted_medication_review": {
+      "input_sha256": "eea9b00c7ec73b75f6f711a97ebbf8498a8419c78c6bb9bff1388b7c9841b6b9",
+      "input_rows": 3746,
+      "source_reviewed": 22,
+      "confirmed_by_class": {
+        "historical_for_explicit_stop": 15,
+        "unknown_for_started_scheduled_course": 7
+      },
+      "overlap_with_prior_review_rejections": 2,
+      "additional_rejections": 20,
+      "rejections_sha256": "dc22f538a8b1a2fd901e94c1f988cf17529988e45306e0cfa980191d6200370b"
+    },
+    "grader_reviews": {
+      "preview-replayed": {
+        "judge": "openai.gpt-oss-120b",
+        "mode": "preview",
+        "requested_rows": 24,
+        "training_pool_sha256": "eea9b00c7ec73b75f6f711a97ebbf8498a8419c78c6bb9bff1388b7c9841b6b9",
+        "request_sha256": "691de15aa4b99314f3e4113cfba01aed4d413a42097494f31ab47c1574f355b0",
+        "grader_counts": {
+          "accepted": 14,
+          "flagged": 9,
+          "invalid": 1,
+          "missing": 0
+        },
+        "dispositions": {
+          "confirmed_reject": 14,
+          "grader_reject": 3,
+          "retained": 7
+        },
+        "calibration": {
+          "definite": {
+            "accepted": 7,
+            "flagged": 6,
+            "invalid": 1,
+            "missing": 0
+          },
+          "no_clear_error": {
+            "accepted": 4,
+            "flagged": 2,
+            "invalid": 0,
+            "missing": 0
+          },
+          "uncertain": {
+            "accepted": 3,
+            "flagged": 1,
+            "invalid": 0,
+            "missing": 0
+          }
+        },
+        "confirmed_rejections": {
+          "additional_confirmed": 0,
+          "additional_manifest_sha256": null,
+          "additional_only": 0,
+          "additional_only_overrode_grader_pass": 0,
+          "overlap": 0,
+          "sample_confirmed": 14,
+          "sample_only": 14,
+          "total_unique": 14
+        },
+        "artifacts_sha256": {
+          "adjudications.jsonl": "9b4ca617b39eb7829ddb3c9b7485314c614fd262bbe31048569681f0371752a8",
+          "verdicts.jsonl": "93b8682c2a0f2d35a350d7c7bbd8792b43b00f2edfe9b8f0ccf937b0fc0b9875"
+        },
+        "shards": {
+          "semantic-gate-preview": {
+            "distil_job_id": "7184bbc3-db65-4965-97a8-5836f71d9ef5",
+            "native_config_sha256": "0762342b4941a1b86df0409b34043a07ed2878de6ea445810f98a70a01c013a5",
+            "native_teacher_model": "openai.gpt-oss-120b",
+            "predictions_sha256": "a8860807bf4e32775f0ba35fe95b61fa8f675d5d8f96bf473e3fb9fce3185082",
+            "receipt_sha256": "89501c4ef684269214f4c9ec2685560dcc01931eef6845fb80e7963d7251d9e7",
+            "requested_rows": 24,
+            "returned_rows": 24,
+            "run_label": "semantic-gate-preview",
+            "status": "JOB_SUCCESS"
+          }
+        }
+      },
+      "glm-high-results": {
+        "judge": "zai.glm-5.3-high-thinking",
+        "mode": "preview",
+        "requested_rows": 24,
+        "training_pool_sha256": "eea9b00c7ec73b75f6f711a97ebbf8498a8419c78c6bb9bff1388b7c9841b6b9",
+        "request_sha256": "691de15aa4b99314f3e4113cfba01aed4d413a42097494f31ab47c1574f355b0",
+        "grader_counts": {
+          "accepted": 19,
+          "flagged": 5,
+          "invalid": 0,
+          "missing": 0
+        },
+        "dispositions": {
+          "confirmed_reject": 14,
+          "grader_reject": 1,
+          "retained": 9
+        },
+        "calibration": {
+          "definite": {
+            "accepted": 10,
+            "flagged": 4,
+            "invalid": 0,
+            "missing": 0
+          },
+          "no_clear_error": {
+            "accepted": 5,
+            "flagged": 1,
+            "invalid": 0,
+            "missing": 0
+          },
+          "uncertain": {
+            "accepted": 4,
+            "flagged": 0,
+            "invalid": 0,
+            "missing": 0
+          }
+        },
+        "confirmed_rejections": {
+          "additional_confirmed": 0,
+          "additional_manifest_sha256": null,
+          "additional_only": 0,
+          "additional_only_overrode_grader_pass": 0,
+          "overlap": 0,
+          "sample_confirmed": 14,
+          "sample_only": 14,
+          "total_unique": 14
+        },
+        "artifacts_sha256": {
+          "adjudications.jsonl": "61c93938428832ce3c438d172d00b288210f3e2a8eb5daeddccfe57e926ed290",
+          "verdicts.jsonl": "618d2c79ec6740f7156824014f63ae36667bf3158a0f77d8d489092ffd84b9ee"
+        },
+        "shards": {
+          "semantic-gate-preview": {
+            "distil_job_id": "e2d3b8fa-d057-44fa-8a89-469dd8badd8f",
+            "native_config_sha256": "efd6e8597ca73acd7c9b39c591c1f863cd8e1e799a4b5a85021c36749a99f6a9",
+            "native_teacher_model": "zai.glm-5.3-high-thinking",
+            "predictions_sha256": "feaef0e8efa1557e15f847a6177fd1350d7538820e82aa5109a1473157af1cae",
+            "receipt_sha256": "6bb48db53438ffdb68a215ac7a729a62b5b091b0c201fd045fd512f88bb9ed08",
+            "requested_rows": 24,
+            "returned_rows": 24,
+            "run_label": "qc-glm-preview",
+            "status": "JOB_SUCCESS"
+          }
+        }
+      },
+      "qwen-medium-results": {
+        "judge": "Qwen3.8-2.4T-A95B-medium-thinking",
+        "mode": "preview",
+        "requested_rows": 24,
+        "training_pool_sha256": "eea9b00c7ec73b75f6f711a97ebbf8498a8419c78c6bb9bff1388b7c9841b6b9",
+        "request_sha256": "691de15aa4b99314f3e4113cfba01aed4d413a42097494f31ab47c1574f355b0",
+        "grader_counts": {
+          "accepted": 14,
+          "flagged": 10,
+          "invalid": 0,
+          "missing": 0
+        },
+        "dispositions": {
+          "confirmed_reject": 14,
+          "grader_reject": 3,
+          "retained": 7
+        },
+        "calibration": {
+          "definite": {
+            "accepted": 7,
+            "flagged": 7,
+            "invalid": 0,
+            "missing": 0
+          },
+          "no_clear_error": {
+            "accepted": 5,
+            "flagged": 1,
+            "invalid": 0,
+            "missing": 0
+          },
+          "uncertain": {
+            "accepted": 2,
+            "flagged": 2,
+            "invalid": 0,
+            "missing": 0
+          }
+        },
+        "confirmed_rejections": {
+          "additional_confirmed": 0,
+          "additional_manifest_sha256": null,
+          "additional_only": 0,
+          "additional_only_overrode_grader_pass": 0,
+          "overlap": 0,
+          "sample_confirmed": 14,
+          "sample_only": 14,
+          "total_unique": 14
+        },
+        "artifacts_sha256": {
+          "adjudications.jsonl": "a2b13d2407596c67d45c53fddfedaa8a0251954497fe684a3882746ee77eda5a",
+          "verdicts.jsonl": "370bb261c8b162fa8783d15eee328490fac89e070393c11b043e651a2369bee9"
+        },
+        "shards": {
+          "semantic-gate-preview": {
+            "distil_job_id": "f16cbcfc-6f84-4f33-b7b3-16078599f435",
+            "native_config_sha256": "3d6a2695002c4b9453e54ae10a29812b21c07837c037efffcb4113290f304538",
+            "native_teacher_model": "Qwen3.8-2.4T-A95B-medium-thinking",
+            "predictions_sha256": "4f2f04ee2f7a5a603a96148cca37ed357bf5380dc369259acef1da2cf026cbb3",
+            "receipt_sha256": "ecc5f557eed30bd5e216e212bdd33299e449abfb6db1cde1bcbb54c39a4b1ee4",
+            "requested_rows": 24,
+            "returned_rows": 24,
+            "run_label": "qc-qwen-preview",
+            "status": "JOB_SUCCESS"
+          }
+        }
+      },
+      "full-results": {
+        "judge": "openai.gpt-oss-120b",
+        "mode": "full",
+        "requested_rows": 3746,
+        "training_pool_sha256": "eea9b00c7ec73b75f6f711a97ebbf8498a8419c78c6bb9bff1388b7c9841b6b9",
+        "request_sha256": "2bd0e442a0d8b37e47c8da56554a2d39ec13bfb472013215321d38cccd338348",
+        "grader_counts": {
+          "accepted": 2842,
+          "flagged": 616,
+          "invalid": 288,
+          "missing": 0
+        },
+        "dispositions": {
+          "confirmed_reject": 34,
+          "grader_reject": 605,
+          "quarantined_invalid": 287,
+          "retained": 2820
+        },
+        "calibration": {
+          "definite": {
+            "accepted": 11,
+            "flagged": 3,
+            "invalid": 0,
+            "missing": 0
+          },
+          "no_clear_error": {
+            "accepted": 4,
+            "flagged": 1,
+            "invalid": 1,
+            "missing": 0
+          },
+          "uncertain": {
+            "accepted": 3,
+            "flagged": 1,
+            "invalid": 0,
+            "missing": 0
+          }
+        },
+        "confirmed_rejections": {
+          "additional_confirmed": 22,
+          "additional_manifest_sha256": "dc22f538a8b1a2fd901e94c1f988cf17529988e45306e0cfa980191d6200370b",
+          "additional_only": 20,
+          "additional_only_overrode_grader_pass": 11,
+          "overlap": 2,
+          "sample_confirmed": 14,
+          "sample_only": 12,
+          "total_unique": 34
+        },
+        "artifacts_sha256": {
+          "accepted.jsonl": "73d41a26c050d3d7669ebb8175478b4c93fb656109bbb4bd8805c8c007c33313",
+          "adjudications.jsonl": "1734586ec8502c21d2ca496162eef7145c89e38d3cd3ca0fe18dc81a812808d7",
+          "verdicts.jsonl": "6d4cf8a6effd1b0e93b93da74686f139d4ee6f6fd63f78d3e3ef356c8bb93632"
+        },
+        "shards": {
+          "semantic-gate-01": {
+            "distil_job_id": "6de2eea7-7308-4251-bf21-85c674d14373",
+            "native_config_sha256": "0762342b4941a1b86df0409b34043a07ed2878de6ea445810f98a70a01c013a5",
+            "native_teacher_model": "openai.gpt-oss-120b",
+            "predictions_sha256": "b3e8ffb19a04a594ed0b3b270e4dcd6811cd6b174e4994234cb1308fef476f99",
+            "receipt_sha256": "8c144cfc0c502425bdfbadc1c327be97b4a73cef857a2b0a973063244b48d13b",
+            "requested_rows": 400,
+            "returned_rows": 400,
+            "run_label": "semantic-gate-01",
+            "status": "JOB_SUCCESS"
+          },
+          "semantic-gate-02": {
+            "distil_job_id": "380f0c91-c526-4c8f-bc3d-3bc8267252f3",
+            "native_config_sha256": "0762342b4941a1b86df0409b34043a07ed2878de6ea445810f98a70a01c013a5",
+            "native_teacher_model": "openai.gpt-oss-120b",
+            "predictions_sha256": "9f80e39a0561b1f68845853530081455bb1bccc2d72393802be7ed83dd485c77",
+            "receipt_sha256": "ed42f881501d8e26de0524cef38b44ad37044e87a57e5b71097af216c936de72",
+            "requested_rows": 400,
+            "returned_rows": 400,
+            "run_label": "semantic-gate-02",
+            "status": "JOB_SUCCESS"
+          },
+          "semantic-gate-03": {
+            "distil_job_id": "34628dc1-759d-4e6c-becc-ff06bc3c4a6d",
+            "native_config_sha256": "0762342b4941a1b86df0409b34043a07ed2878de6ea445810f98a70a01c013a5",
+            "native_teacher_model": "openai.gpt-oss-120b",
+            "predictions_sha256": "cdd36525ba628dbb25edcbbc6bb10d3b24768a5e44c5a9a70f86a9c3d3848896",
+            "receipt_sha256": "cd37b60d7d8672141ef3b1d23b5944650969adeb44c967e85a7075fa9d102ecf",
+            "requested_rows": 400,
+            "returned_rows": 400,
+            "run_label": "semantic-gate-03",
+            "status": "JOB_SUCCESS"
+          },
+          "semantic-gate-04": {
+            "distil_job_id": "be7149c5-3be7-4fcb-8057-4e1fe8e02bb2",
+            "native_config_sha256": "0762342b4941a1b86df0409b34043a07ed2878de6ea445810f98a70a01c013a5",
+            "native_teacher_model": "openai.gpt-oss-120b",
+            "predictions_sha256": "02e2a3d8169b6e3ee616f7776981d6143baa0240f2e42e3b5cd79070074775a1",
+            "receipt_sha256": "d8d0e4c9be913d40f08325792ed60fb077d5694c0bba338bce867360aaed0ae0",
+            "requested_rows": 400,
+            "returned_rows": 400,
+            "run_label": "semantic-gate-04",
+            "status": "JOB_SUCCESS"
+          },
+          "semantic-gate-05": {
+            "distil_job_id": "869a4f6f-59eb-485a-b862-f684769bbaaf",
+            "native_config_sha256": "0762342b4941a1b86df0409b34043a07ed2878de6ea445810f98a70a01c013a5",
+            "native_teacher_model": "openai.gpt-oss-120b",
+            "predictions_sha256": "7455c4383382bb3814faca1937af2cd0cbdde65fd87992444240d51e39002c99",
+            "receipt_sha256": "baef4e99ff4cdffc95d070f17eae6ac76a785c7351a4a13b15be4b02258da277",
+            "requested_rows": 400,
+            "returned_rows": 400,
+            "run_label": "semantic-gate-05",
+            "status": "JOB_SUCCESS"
+          },
+          "semantic-gate-06": {
+            "distil_job_id": "c71f983a-2ad6-4dd5-b293-54552fb6463f",
+            "native_config_sha256": "0762342b4941a1b86df0409b34043a07ed2878de6ea445810f98a70a01c013a5",
+            "native_teacher_model": "openai.gpt-oss-120b",
+            "predictions_sha256": "5dec89c0836054d666701d7ae6863473433e193d6d6a1551c0a976a804020de4",
+            "receipt_sha256": "fd2ac45e3e009d88f7de4f282852c46b10de0cc2d17ef64aeccd6b481a3f7dfe",
+            "requested_rows": 400,
+            "returned_rows": 400,
+            "run_label": "semantic-gate-06",
+            "status": "JOB_SUCCESS"
+          },
+          "semantic-gate-07": {
+            "distil_job_id": "eca5877d-8ed6-401e-8789-52cc28bae820",
+            "native_config_sha256": "0762342b4941a1b86df0409b34043a07ed2878de6ea445810f98a70a01c013a5",
+            "native_teacher_model": "openai.gpt-oss-120b",
+            "predictions_sha256": "44335a48ff918e4cc3ed622e0677354481518c199ea95aa1246c241ea6431387",
+            "receipt_sha256": "c3ac4a03e2f0171e086dca42acf9a5f9d661cd57aa7c32789573242902a78d75",
+            "requested_rows": 400,
+            "returned_rows": 400,
+            "run_label": "semantic-gate-07",
+            "status": "JOB_SUCCESS"
+          },
+          "semantic-gate-08": {
+            "distil_job_id": "b1fafd6a-3eb6-4f4e-8500-9cce060b82e8",
+            "native_config_sha256": "0762342b4941a1b86df0409b34043a07ed2878de6ea445810f98a70a01c013a5",
+            "native_teacher_model": "openai.gpt-oss-120b",
+            "predictions_sha256": "03a5d605758b83b0c13e02dca02ac12085dbbce2899d3f570aff02c3e1bcf71a",
+            "receipt_sha256": "ca3a742c1f31c6373faf7e3b41ea0880fa4719f904da26010c1d605e7c552f34",
+            "requested_rows": 400,
+            "returned_rows": 400,
+            "run_label": "semantic-gate-08",
+            "status": "JOB_SUCCESS"
+          },
+          "semantic-gate-09": {
+            "distil_job_id": "d8721e82-14d2-4882-8dcc-6ed1f5a9fef6",
+            "native_config_sha256": "0762342b4941a1b86df0409b34043a07ed2878de6ea445810f98a70a01c013a5",
+            "native_teacher_model": "openai.gpt-oss-120b",
+            "predictions_sha256": "b2c4fd68b099224378b081fc684d06a1793b666c23e96d55e811082aa0dc922c",
+            "receipt_sha256": "b3bc18b0873efceaf267c378d28e8c5ee457c325a91cf9643a29ac05710843c7",
+            "requested_rows": 400,
+            "returned_rows": 400,
+            "run_label": "semantic-gate-09",
+            "status": "JOB_SUCCESS"
+          },
+          "semantic-gate-10": {
+            "distil_job_id": "0cf8e27f-140a-4f3a-a0c5-52fbcc0264cf",
+            "native_config_sha256": "0762342b4941a1b86df0409b34043a07ed2878de6ea445810f98a70a01c013a5",
+            "native_teacher_model": "openai.gpt-oss-120b",
+            "predictions_sha256": "f4962c0ea02375f2aa345e164feffe63937af1db5446d58d51156194ef7409f8",
+            "receipt_sha256": "5ec514287e3e2962c00ad896cade6399d360112f8ee3ef643bccf64df1593791",
+            "requested_rows": 146,
+            "returned_rows": 146,
+            "run_label": "semantic-gate-10",
+            "status": "JOB_SUCCESS"
+          }
+        }
+      },
+      "qwen-followup-results": {
+        "judge": "Qwen3.8-2.4T-A95B-medium-thinking",
+        "mode": "followup",
+        "requested_rows": 2820,
+        "training_pool_sha256": "eea9b00c7ec73b75f6f711a97ebbf8498a8419c78c6bb9bff1388b7c9841b6b9",
+        "request_sha256": "108961a5d41f2be6b597692fd94ba64916b5d362c0ea0d642ebb0c62ef87c865",
+        "grader_counts": {
+          "accepted": 1533,
+          "flagged": 1196,
+          "invalid": 91,
+          "missing": 0
+        },
+        "dispositions": {
+          "grader_reject": 1196,
+          "quarantined_invalid": 91,
+          "retained": 1533
+        },
+        "calibration": {
+          "definite": {
+            "accepted": 0,
+            "flagged": 0,
+            "invalid": 0,
+            "missing": 0
+          },
+          "no_clear_error": {
+            "accepted": 3,
+            "flagged": 1,
+            "invalid": 0,
+            "missing": 0
+          },
+          "uncertain": {
+            "accepted": 2,
+            "flagged": 1,
+            "invalid": 0,
+            "missing": 0
+          }
+        },
+        "confirmed_rejections": {
+          "additional_confirmed": 22,
+          "additional_manifest_sha256": "dc22f538a8b1a2fd901e94c1f988cf17529988e45306e0cfa980191d6200370b",
+          "additional_only": 20,
+          "additional_only_overrode_grader_pass": 11,
+          "overlap": 2,
+          "sample_confirmed": 14,
+          "sample_only": 12,
+          "total_unique": 34
+        },
+        "artifacts_sha256": {
+          "accepted.jsonl": "67c305496fe98cf0007e625d21e5d6a9f79bf5d6491ea72be25e4d2cce5d6c07",
+          "adjudications.jsonl": "deb9a2908e15f8c141120106f24e2b742b5d4593bd28a7c51ae56b4a4ca38088",
+          "verdicts.jsonl": "123c9f6f54180167fc089ced97df01ca28b1324a251366b0a3d3e580c7eeaf66"
+        },
+        "shards": {
+          "semantic-followup-01": {
+            "distil_job_id": "2e77c1f6-43f9-4a5e-9aaf-1b492b36edfe",
+            "native_config_sha256": "3d6a2695002c4b9453e54ae10a29812b21c07837c037efffcb4113290f304538",
+            "native_teacher_model": "Qwen3.8-2.4T-A95B-medium-thinking",
+            "predictions_sha256": "e941318410fa62bcef98b5b02541c55525301cacc66bf0649580d063b1f6e2a4",
+            "receipt_sha256": "bd6155d472307ad73aa3b8e3a6fb91c11321978f906106d86981cee00502847b",
+            "requested_rows": 400,
+            "returned_rows": 400,
+            "run_label": "semantic-followup-01",
+            "status": "JOB_SUCCESS"
+          },
+          "semantic-followup-02": {
+            "distil_job_id": "a88606c1-ac6a-4a0e-9c99-5ea0fc723e8a",
+            "native_config_sha256": "3d6a2695002c4b9453e54ae10a29812b21c07837c037efffcb4113290f304538",
+            "native_teacher_model": "Qwen3.8-2.4T-A95B-medium-thinking",
+            "predictions_sha256": "eea0c837f9155eb75fd7add27dfdead4acc75e072a99a11742c8538183d4231e",
+            "receipt_sha256": "7abb387111becca05a05b9fbfc7236dfbf5cdf3bab14268ad8b3fe3cdec5a447",
+            "requested_rows": 400,
+            "returned_rows": 400,
+            "run_label": "semantic-followup-02",
+            "status": "JOB_SUCCESS"
+          },
+          "semantic-followup-03": {
+            "distil_job_id": "602e6925-ac09-42d8-952c-42cf225c31f8",
+            "native_config_sha256": "3d6a2695002c4b9453e54ae10a29812b21c07837c037efffcb4113290f304538",
+            "native_teacher_model": "Qwen3.8-2.4T-A95B-medium-thinking",
+            "predictions_sha256": "c5080a73377a089352b8623d4f704a107d90e0843458883a43db75b02967e755",
+            "receipt_sha256": "5e5928da2706591d2bd679d14f38e47f62e5690c3f47a891fd5ea82a9eb81503",
+            "requested_rows": 400,
+            "returned_rows": 400,
+            "run_label": "semantic-followup-03",
+            "status": "JOB_SUCCESS"
+          },
+          "semantic-followup-04": {
+            "distil_job_id": "b78ec617-1307-42e7-83cd-629b84edf4ef",
+            "native_config_sha256": "3d6a2695002c4b9453e54ae10a29812b21c07837c037efffcb4113290f304538",
+            "native_teacher_model": "Qwen3.8-2.4T-A95B-medium-thinking",
+            "predictions_sha256": "569b14f5e30b1b77a82a80bf5d6d9b4c149abeb31d3162d93cd64096a8250a4c",
+            "receipt_sha256": "95231e4fc090a763de5b6d44b60f58fcc1e81efebafb8455a02eab55791fd55f",
+            "requested_rows": 400,
+            "returned_rows": 400,
+            "run_label": "semantic-followup-04",
+            "status": "JOB_SUCCESS"
+          },
+          "semantic-followup-05": {
+            "distil_job_id": "fce8b3a9-2acf-4d17-b846-c377cd7bcd01",
+            "native_config_sha256": "3d6a2695002c4b9453e54ae10a29812b21c07837c037efffcb4113290f304538",
+            "native_teacher_model": "Qwen3.8-2.4T-A95B-medium-thinking",
+            "predictions_sha256": "78c188eead8396e0c4d9140ad00c72b8043811c58c99857332a13a65dd47a4bd",
+            "receipt_sha256": "7556a93b22f37637bdaf2cb563c04f49a11dec9c2ba0a3eae4f599c81abcfebb",
+            "requested_rows": 400,
+            "returned_rows": 400,
+            "run_label": "semantic-followup-05",
+            "status": "JOB_SUCCESS"
+          },
+          "semantic-followup-06": {
+            "distil_job_id": "4d7d0736-6145-4874-9cbb-711f3108cfe8",
+            "native_config_sha256": "3d6a2695002c4b9453e54ae10a29812b21c07837c037efffcb4113290f304538",
+            "native_teacher_model": "Qwen3.8-2.4T-A95B-medium-thinking",
+            "predictions_sha256": "a286f985bf20ea13cb33ce8d95ae14a43a6e42385ddac48e76f88260d7dc221e",
+            "receipt_sha256": "0a0d3a0ca2a0d9fd3caf0ecd7272dfffffcdfc26b5a465e31f33c4c82ca2547a",
+            "requested_rows": 400,
+            "returned_rows": 400,
+            "run_label": "semantic-followup-06",
+            "status": "JOB_SUCCESS"
+          },
+          "semantic-followup-07": {
+            "distil_job_id": "a605495c-835f-4b52-a9c6-ba0c6f84d063",
+            "native_config_sha256": "3d6a2695002c4b9453e54ae10a29812b21c07837c037efffcb4113290f304538",
+            "native_teacher_model": "Qwen3.8-2.4T-A95B-medium-thinking",
+            "predictions_sha256": "10214a27911c8f2c4422db59ad98acd8a038406247e3398a7acde08678e902d3",
+            "receipt_sha256": "aa9daaf8baa9f3effebc17f864deb939f941d543219c6b70046d56bb91fc5075",
+            "requested_rows": 400,
+            "returned_rows": 400,
+            "run_label": "semantic-followup-07",
+            "status": "JOB_SUCCESS"
+          },
+          "semantic-followup-08": {
+            "distil_job_id": "c595be88-1e28-4ddf-933b-4db659693398",
+            "native_config_sha256": "3d6a2695002c4b9453e54ae10a29812b21c07837c037efffcb4113290f304538",
+            "native_teacher_model": "Qwen3.8-2.4T-A95B-medium-thinking",
+            "predictions_sha256": "a395f399036b2652b56612c70b766fa5f940471dbec6b01b7059c8812e32ad38",
+            "receipt_sha256": "a0ed75f17713e8252499afb4c5ced51bb822ae79a8b152af91734a37f6e1b92c",
+            "requested_rows": 20,
+            "returned_rows": 20,
+            "run_label": "semantic-followup-08",
+            "status": "JOB_SUCCESS"
+          }
+        }
+      }
+    }
+  },
+  "training_data_quality": {
+    "initial_generation_screen": {
+      "generation_job_id": "69023bfa-a972-47da-9079-9208d9bedb4f",
+      "counts": {
+        "export_rows": 5066,
+        "exact_duplicate": 32,
+        "held_for_fidelity": 802,
+        "invalid_schema": 309,
+        "non_placeholder_identifier_in_generated_pair": 177
+      },
+      "retained_rows": 3746,
+      "summary_sha256": "82cfa5013bcfb15993a744a6a11946cf06d6cac69fc9ec02b70b50a3a7d5dd87"
+    },
+    "broad_gate": {
+      "judge": "openai.gpt-oss-120b",
+      "requested_rows": 3746,
+      "retained_rows": 2820,
+      "excluded_rows": 926,
+      "grader_counts": {
+        "accepted": 2842,
+        "flagged": 616,
+        "invalid": 288,
+        "missing": 0
+      },
+      "dispositions": {
+        "retained": 2820,
+        "confirmed_reject": 34,
+        "grader_reject": 605,
+        "quarantined_invalid": 287,
+        "quarantined_missing": 0
+      },
+      "request_sha256": "2bd0e442a0d8b37e47c8da56554a2d39ec13bfb472013215321d38cccd338348",
+      "summary_sha256": "563be87df70e68b646de486c812fd899b59512456b346f2503526b17d78e2241",
+      "original_pool_sha256": "eea9b00c7ec73b75f6f711a97ebbf8498a8419c78c6bb9bff1388b7c9841b6b9",
+      "requested_config_sha256": "0762342b4941a1b86df0409b34043a07ed2878de6ea445810f98a70a01c013a5",
+      "outputs_sha256": {
+        "accepted.jsonl": "73d41a26c050d3d7669ebb8175478b4c93fb656109bbb4bd8805c8c007c33313",
+        "adjudications.jsonl": "1734586ec8502c21d2ca496162eef7145c89e38d3cd3ca0fe18dc81a812808d7",
+        "verdicts.jsonl": "6d4cf8a6effd1b0e93b93da74686f139d4ee6f6fd63f78d3e3ef356c8bb93632"
+      },
+      "native_shards": {
+        "semantic-gate-01": {
+          "job_id": "6de2eea7-7308-4251-bf21-85c674d14373",
+          "status": "JOB_SUCCESS",
+          "requested_rows": 400,
+          "returned_rows": 400,
+          "receipt_sha256": "8c144cfc0c502425bdfbadc1c327be97b4a73cef857a2b0a973063244b48d13b",
+          "predictions_sha256": "b3e8ffb19a04a594ed0b3b270e4dcd6811cd6b174e4994234cb1308fef476f99",
+          "config_sha256": "0762342b4941a1b86df0409b34043a07ed2878de6ea445810f98a70a01c013a5"
+        },
+        "semantic-gate-02": {
+          "job_id": "380f0c91-c526-4c8f-bc3d-3bc8267252f3",
+          "status": "JOB_SUCCESS",
+          "requested_rows": 400,
+          "returned_rows": 400,
+          "receipt_sha256": "ed42f881501d8e26de0524cef38b44ad37044e87a57e5b71097af216c936de72",
+          "predictions_sha256": "9f80e39a0561b1f68845853530081455bb1bccc2d72393802be7ed83dd485c77",
+          "config_sha256": "0762342b4941a1b86df0409b34043a07ed2878de6ea445810f98a70a01c013a5"
+        },
+        "semantic-gate-03": {
+          "job_id": "34628dc1-759d-4e6c-becc-ff06bc3c4a6d",
+          "status": "JOB_SUCCESS",
+          "requested_rows": 400,
+          "returned_rows": 400,
+          "receipt_sha256": "cd37b60d7d8672141ef3b1d23b5944650969adeb44c967e85a7075fa9d102ecf",
+          "predictions_sha256": "cdd36525ba628dbb25edcbbc6bb10d3b24768a5e44c5a9a70f86a9c3d3848896",
+          "config_sha256": "0762342b4941a1b86df0409b34043a07ed2878de6ea445810f98a70a01c013a5"
+        },
+        "semantic-gate-04": {
+          "job_id": "be7149c5-3be7-4fcb-8057-4e1fe8e02bb2",
+          "status": "JOB_SUCCESS",
+          "requested_rows": 400,
+          "returned_rows": 400,
+          "receipt_sha256": "d8d0e4c9be913d40f08325792ed60fb077d5694c0bba338bce867360aaed0ae0",
+          "predictions_sha256": "02e2a3d8169b6e3ee616f7776981d6143baa0240f2e42e3b5cd79070074775a1",
+          "config_sha256": "0762342b4941a1b86df0409b34043a07ed2878de6ea445810f98a70a01c013a5"
+        },
+        "semantic-gate-05": {
+          "job_id": "869a4f6f-59eb-485a-b862-f684769bbaaf",
+          "status": "JOB_SUCCESS",
+          "requested_rows": 400,
+          "returned_rows": 400,
+          "receipt_sha256": "baef4e99ff4cdffc95d070f17eae6ac76a785c7351a4a13b15be4b02258da277",
+          "predictions_sha256": "7455c4383382bb3814faca1937af2cd0cbdde65fd87992444240d51e39002c99",
+          "config_sha256": "0762342b4941a1b86df0409b34043a07ed2878de6ea445810f98a70a01c013a5"
+        },
+        "semantic-gate-06": {
+          "job_id": "c71f983a-2ad6-4dd5-b293-54552fb6463f",
+          "status": "JOB_SUCCESS",
+          "requested_rows": 400,
+          "returned_rows": 400,
+          "receipt_sha256": "fd2ac45e3e009d88f7de4f282852c46b10de0cc2d17ef64aeccd6b481a3f7dfe",
+          "predictions_sha256": "5dec89c0836054d666701d7ae6863473433e193d6d6a1551c0a976a804020de4",
+          "config_sha256": "0762342b4941a1b86df0409b34043a07ed2878de6ea445810f98a70a01c013a5"
+        },
+        "semantic-gate-07": {
+          "job_id": "eca5877d-8ed6-401e-8789-52cc28bae820",
+          "status": "JOB_SUCCESS",
+          "requested_rows": 400,
+          "returned_rows": 400,
+          "receipt_sha256": "c3ac4a03e2f0171e086dca42acf9a5f9d661cd57aa7c32789573242902a78d75",
+          "predictions_sha256": "44335a48ff918e4cc3ed622e0677354481518c199ea95aa1246c241ea6431387",
+          "config_sha256": "0762342b4941a1b86df0409b34043a07ed2878de6ea445810f98a70a01c013a5"
+        },
+        "semantic-gate-08": {
+          "job_id": "b1fafd6a-3eb6-4f4e-8500-9cce060b82e8",
+          "status": "JOB_SUCCESS",
+          "requested_rows": 400,
+          "returned_rows": 400,
+          "receipt_sha256": "ca3a742c1f31c6373faf7e3b41ea0880fa4719f904da26010c1d605e7c552f34",
+          "predictions_sha256": "03a5d605758b83b0c13e02dca02ac12085dbbce2899d3f570aff02c3e1bcf71a",
+          "config_sha256": "0762342b4941a1b86df0409b34043a07ed2878de6ea445810f98a70a01c013a5"
+        },
+        "semantic-gate-09": {
+          "job_id": "d8721e82-14d2-4882-8dcc-6ed1f5a9fef6",
+          "status": "JOB_SUCCESS",
+          "requested_rows": 400,
+          "returned_rows": 400,
+          "receipt_sha256": "b3bc18b0873efceaf267c378d28e8c5ee457c325a91cf9643a29ac05710843c7",
+          "predictions_sha256": "b2c4fd68b099224378b081fc684d06a1793b666c23e96d55e811082aa0dc922c",
+          "config_sha256": "0762342b4941a1b86df0409b34043a07ed2878de6ea445810f98a70a01c013a5"
+        },
+        "semantic-gate-10": {
+          "job_id": "0cf8e27f-140a-4f3a-a0c5-52fbcc0264cf",
+          "status": "JOB_SUCCESS",
+          "requested_rows": 146,
+          "returned_rows": 146,
+          "receipt_sha256": "5ec514287e3e2962c00ad896cade6399d360112f8ee3ef643bccf64df1593791",
+          "predictions_sha256": "f4962c0ea02375f2aa345e164feffe63937af1db5446d58d51156194ef7409f8",
+          "config_sha256": "0762342b4941a1b86df0409b34043a07ed2878de6ea445810f98a70a01c013a5"
+        }
+      }
+    },
+    "restrictive_followup": {
+      "judge": "Qwen3.8-2.4T-A95B-medium-thinking",
+      "requested_rows": 2820,
+      "retained_rows": 1533,
+      "excluded_rows": 1287,
+      "grader_counts": {
+        "accepted": 1533,
+        "flagged": 1196,
+        "invalid": 91,
+        "missing": 0
+      },
+      "dispositions": {
+        "retained": 1533,
+        "confirmed_reject": 0,
+        "grader_reject": 1196,
+        "quarantined_invalid": 91,
+        "quarantined_missing": 0
+      },
+      "request_sha256": "108961a5d41f2be6b597692fd94ba64916b5d362c0ea0d642ebb0c62ef87c865",
+      "summary_sha256": "e87aea90151f9f61a0439737cfec9ec8c603c8f750cfd05972377f7b1906a11d",
+      "original_pool_sha256": "eea9b00c7ec73b75f6f711a97ebbf8498a8419c78c6bb9bff1388b7c9841b6b9",
+      "requested_config_sha256": "6f08637a9e3f2545bc6bd8336bcc21fb6e528012e566531c9f2743b502fa235f",
+      "outputs_sha256": {
+        "accepted.jsonl": "67c305496fe98cf0007e625d21e5d6a9f79bf5d6491ea72be25e4d2cce5d6c07",
+        "adjudications.jsonl": "deb9a2908e15f8c141120106f24e2b742b5d4593bd28a7c51ae56b4a4ca38088",
+        "verdicts.jsonl": "123c9f6f54180167fc089ced97df01ca28b1324a251366b0a3d3e580c7eeaf66"
+      },
+      "native_shards": {
+        "semantic-followup-01": {
+          "job_id": "2e77c1f6-43f9-4a5e-9aaf-1b492b36edfe",
+          "status": "JOB_SUCCESS",
+          "requested_rows": 400,
+          "returned_rows": 400,
+          "receipt_sha256": "bd6155d472307ad73aa3b8e3a6fb91c11321978f906106d86981cee00502847b",
+          "predictions_sha256": "e941318410fa62bcef98b5b02541c55525301cacc66bf0649580d063b1f6e2a4",
+          "config_sha256": "3d6a2695002c4b9453e54ae10a29812b21c07837c037efffcb4113290f304538"
+        },
+        "semantic-followup-02": {
+          "job_id": "a88606c1-ac6a-4a0e-9c99-5ea0fc723e8a",
+          "status": "JOB_SUCCESS",
+          "requested_rows": 400,
+          "returned_rows": 400,
+          "receipt_sha256": "7abb387111becca05a05b9fbfc7236dfbf5cdf3bab14268ad8b3fe3cdec5a447",
+          "predictions_sha256": "eea0c837f9155eb75fd7add27dfdead4acc75e072a99a11742c8538183d4231e",
+          "config_sha256": "3d6a2695002c4b9453e54ae10a29812b21c07837c037efffcb4113290f304538"
+        },
+        "semantic-followup-03": {
+          "job_id": "602e6925-ac09-42d8-952c-42cf225c31f8",
+          "status": "JOB_SUCCESS",
+          "requested_rows": 400,
+          "returned_rows": 400,
+          "receipt_sha256": "5e5928da2706591d2bd679d14f38e47f62e5690c3f47a891fd5ea82a9eb81503",
+          "predictions_sha256": "c5080a73377a089352b8623d4f704a107d90e0843458883a43db75b02967e755",
+          "config_sha256": "3d6a2695002c4b9453e54ae10a29812b21c07837c037efffcb4113290f304538"
+        },
+        "semantic-followup-04": {
+          "job_id": "b78ec617-1307-42e7-83cd-629b84edf4ef",
+          "status": "JOB_SUCCESS",
+          "requested_rows": 400,
+          "returned_rows": 400,
+          "receipt_sha256": "95231e4fc090a763de5b6d44b60f58fcc1e81efebafb8455a02eab55791fd55f",
+          "predictions_sha256": "569b14f5e30b1b77a82a80bf5d6d9b4c149abeb31d3162d93cd64096a8250a4c",
+          "config_sha256": "3d6a2695002c4b9453e54ae10a29812b21c07837c037efffcb4113290f304538"
+        },
+        "semantic-followup-05": {
+          "job_id": "fce8b3a9-2acf-4d17-b846-c377cd7bcd01",
+          "status": "JOB_SUCCESS",
+          "requested_rows": 400,
+          "returned_rows": 400,
+          "receipt_sha256": "7556a93b22f37637bdaf2cb563c04f49a11dec9c2ba0a3eae4f599c81abcfebb",
+          "predictions_sha256": "78c188eead8396e0c4d9140ad00c72b8043811c58c99857332a13a65dd47a4bd",
+          "config_sha256": "3d6a2695002c4b9453e54ae10a29812b21c07837c037efffcb4113290f304538"
+        },
+        "semantic-followup-06": {
+          "job_id": "4d7d0736-6145-4874-9cbb-711f3108cfe8",
+          "status": "JOB_SUCCESS",
+          "requested_rows": 400,
+          "returned_rows": 400,
+          "receipt_sha256": "0a0d3a0ca2a0d9fd3caf0ecd7272dfffffcdfc26b5a465e31f33c4c82ca2547a",
+          "predictions_sha256": "a286f985bf20ea13cb33ce8d95ae14a43a6e42385ddac48e76f88260d7dc221e",
+          "config_sha256": "3d6a2695002c4b9453e54ae10a29812b21c07837c037efffcb4113290f304538"
+        },
+        "semantic-followup-07": {
+          "job_id": "a605495c-835f-4b52-a9c6-ba0c6f84d063",
+          "status": "JOB_SUCCESS",
+          "requested_rows": 400,
+          "returned_rows": 400,
+          "receipt_sha256": "aa9daaf8baa9f3effebc17f864deb939f941d543219c6b70046d56bb91fc5075",
+          "predictions_sha256": "10214a27911c8f2c4422db59ad98acd8a038406247e3398a7acde08678e902d3",
+          "config_sha256": "3d6a2695002c4b9453e54ae10a29812b21c07837c037efffcb4113290f304538"
+        },
+        "semantic-followup-08": {
+          "job_id": "c595be88-1e28-4ddf-933b-4db659693398",
+          "status": "JOB_SUCCESS",
+          "requested_rows": 20,
+          "returned_rows": 20,
+          "receipt_sha256": "a0ed75f17713e8252499afb4c5ced51bb822ae79a8b152af91734a37f6e1b92c",
+          "predictions_sha256": "a395f399036b2652b56612c70b766fa5f940471dbec6b01b7059c8812e32ad38",
+          "config_sha256": "3d6a2695002c4b9453e54ae10a29812b21c07837c037efffcb4113290f304538"
+        }
+      }
+    },
+    "prior_confirmed_rejections": {
+      "sample_confirmed": 14,
+      "additional_confirmed": 22,
+      "overlap": 2,
+      "total_unique": 34,
+      "additional_manifest_sha256": "dc22f538a8b1a2fd901e94c1f988cf17529988e45306e0cfa980191d6200370b"
+    },
+    "residual_source_review": {
+      "candidates": {
+        "broad_retained": 2820,
+        "qwen_retained": 1533,
+        "new_confirmed_removed": 9,
+        "reviewed_definite_unique": 25,
+        "already_withheld_by_qwen": 16,
+        "final_retained": 1524
+      },
+      "prospective_40": {
+        "n": 40,
+        "counts": {
+          "definite": 24,
+          "uncertain": 6,
+          "no_clear_error": 10
+        },
+        "definite_fraction": 0.6,
+        "packet_sha256": "c31015ace5f9cc8227e8e7cb130304b3f6460982c803d616a9cd426785089157"
+      },
+      "residual_24": {
+        "n": 24,
+        "counts": {
+          "definite": 9,
+          "uncertain": 5,
+          "no_clear_error": 10
+        },
+        "definite_fraction": 0.375,
+        "packet_sha256": "81b46d034c859b3bcf4fbc2e28d0ea337052f2293e511f21c99047b96969b2a3"
+      },
+      "qwen_retention_on_prospective_40": {
+        "definite": {
+          "reviewed": 24,
+          "retained": 8,
+          "fraction": 0.3333333333333333,
+          "dispositions": {
+            "retained": 8,
+            "confirmed_reject": 0,
+            "grader_reject": 16,
+            "quarantined_invalid": 0,
+            "quarantined_missing": 0
+          }
+        },
+        "uncertain": {
+          "reviewed": 6,
+          "retained": 5,
+          "fraction": 0.8333333333333334,
+          "dispositions": {
+            "retained": 5,
+            "confirmed_reject": 0,
+            "grader_reject": 1,
+            "quarantined_invalid": 0,
+            "quarantined_missing": 0
+          }
+        },
+        "no_clear_error": {
+          "reviewed": 10,
+          "retained": 9,
+          "fraction": 0.9,
+          "dispositions": {
+            "retained": 9,
+            "confirmed_reject": 0,
+            "grader_reject": 1,
+            "quarantined_invalid": 0,
+            "quarantined_missing": 0
+          }
+        }
+      },
+      "overlap_40_and_24": 22,
+      "newly_reviewed_for_24": 2,
+      "accepted_sha256": "ae1d5d72afaeef5c86c97c8d87c1cd3ce00471cd24a8a650a5c51deb2ec59baa",
+      "evidence_sha256": {
+        "first_pass": "eea9b00c7ec73b75f6f711a97ebbf8498a8419c78c6bb9bff1388b7c9841b6b9",
+        "broad_accepted": "73d41a26c050d3d7669ebb8175478b4c93fb656109bbb4bd8805c8c007c33313",
+        "broad_summary": "563be87df70e68b646de486c812fd899b59512456b346f2503526b17d78e2241",
+        "qwen_accepted": "67c305496fe98cf0007e625d21e5d6a9f79bf5d6491ea72be25e4d2cce5d6c07",
+        "qwen_summary": "e87aea90151f9f61a0439737cfec9ec8c603c8f750cfd05972377f7b1906a11d",
+        "original_sample": "a60bb0b04b8d690d28f1b598429759ec9091bb195a956870db8be20304e3a8ca",
+        "confirmed_status": "dc22f538a8b1a2fd901e94c1f988cf17529988e45306e0cfa980191d6200370b",
+        "prospective_selection": "83162f428ec3b98774ac6696d5c15f1a712986f8e073ad22af5643f1bb012bf6",
+        "residual_selection": "9ed374bdc9b59034c28ffd770658d087841a1e3a35559145f440317f1e40d5d3",
+        "prospective_assessments": [
+          "767e4a2bc537ccb80e4e94c227bb4737678a80dc514f39b9de1a6e14d64e4661",
+          "759b84964e616217384e9a13619157f58b10e02ab0604f8cb3650f6bbf39939e"
+        ],
+        "additional_assessments": [
+          "05015451661cf5f2621dea19b6dcd0103f251afba8207f77097b770bcdee68db",
+          "f18ca58dbbf1499c067d24cd613730012683bc7c60ccb3174531339225e4a2f7"
+        ]
+      },
+      "summary_sha256": "fbb586c699d15ef1bc739e247d4da7470d555fd223cd119d0c89bc941439a9b8",
+      "actual_training_additions": 1524,
+      "removed_at_final_deduplication": 0
+    },
+    "diagnostic_pilot": {
+      "scope": "Diagnostic training-label pilot",
+      "used_for_production_selection": false,
+      "judge": "openai.gpt-oss-120b",
+      "case_count": 24,
+      "requested_responses": 96,
+      "returned_responses": 96,
+      "grade_counts": {
+        "accepted": 8,
+        "flagged": 49,
+        "invalid": 39,
+        "missing": 0
+      },
+      "dimension_counts": {
+        "medication_chronology": {
+          "accepted": 6,
+          "flagged": 11,
+          "invalid": 7,
+          "missing": 0
+        },
+        "experiencer_and_polarity": {
+          "accepted": 1,
+          "flagged": 11,
+          "invalid": 12,
+          "missing": 0
+        },
+        "timing_and_events": {
+          "accepted": 1,
+          "flagged": 13,
+          "invalid": 10,
+          "missing": 0
+        },
+        "documentation_and_uncertainty": {
+          "accepted": 0,
+          "flagged": 14,
+          "invalid": 10,
+          "missing": 0
+        }
+      },
+      "calibration_by_source_review": {
+        "definite": {
+          "accepted": 0,
+          "flagged": 11,
+          "invalid": 3,
+          "missing": 0
+        },
+        "uncertain": {
+          "accepted": 0,
+          "flagged": 4,
+          "invalid": 0,
+          "missing": 0
+        },
+        "no_clear_error": {
+          "accepted": 0,
+          "flagged": 6,
+          "invalid": 0,
+          "missing": 0
+        }
+      },
+      "request_sha256": "96e37377c2948466ad69c91d618164d0abaf05404957925af1370e96ee77a989",
+      "summary_sha256": "6a92221f25ff3319d5f96baa4e7eca055d1c9afbc26a8b9af14f8392bf8f1a48",
+      "distil_job_id": "eae4b875-bcbd-4614-af2c-f4ac8baf1e28",
+      "predictions_sha256": "6996bb75ef92bb0cf196d1681f0ef879e1be595ac4cd8b200b3f6e2e1a5f2bd6",
+      "receipt_sha256": "02f9d4960172b0b397ad541a5e68e6708858b8d07e0b4a6b9f5a88b18c777325"
+    }
   }
 }

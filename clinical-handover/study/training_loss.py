@@ -36,10 +36,12 @@ def numeric(value):
     return type(value) in (float, int) and isfinite(value)
 
 
-def extract(path, job_id):
+def extract(path, job_id, *, include_timing=False):
     raw = path.read_bytes()
     points = {}
     summaries = set()
+    timings = set()
+    timing_fields = ("train_runtime", "train_samples_per_second", "train_steps_per_second")
     numeric_records = 0
     for match in RECORD.finditer(raw.decode("utf-8")):
         entry = literal_eval(match.group())
@@ -56,12 +58,14 @@ def extract(path, job_id):
             numeric_records += 1
         elif numeric(entry.get("train_loss")):
             summaries.add((epoch, entry["train_loss"]))
+            if include_timing and all(numeric(entry.get(key)) and entry[key] > 0 for key in timing_fields):
+                timings.add(tuple(entry[key] for key in timing_fields))
     if not points or len(summaries) != 1:
         raise ValueError(f"{path}: expected logged training points and one consistent run summary")
     end_epoch, mean_loss = summaries.pop()
     if not 0 < min(points) <= max(points) <= end_epoch:
         raise ValueError(f"{path}: logged points exceed the recorded training span")
-    return {
+    result = {
         "run_id": job_id,
         "raw_log_sha256": sha256(raw).hexdigest(),
         "unique_points": len(points),
@@ -72,6 +76,11 @@ def extract(path, job_id):
         "whole_run_train_loss": mean_loss,
         "points": sorted(points.items()),
     }
+    if len(timings) > 1:
+        raise ValueError(f"{path}: conflicting numeric trainer timing summaries")
+    if timings:
+        result["cloud_trainer"] = dict(zip(timing_fields, timings.pop(), strict=True))
+    return result
 
 
 def render(data, path, *, title, subtitle):

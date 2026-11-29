@@ -231,6 +231,18 @@ def ledger(args):
     total = sum((Decimal(str(r["quoted_usd"])) for r in records), Decimal(0))
     payload = {"paid_submissions": len(records), "combined_quotes_usd": float(total),
                "jobs": sorted(records, key=lambda r: r["submitted"] or "")}
+    cohort = [r for r in records if r["stage"] in {"original-10k", "public-mix", "public-plus-glm"}]
+    before = args.receipts / "before-students-balance.json"
+    after = args.receipts / "after-students-balance.json"
+    if len(cohort) == 3 and before.is_file() and after.is_file():
+        amounts = [Decimal(str(json.loads(p.read_bytes())["balance"]["usd"])) for p in (before, after)]
+        payload["training_submission_balance"] = {
+            "before_usd": float(amounts[0]), "after_usd": float(amounts[1]),
+            "observed_draw_usd": float(amounts[0] - amounts[1]),
+            "combined_quote_usd": round(float(sum(Decimal(str(r["quoted_usd"])) for r in cohort)), 8),
+            "job_ids": {r["stage"]: r["job_id"] for r in cohort},
+            "receipt_sha256": {p.name: sha256(p.read_bytes()).hexdigest() for p in (before, after)},
+        }
     if args.dashboard:
         payload["posted_billing"] = json.loads(args.dashboard.read_text(encoding="utf-8"))
     if args.opening and args.current:

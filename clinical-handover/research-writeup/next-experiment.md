@@ -6,9 +6,9 @@ The earlier Qwen3.5-4B runs give us a reason to test data composition. The check
 
 | Training set | Examples |
 | --- | --- |
-| Original | The same 10,000 accepted GLM-generated input–handover pairs used in the scaling study |
-| Public mix | All original pairs plus eligible public notes for which a GLM handover passes the schema and source checks |
-| Public mix with GLM augmentation | The complete public mix plus newly generated notes and handovers, seeded only from accepted training families |
+| Original | 10,000 GLM-generated input–handover pairs retained from the scaling study |
+| Public mix | 18,319 pairs, including 8,319 new GLM-labeled notes from four published sources |
+| Public mix with GLM augmentation | 19,843 pairs, including 1,524 additional GLM-generated notes and handovers seeded only from training families |
 
 All three use the same seven-section task, two training epochs, a learning rate of 0.0002, and the same 585 evaluation notes. The original configuration used a per-device batch of four with four gradient-accumulation steps. On the 128 longest available training pairs, that configuration exhausted a 79.18 GiB cloud GPU. We selected a per-device batch of one and 16 accumulation steps for a second capacity check. Both configurations accumulate 16 examples per device per optimizer update. We kept the long pairs intact. [Original dataset configuration](../study/dataset-4b.yaml) · [Revised Qwen3.5-4B training configuration](../study/final-4b.yaml) · [Distil memory-check workflow](https://www.distillabs.ai/docs/build/model-training/)
 
@@ -44,7 +44,7 @@ The original 400 cases had already informed the choice of Qwen3.5-4B and the ear
 
 ## Augmentation from reviewed examples
 
-The public mix contains 18,319 pairs. We selected 32 training examples from distinct source groups, eight from each added corpus, after checking their handovers against the notes. The revised generator preview returned 172 new pairs in addition to 32 seed copies, and 123 of the new pairs passed the local checks. Both previews were excluded from training. The production generation job `69023bfa-a972-47da-9079-9208d9bedb4f` requested 5,000 candidate pairs at a quoted $50.240620. The final training count comes from the downloaded production export after screening and cross-split deduplication. [Accepted source counts and preview yields](results/expanded-data.json)
+We selected 32 training examples from distinct source groups, eight from each added corpus, after checking their handovers against the notes. The revised generator preview returned 172 new pairs in addition to 32 seed copies, and 123 of the new pairs passed the local checks. Both previews were excluded from training. Production job `69023bfa-a972-47da-9079-9208d9bedb4f` requested 5,000 candidates at a quoted $50.240620 and returned 5,034 new pairs. The local screen retained 3,746, GPT-OSS review with confirmed exclusions retained 2,820, and the Qwen second review retained 1,533. A final source check removed nine additional definite errors. All 1,524 remaining pairs passed the merge checks and extended the public mix to 19,843. [Accepted source counts and screening evidence](results/expanded-data.json)
 
 ## Initial quotes and earlier proposal
 

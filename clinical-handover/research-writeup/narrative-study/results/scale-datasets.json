@@ -1,0 +1,185 @@
+{
+  "training_cohorts": [
+    {
+      "training_rows": 3000,
+      "families": 3000,
+      "training_sources": {
+        "aci_bench": 3,
+        "meddeid": 1157,
+        "mts_dialog": 851,
+        "simsum": 246,
+        "synthea_native": 172,
+        "synthetic_hospital": 571
+      },
+      "max_encounters_per_family": 1,
+      "dataset_id": "341392e3-f721-48f8-98ad-2f24e285bbfe",
+      "training_file_sha256": "2cb0b10e32033c4aedf2afb2dd2b4217ee2b7e9033aae742bd8c7eef14ab4d76",
+      "additional_training_screen": {
+        "candidates_considered": 0,
+        "dispositions": {},
+        "by_source": {}
+      },
+      "native_download_manifest_sha256": "728a34a58b15aa14bc1d2730a2d9d7d20f4ac013537203013357891602953660"
+    },
+    {
+      "training_rows": 7000,
+      "families": 6069,
+      "training_sources": {
+        "aci_bench": 3,
+        "meddeid": 3396,
+        "mts_dialog": 851,
+        "simsum": 467,
+        "synthea_native": 1131,
+        "synthetic_hospital": 1152
+      },
+      "max_encounters_per_family": 3,
+      "dataset_id": "fe402743-4b8f-46d1-8f05-4f3ba79ed630",
+      "training_file_sha256": "1dabf17f5c14845396f8f27632a9daba68096f870740d2dbdb8265b252aef8ff",
+      "additional_training_screen": {
+        "candidates_considered": 4706,
+        "dispositions": {
+          "carried_approval": 53,
+          "accept": 3947,
+          "unresolved": 69,
+          "patient_attribution_hold": 194,
+          "mechanical_failure": 234,
+          "omission": 31,
+          "citation": 6,
+          "unsupported": 118,
+          "contradiction": 52,
+          "attribution": 2
+        },
+        "by_source": {
+          "meddeid": {
+            "carried_approval": 36,
+            "unresolved": 35,
+            "accept": 2203,
+            "mechanical_failure": 89,
+            "citation": 5,
+            "patient_attribution_hold": 38,
+            "omission": 11,
+            "unsupported": 7,
+            "contradiction": 1
+          },
+          "simsum": {
+            "carried_approval": 7,
+            "accept": 214,
+            "patient_attribution_hold": 55,
+            "mechanical_failure": 5,
+            "unsupported": 6,
+            "omission": 1,
+            "unresolved": 1
+          },
+          "synthea_native": {
+            "accept": 959,
+            "unsupported": 89,
+            "unresolved": 26,
+            "omission": 15,
+            "patient_attribution_hold": 101,
+            "mechanical_failure": 108,
+            "contradiction": 50,
+            "attribution": 2,
+            "citation": 1
+          },
+          "synthetic_hospital": {
+            "carried_approval": 10,
+            "accept": 571,
+            "mechanical_failure": 32,
+            "omission": 4,
+            "unresolved": 7,
+            "unsupported": 16,
+            "contradiction": 1
+          }
+        }
+      },
+      "native_download_manifest_sha256": "a9a98d09bec7ee04ab53dc11dffd53514eb3812522ed01d90ef22d9ea6361812"
+    },
+    {
+      "training_rows": 10000,
+      "families": 8290,
+      "training_sources": {
+        "aci_bench": 3,
+        "meddeid": 4734,
+        "mts_dialog": 851,
+        "simsum": 499,
+        "synthea_native": 2340,
+        "synthetic_hospital": 1573
+      },
+      "max_encounters_per_family": 3,
+      "dataset_id": "dab2c3c0-a7a9-4d0c-921a-b23caf70f365",
+      "training_file_sha256": "8f7520cd576efd6ea382630d2b3cfe847eb91140b55ba950534982abbbfe2705",
+      "additional_training_screen": {
+        "candidates_considered": 8423,
+        "dispositions": {
+          "carried_approval": 53,
+          "accept": 6947,
+          "unresolved": 148,
+          "patient_attribution_hold": 380,
+          "mechanical_failure": 456,
+          "omission": 56,
+          "citation": 8,
+          "unsupported": 248,
+          "contradiction": 119,
+          "attribution": 8
+        },
+        "by_source": {
+          "meddeid": {
+            "carried_approval": 36,
+            "unresolved": 50,
+            "accept": 3541,
+            "mechanical_failure": 138,
+            "citation": 5,
+            "patient_attribution_hold": 71,
+            "omission": 16,
+            "unsupported": 16,
+            "contradiction": 3,
+            "attribution": 1
+          },
+          "simsum": {
+            "carried_approval": 7,
+            "accept": 246,
+            "patient_attribution_hold": 63,
+            "mechanical_failure": 5,
+            "unsupported": 7,
+            "omission": 1,
+            "unresolved": 2
+          },
+          "synthea_native": {
+            "accept": 2168,
+            "unsupported": 192,
+            "unresolved": 79,
+            "omission": 30,
+            "patient_attribution_hold": 246,
+            "mechanical_failure": 278,
+            "contradiction": 114,
+            "attribution": 7,
+            "citation": 3
+          },
+          "synthetic_hospital": {
+            "carried_approval": 10,
+            "accept": 992,
+            "mechanical_failure": 35,
+            "omission": 9,
+            "unresolved": 17,
+            "unsupported": 33,
+            "contradiction": 2
+          }
+        }
+      },
+      "native_download_manifest_sha256": "50931aaf7016236e2b4e95619832dc4636fb6a4c79d0ff1ee24dfc2906811fcf"
+    }
+  ],
+  "fresh_test_notes": 100,
+  "fresh_test_file_sha256": "1b825577c3a068e3d29c2dc631a695511c665fca7111fa28076ab591c8a891d7",
+  "fresh_test_sources": {
+    "meddeid": 25,
+    "mts_dialog": 25,
+    "synthea_native": 25,
+    "synthetic_hospital": 25
+  },
+  "candidate_source_manifest_sha256": [
+    "d0d3d9547d9af8c820512e27ba47298f7289f047cc21c98a0438c4cda7919361",
+    "795f41e513f118bdccb8e019c0030b47013d76a179a029fcf43f9c50de44bec9"
+  ],
+  "byte_nested": true
+}

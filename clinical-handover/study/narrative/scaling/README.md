@@ -2,6 +2,22 @@
 
 The scaling study keeps the original 3,000 training pairs byte-identical. An ordered additional source bank binds each case to a labeling batch. The 7,000-row arm appends the first 4,000 approved additions. The 10,000-row arm uses the same prefix and appends a further 3,000 approved additions. A source bank row is an input candidate until it has a mechanically admissible High Thinking target and independent review. [Experimental protocol](protocol.md)
 
+## Training data uploaded to Distil
+
+| Training source | 3,000 notes | 7,000 notes | 10,000 notes |
+| --- | ---: | ---: | ---: |
+| MedDeID | 1,157 | 3,396 | 4,734 |
+| MITRE Synthea encounters | 172 | 1,131 | 2,340 |
+| Synthetic Hospital | 571 | 1,152 | 1,573 |
+| Microsoft MTS-Dialog | 851 | 851 | 851 |
+| SimSUM | 246 | 467 | 499 |
+| ACI-BENCH | 3 | 3 | 3 |
+| **Distinct case families** | **3,000** | **6,069** | **8,290** |
+
+We downloaded all three training files from Distil, joined each note back to its source family, and verified that each larger file starts with every byte of the smaller file. The largest set contains at most three encounters from a family. All three datasets carry the same 100 held-out notes and references. Families in that test set are absent from training. [Dataset IDs, split hashes and counts](../../../research-writeup/narrative-study/results/scale-datasets.json)
+
+Adding the final 7,000 pairs to the original 3,000 required considering 8,423 candidates in the frozen order. The expansion excluded 456 drafts on structural or source-number checks, 380 on the patient-attribution check, 439 on the independent reviewer’s substantive objections, and 148 for unresolved reviews. Increasing the dataset also changed the share of Synthea and MedDeID cases. [Training review counts](../../../research-writeup/narrative-study/results/scale-datasets.json) · [Source and attribution checks](attribution.md)
+
 ## Source order and evaluation protection
 
 The bank begins with 53 previously reviewed labels that were left outside the 3,000-row cap. The next 384 inputs retain their original reserve order and existing job names. The untouched 3,587 reserve cases retain their relative order while alternating with new source cases. This matters because the reserve is predominantly MedDeID.

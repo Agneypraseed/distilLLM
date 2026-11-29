@@ -1,6 +1,7 @@
 """Compare the two prespecified finalists on the same fresh notes at three training sizes."""
 
 import argparse
+from collections import Counter
 from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
@@ -10,7 +11,7 @@ NARRATIVE = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(NARRATIVE), str(NARRATIVE / 'evaluation')]
 from cloud_inputs import HIGH, STUDENTS
 from distil_jobs import DEFAULT_RUN, digest, read, write
-from evaluate import DISTIL_METRICS, compact, config_fields, measure, open_lock
+from evaluate import DISTIL_METRICS, compact, config_fields, load_cases, measure, messages, open_lock, read_rows, user_message
 from figures import native_arm
 
 
@@ -44,6 +45,64 @@ def validate_upload(run, name, root, files):
     return receipt['id']
 
 
+def native_prefix(run, size, stage, dataset, previous):
+    name = f'scale-{size}'
+    frozen_id = validate_upload(run, name, stage / 'dataset', dataset)
+    directory = run / 'downloads' / name
+    info = read(directory / 'export-manifest.json')
+    train = (directory / 'train.jsonl').read_bytes()
+    if (info['job_id'] != frozen_id or info['kind'] != 'dataset' or info['status'] != 'JOB_SUCCESS'
+            or any(info['files'].get(key) != sha or digest(directory / key) != sha for key, sha in dataset.items())
+            or len(train.splitlines()) != size or not train.startswith(previous)
+            or size == SIZES[0] and train != (run / 'cohort/train.jsonl').read_bytes()):
+        raise ValueError(f'{size}: native dataset bytes differ from the frozen files or preceding prefix')
+    return frozen_id, train
+
+
+def dataset_report(run, out):
+    scale = run / 'scaling'
+    manifests = [run / 'reserve-activation/manifest.jsonl', scale / 'expansion-order.jsonl']
+    origin = {}
+    for path in manifests:
+        for case in load_cases(path, 'train'):
+            entry = (case.case_id, case.source_group, case.source_type)
+            if origin.setdefault(case.numbered, entry) != entry:
+                raise ValueError('A numbered training note has conflicting source lineage')
+    fresh = load_cases(scale / 'holdout/manifest.jsonl', 'test')
+    protected = {case.source_group for case in fresh}
+    test_sha = digest(scale / 'holdout/reference-final/test.jsonl')
+    previous = b''
+    cohorts = []
+    for size in SIZES:
+        stage = scale / 'preupload' / str(size)
+        proof = read(stage / 'summary.json')
+        dataset = proof['dataset_sha256']
+        parent, previous = native_prefix(run, size, stage, dataset, previous)
+        archive = run / 'downloads' / f'scale-{size}'
+        cases = []
+        for row in read_rows(archive / 'train.jsonl'):
+            note, target = user_message(messages(row, 'messages'))
+            if not target or note not in origin:
+                raise ValueError(f'{size}: missing target or source lineage')
+            cases.append(origin[note])
+        groups = Counter(case[1] for case in cases)
+        sources = Counter(case[2] for case in cases)
+        added = proof['expansion_review_counts']
+        dispositions = added['dispositions']
+        if (len({case[0] for case in cases}) != size or protected.intersection(groups) or max(groups.values()) > 3
+                or test_sha != dataset['test.jsonl'] or len(groups) != proof['train_families'] or sources != proof['train_sources']
+                or sum(dispositions.values()) != added['candidates_considered']
+                or dispositions.get('accept', 0) + dispositions.get('carried_approval', 0) != size - SIZES[0]):
+            raise ValueError(f'{size}: counts, eligibility, families or holdout differ from the frozen dataset')
+        cohorts.append({'training_rows':size, 'families':len(groups), 'training_sources':dict(sorted(sources.items())),
+                        'max_encounters_per_family':max(groups.values()), 'dataset_id':parent,
+                        'training_file_sha256':dataset['train.jsonl'], 'additional_training_screen':added,
+                        'native_download_manifest_sha256':digest(archive / 'export-manifest.json')})
+    write(out, {'training_cohorts':cohorts, 'fresh_test_notes':len(fresh), 'fresh_test_file_sha256':test_sha,
+                'fresh_test_sources':dict(sorted(Counter(case.source_type for case in fresh).items())),
+                'candidate_source_manifest_sha256':[digest(path) for path in manifests], 'byte_nested':True})
+
+
 def certify(run, primary, out):
     selected = finalists(primary)
     holdout = run / 'scaling/holdout'
@@ -61,21 +120,11 @@ def certify(run, primary, out):
         stage = run / 'scaling/frozen' / str(size)
         cohort = read(stage / 'summary.json')
         dataset = cohort['dataset_sha256']
-        frozen_id = validate_upload(run, f'scale-{size}', stage / 'dataset', dataset)
+        frozen_id, previous = native_prefix(run, size, stage, dataset, previous)
         arm_names = [tag(model, size) for model in selected]
         if (cohort['train_rows'] != size or cohort['reference_review_certificate_sha256'] != digest(cert)
                 or set(cohort['students']) != set(arm_names) or dataset['test.jsonl'] != digest(references)):
             raise ValueError(f'{size}: wrong finalist architectures, training size or references')
-        roundtrip = run / 'downloads' / f'scale-{size}'
-        info = read(roundtrip / 'export-manifest.json')
-        train = (roundtrip / 'train.jsonl').read_bytes()
-        if (info['job_id'] != frozen_id or info['kind'] != 'dataset' or info['status'] != 'JOB_SUCCESS'
-                or any(info['files'].get(name) != dataset[name] or digest(roundtrip / name) != dataset[name]
-                       for name in ('train.jsonl', 'test.jsonl'))
-                or len(train.splitlines()) != size or not train.startswith(previous)
-                or size == SIZES[0] and train != (run / 'cohort/train.jsonl').read_bytes()):
-            raise ValueError(f'{size}: actual native dataset does not preserve the complete smaller training file')
-        previous = train
         for name, model in zip(arm_names, selected, strict=True):
             requested = stage / 'configs' / (name + '.yaml')
             if cohort['students'][name] != {'model': model, 'config_sha256': digest(requested)}:
@@ -169,6 +218,9 @@ def selection(native, graded, out):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     cmd = parser.add_subparsers(dest='action', required=True)
+    p = cmd.add_parser('datasets')
+    p.add_argument('--run', type=Path, default=DEFAULT_RUN)
+    p.add_argument('--out', type=Path, required=True)
     p = cmd.add_parser('measure')
     p.add_argument('--run', type=Path, default=DEFAULT_RUN)
     p.add_argument('--primary-audit', type=Path, required=True)
@@ -178,7 +230,9 @@ if __name__ == '__main__':
     p.add_argument('--audit', type=Path, required=True)
     p.add_argument('--out', type=Path, required=True)
     args = parser.parse_args()
-    if args.action == 'measure':
+    if args.action == 'datasets':
+        dataset_report(args.run, args.out)
+    elif args.action == 'measure':
         certify(args.run, args.primary_audit, args.out)
     else:
         selection(args.native, args.audit, args.out)

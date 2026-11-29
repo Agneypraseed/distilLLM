@@ -54,6 +54,14 @@ The 4B student scored higher than the first teacher on 44 notes, lower on 72 and
 
 ## What the workers learned over two epochs
 
+The supervised objective is next-token cross-entropy on the teacher's response. For a numbered note $x$ and teacher response tokens $y_1,\ldots,y_T$, it penalizes a student that assigns low probability to those tokens given the note and preceding target tokens.
+
+$$
+\mathcal{L}(\theta) = -\sum_{t=1}^{T}\log p_\theta(y_t\mid x,y_{<t}).
+$$
+
+The targets include the prose and its citation IDs. The curves below use Distil's logged training loss. The independent audit checks facts and citations on held-out notes.
+
 The four jobs used the same learning rate of 0.0002, microbatch of one and 16 gradient-accumulation steps. All four completed trainers logged 94 loss points, and the final logged loss was lower than the first in each. The 4B completed attempt fell from 0.516 to 0.152. The workers logged building labels for all 3,000 inputs and a tokenization stage. Post-tokenization effective row counts and truncation counts remain unobserved. [Native settings](results/native-scores.json) · [Exact worker series](results/training-loss.json)
 
 Distil recorded a cluster interruption after the first 4B trainer reached two epochs and began the base evaluation. The same job started a second trainer, which reached deployment and appears in the successful native archive. Its exported worker log contained one exact duplicate of the same transcript. A byte comparison established the replay, and each actual worker attempt retains its own loss series. [Native attempt evidence](results/training-loss.json)

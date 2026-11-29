@@ -14,17 +14,17 @@ A separate exploratory teacher check uses 20 published simulated visits from Goo
 
 ## Download the selected adapter
 
-The selected prose checkpoint is Qwen3.5-4B trained on 3,000 examples. Its Distil job is `c987fe1e-3034-4a23-a0fa-f37f9121acdb`. With an authenticated Distil Labs account that has access to that job, download its adapter archive and training configuration.
+The selected prose checkpoint is Qwen3.5-4B trained on 3,000 examples. Its Distil job is `c987fe1e-3034-4a23-a0fa-f37f9121acdb`. Download and extract the 360 MB archive, then follow its serving instructions with the `Qwen/Qwen3.5-4B` base and the project's trained prompt. [Download the adapter](https://github.com/Agneypraseed/distilLLM/releases/download/narrative-qwen35-4b-v1/clinical-handover-qwen3.5-4b-3000-lora.tar)
 
 ```powershell
-distil slm download --destination .\clinical-handover-narrative c987fe1e-3034-4a23-a0fa-f37f9121acdb
+tar -xf clinical-handover-qwen3.5-4b-3000-lora.tar
 ```
 
-The 359,823,360-byte native archive contains the rank-64 LoRA adapter, inference client and model licenses. Use the Qwen3.5-4B base and the exact training task for reproduction. The archive grant covers noncommercial research within the U.S. and EEA, subject to its terms. Distil's published R&D terms restrict third-party access. The repository publishes the code and aggregate results. [Training task](job_description.json) · [Archive and license checksums](../../research-writeup/narrative-study/results/scale-checkpoint.json) · [Distil download instructions](https://www.distillabs.ai/docs/deployment/local-deployment/) · [Distil terms](https://www.distillabs.ai/terms-and-conditions/)
+The archive includes the rank-64 LoRA adapter, tokenizer, inference client and model licenses. The bundled Distil Model License covers noncommercial prototyping and research within the U.S. and EEA, subject to its terms. For commercial use or deployment, contact Distil Labs at `contact@distillabs.ai`. [Training prompt](job_description.json) · [Archive and license checksums](../../research-writeup/narrative-study/results/scale-checkpoint.json) · [CPU export guide](offline/README.md)
 
 ## Running the study
 
-Use `data_build.py` to prepare the input splits, `label_batches.py` to partition labeling requests, and `cloud_inputs.py` to build Distil upload directories. `distil_jobs.py` records the provider’s quote and job receipt for each operation. `wave.py` quotes, launches and collects independent jobs. Queries, predictions, weights and identifiable billing details stay in the private run directory. Each tool prints its arguments with `--help`.
+Use `data_build.py` to prepare the input splits, `label_batches.py` to partition labeling requests, and `cloud_inputs.py` to build Distil upload directories. `distil_jobs.py` records the provider’s quote and job receipt for each operation. `wave.py` quotes, launches and collects independent jobs. Queries, raw predictions and billing details stay in the private run directory. Each tool prints its arguments with `--help`.
 
 To reconstruct the original splits, the builder needs the pinned source snapshots and the earlier note inventory used to detect cross-study overlap. It validates their digests before selecting cases. The source guide includes the Synthea generator version, seeds and release hashes. A clean repository checkout contains the builders and source citations. The raw historical inventory lives in the research workspace. [Public source acquisition](../expanded-sources/README.md) · [Historical holdout inventory](../scale-holdout/README.md) · [Synthea generation](sources/README.md)
 

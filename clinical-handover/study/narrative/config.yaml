@@ -1,0 +1,30 @@
+base:
+  task: question-answering
+  student_model_name: Qwen3.5-4B
+  teacher_model_name: zai.glm-5.3-high-thinking
+  llm_num_parallel_requests: 32
+tuning:
+  num_train_epochs: 2
+  per_device_train_batch_size: 1
+  gradient_accumulation_steps: 16
+  learning_rate: 0.0002
+evaluation:
+  llm_as_a_judge_model_name: zai.glm-5.3-low-thinking
+synthgen:
+  output_is_json: true
+  train_generation_target: 128
+  validation_max_total_length: 16000
+  validation_instructions: >-
+    Start from the numbered note. Reconstruct the essential facts before opening the response.
+    Check the one to three prose paragraphs and each paragraph's excerpt IDs, then reject
+    invented or omitted critical facts, changed numerical values, medication status, uncertainty,
+    chronology, negation or actor. Every claimed event must be supported by the cited lines.
+  mutators:
+    - name: clinical_distinction
+      values:
+        - patient or relative reported history and attributed accounts
+        - medications administered once, held, stopped or still being taken
+        - confirmed findings alongside tentative impressions
+        - measured values alongside deferred observations or pending results
+        - timing of an action and the person who documented or performed it
+      target_distribution: [1, 1, 1, 1, 1]

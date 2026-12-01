@@ -19,13 +19,13 @@ The launcher opens [the local workspace](http://127.0.0.1:8320/). A second launc
 
 The app numbers excerpts from the source and asks the 4B to generate report paragraphs and source indices in one request. It displays the model's paragraph text verbatim. It checks the response structure, that the cited excerpts exist, and that digit-based measurements in a paragraph occur in its cited text. These checks can miss an incorrect attribution, a change in meaning or an omission. A truncated or malformed response produces an error. Inference uses loopback, and the app does not log note or report text. The note limit is 8,000 characters within a 4,096-token context shared with instructions and output space.
 
-The workspace calls `POST /api/report` for the narrative, then `POST /api/handover` for the findings table. Each request uses the same source note. If either pass fails, its section shows an error and the other result can still be reviewed. The original cloud study evaluated the structured output. A separate teacher–student task is prepared for measuring improvement in narrative reports. [Training objective and planned comparison](../study/narrative/README.md)
+The workspace calls `POST /api/report` for the narrative, then `POST /api/handover` for the findings table. Each request uses the same source note. If either pass fails, its section shows an error and the other result can still be reviewed. The original cloud study evaluated the structured output. The subsequent narrative study compared students trained directly on cited prose and released the selected 4B adapter. [Narrative evaluation](../research-writeup/narrative-study/article.md) · [Public adapter](../../model/README.md)
 
 A repeated sentence or wording that compares different accounts can trigger one local redraft. If the second draft still uses a relationship the app cannot verify from the wording alone, **Review needed** appears beside that paragraph, its excerpts open, and the clipboard text includes a labeled app review note. Both drafts are written by the same local model.
 
 ### Use the narrative study export
 
-On the study branch, launch with Python 3.12 and pass the verified export directory containing `export-manifest.json`, the GGUF, the native task description and the archived chat template. Install the original findings checkpoint and pinned CPU runtime first. [Build the study export](../study/narrative/offline/README.md)
+Launch with Python 3.12 and pass the verified export directory containing `export-manifest.json`, the GGUF, the native task description and the archived chat template. Install the original findings checkpoint and pinned CPU runtime first. [Build the study export](../study/narrative/offline/README.md)
 
 ~~~powershell
 .\clinical-handover\offline\start.cmd --narrative-artifact 'D:\Private\narrative-export'

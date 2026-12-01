@@ -15,3 +15,5 @@ clinical-handover/research-writeup/narrative-study/results/*.json text eol=lf
 clinical-handover/research-writeup/narrative-study/results/scale-native.json -text !eol whitespace=cr-at-eol
 clinical-handover/research-writeup/narrative-study/results/scale-selection.json -text !eol whitespace=cr-at-eol
 clinical-handover/offline/licenses/QWEN-LICENSE.txt -text whitespace=cr-at-eol
+# Keep the three notices byte-identical to the public adapter archive.
+model/licenses/*.txt -text whitespace=cr-at-eol

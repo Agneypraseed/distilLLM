@@ -8,6 +8,16 @@ The 3,000-row screen compares Qwen3-0.6B, Qwen3.5-0.8B, Qwen3.5-2B and Qwen3.5-4
 
 Together AI’s report motivates three choices here. Establish the teacher–base gap before interpreting improvement, check what a higher score can hide, and show the actual logged learning curve and costs. Clinical handovers need their own checks for recorded meaning. Paraphrases can preserve a fact, and a syntactically valid citation can point to the wrong excerpt. [Together AI’s experimental report](https://www.together.ai/blog/distilling-kimi-into-qwen)
 
+## What the student learned from the teacher
+
+| Step | What happened to one note |
+| --- | --- |
+| Write a target | GLM 5.3 High Thinking read the numbered excerpts and wrote a handover. Each paragraph included the IDs of the excerpts supporting it. Screening checked the structure, cited numbers and fidelity to the note before a target entered the training set. |
+| Teach the student | Given the source note and task instructions, Qwen learned to predict the tokens of the accepted answer. Distil updated a LoRA adapter through supervised fine-tuning (SFT). The released 4B adapter has rank 64 and trained for two epochs on 3,000 pairs. |
+| Test a new note | The teacher and students each generated a draft. GLM scored agreement with the reference. On the blind subset, Kimi checked each eligible draft against the note itself. Those judgments helped us select the checkpoint after training. |
+
+This study used response-based distillation. Distil’s optional GRPO stage stayed disabled. The side-by-side examples below show what the models actually wrote. [Model and run details](../../../model/README.md#training-and-evaluation) · [Distil training settings](https://www.distillabs.ai/docs/reference/config/#tuning)
+
 ## What passed the label intake
 
 From the original 3,000 sources, 2,839 teacher labels passed exact-input and mechanical output checks. That count includes two previews, six successful trace batches and fixed-input recovery for two failed trace batches. After an independent GPT-OSS review and targeted relabeling, the final upload uses 2,546 original first-pass targets, 276 corrected targets from the original pool, and 178 approved reserve targets. GPT-OSS checked those targets against their source excerpts. This process yields 3,000 source-screened pairs for every student. Worker logs will establish the effective training counts wherever the provider reports them.
@@ -135,6 +145,25 @@ The blinded source audit evaluated six checkpoints and the teacher on the same 6
 Judge scores and source review point in different directions for 4B. Its reference score rose by 0.34 points from 3,000 to 10,000 examples, while its combined error count moved from 6 to 13. The 10,000-example 2B improved from 20 to 31 strict passes over its 3,000-example control. Each size used a single training run, and the added examples changed the source mix. The experiment identifies the best tested checkpoint on this benchmark.
 
 In one synthetic MedDeID note, the teacher preserved that the patient had taken their prescribed inhaler inconsistently in recent weeks. The winning checkpoint omitted that medication-status fact. In total, two of its 60 reports omitted a critical fact and four contained a material unsupported claim. This audit is based on AI review of the supplied notes. [Audited error counts by distinction and source](results/scale-audit-summary.json)
+
+## The same note before and after fine-tuning
+
+What does a 96.88% reference score look like in an actual handover? We took the shortest note from each of the four sources in the locked 60-note audit, with case ID as the tiebreaker. We chose the cases before generating the new base answers. Every model received the same system prompt and the same numbered excerpts for a given case. Each cell below quotes a short span verbatim. [Read the four complete notes and all twelve outputs](example-handovers.md)
+
+| | Foot injury · MTS-Dialog | Wellness visit · Synthea | Lab report · MedDeID | Family history · Synthetic Hospital |
+| --- | --- | --- | --- | --- |
+| **Source note** | “My foot slipped and I cut my foot on the barnacles.” | “Activity: Exercise therapy” | “Requesting service: [HEALTHCARE FACILITY]” | “No family history of ovarian cancer, breast cancer, or endocrine disorders” |
+| **Teacher** · GLM 5.3 High Thinking | “a foot injury sustained today” | “a diabetic diet and exercise therapy as the planned activities.” | “A venous serum specimen was collected on 6 December 2018” | “no family history of ovarian cancer, breast cancer, or endocrine disorders.” |
+| **Base control** · Qwen3.5-4B | “his foot slipped on rocks and was cut by barnacles.” | “No other findings, observations, or plans were documented in this record.” | “performed on 2018-12-06 by the requesting healthcare facility” | “no history of ovarian, breast, or endocrine cancers in the family.” |
+| **SFT student** · released Qwen3.5-4B | “a cut to the foot sustained at the beach.” | “and it is continuing.” | “requested by the healthcare facility” | “no family history of ovarian cancer, breast cancer, or endocrine disorders.” |
+
+On the **foot injury**, the doctor's “today” refers to the visit. The patient never dates the cut or gives their gender. The teacher assigned the injury to today, and both the teacher and base used male pronouns. The tuned student preserved the mechanism and left those details open.
+
+On the **wellness visit**, base Qwen repeated the same sentence about undocumented findings **36 times** and ended mid-sentence. Its response could not be parsed as JSON. The tuned model wrote two readable paragraphs, but misread the scope of a heading. “CONTINUING” introduces earlier conditions in the note. The student applied it to the care plan as well. This is the kind of mistake a format check misses.
+
+The **lab report** names the service that requested the specimen. Base Qwen assigned the blood draw to that service. The teacher left the collector unspecified and the student preserved the service’s recorded role. In the **family history**, base Qwen narrowed “endocrine disorders” to “endocrine cancers.” Both teacher and student kept the original category.
+
+**Where the base answers came from.** Distil’s original 100-note run exported the teacher and tuned reports through their respective jobs. Its native base evaluation returned only an aggregate. For these four examples we ran a new cloud control at zero learning rate and verified that all 128 LoRA B matrices were zero, so the adapter made no change to the base weights. Its tokenizer and chat template matched the released student’s. These are fresh generations and four deliberately short cases. The full-study scores and blinded audit above retain their original denominators. [Cloud provenance and checks](evidence-ledger.md#four-case-output-comparison) · [Raw final answers](results/example-gallery.json)
 
 ## Separate actor-dialogue panel
 

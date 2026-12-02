@@ -33,6 +33,8 @@ Distil scored the untrained base separately in each job and returned aggregate b
 
 ![Cloud reference scores and blinded source-review outcomes for both Qwen sizes at 3,000, 7,000 and 10,000 training pairs](clinical-handover/research-writeup/narrative-study/results/scale-comparison.svg)
 
+Read the teacher, base Qwen and fine-tuned Qwen on the same four notes. Each case includes the original note and the exact wording each model returned. [Compare the handovers](clinical-handover/research-writeup/narrative-study/article.md#the-same-note-before-and-after-fine-tuning)
+
 ## What to try in the demo
 
 Choose **Load example**, then **Generate handover**. Open **Review source excerpts** to check the model’s wording. These are details to look for in the draft.

@@ -1,55 +1,49 @@
 # Can a small model write a handover that shows its evidence?
 
-A useful clinical handover gives the next clinician a short account of the case. It keeps the patient's denial separate from a relative's observation and distinguishes a test with a pending result from one that was only discussed. The laptop app can already turn a note into prose and show paragraph-level source excerpts. This study asks whether fine-tuning improves the prose and its fidelity to the source on a newly frozen set of notes. [Offline narrative format](../../offline/narrative.py) · [Narrative task](../../study/narrative/job_description.json)
+## Abstract
 
-## The comparison
+A handover can cite the right sentence and still change what it means. We tested whether a small language model intended for offline use could turn English clinical notes into short reports that preserve who reported a finding, when it occurred and what remains uncertain. We fine-tuned four Qwen students on handovers written by GLM 5.3 High Thinking, then compared the 2B and 4B finalists at 3,000, 7,000 and 10,000 training pairs. On 100 fresh notes, the **3,000-pair Qwen3.5-4B** raised the mean reference-based judge score from **50.19%** for its base to **96.88%** after training. The teacher scored **96.32%**. In a blinded AI review against 60 of those source notes, the selected student earned **52/60 strict passes**, with critical errors on **6/60**. The 10,000-pair 4B scored slightly higher against the references but passed only **45/60** source reviews. We released the 3,000-pair model for research. Clinical validation remains open. [Cloud scores](results/scale-native.json) · [Blinded audit](results/scale-audit-summary.json) · [Released model](../../../model/README.md)
 
-The 3,000-row screen compares Qwen3-0.6B, Qwen3.5-0.8B, Qwen3.5-2B and Qwen3.5-4B with a larger writing teacher. The smallest checkpoint uses the Qwen3 generation. Both parameter count and model generation vary in the four-way comparison. Distil Labs runs supervised fine-tuning on the teacher’s responses. The student learns to write the teacher’s answer tokens from the numbered note. Each answer consists of one to three connected English paragraphs, each with the IDs of its supporting excerpts. The four students share the same approved training and test files. [Run configuration](../../study/narrative/config.yaml) · [Distil training workflow](https://www.distillabs.ai/docs/build/model-training/)
+[Study design and data](#study-design-and-data) · [Training and evaluation](#training-and-evaluation) · [Results](#results) · [Example handovers](#the-same-note-before-and-after-fine-tuning) · [Limitations](#discussion-and-limitations) · [Technical appendix](#technical-appendix)
 
-Together AI’s report motivates three choices here. Establish the teacher–base gap before interpreting improvement, check what a higher score can hide, and show the actual logged learning curve and costs. Clinical handovers need their own checks for recorded meaning. Paraphrases can preserve a fact, and a syntactically valid citation can point to the wrong excerpt. [Together AI’s experimental report](https://www.together.ai/blog/distilling-kimi-into-qwen)
+## Study design and data
 
-## What the student learned from the teacher
+At shift change, “ECG ordered” tells the receiving clinician something different from “ECG performed.” The model’s task was to turn a single note into one to three connected paragraphs, citing the numbered excerpts that support each paragraph. The reader can open the citations and check the draft against the note. Distil Labs hosted the teacher and student runs. [Handover task and rubric](../../study/narrative/job_description.json) · [How the app displays the evidence](../../offline/narrative.py)
 
-| Step | What happened to one note |
-| --- | --- |
-| Write a target | GLM 5.3 High Thinking read the numbered excerpts and wrote a handover. Each paragraph included the IDs of the excerpts supporting it. Screening checked the structure, cited numbers and fidelity to the note before a target entered the training set. |
-| Teach the student | Given the source note and task instructions, Qwen learned to predict the tokens of the accepted answer. Distil updated a LoRA adapter through supervised fine-tuning (SFT). The released 4B adapter has rank 64 and trained for two epochs on 3,000 pairs. |
-| Test a new note | The teacher and students each generated a draft. GLM scored agreement with the reference. On the blind subset, Kimi checked each eligible draft against the note itself. Those judgments helped us select the checkpoint after training. |
+| Phase | Training comparison | Held-out evaluation |
+| --- | --- | --- |
+| Choose the model sizes | Qwen3-0.6B and Qwen3.5-0.8B, 2B and 4B trained on the same 3,000 pairs. The smallest student also differs in model generation. | 200 notes from 200 case families. We reserved another 60 notes for development. The blind audit used 60 of the 200 test notes. |
+| Choose the checkpoint | The 2B and 4B finalists each trained on 3,000, 7,000 and 10,000 pairs. The 3,000-pair jobs were rerun for this phase. | 100 fresh notes from 100 families, with 25 notes per source. A new blind audit used 15 notes per source, or 60 of the 100. |
 
-This study used response-based distillation. Distil’s optional GRPO stage stayed disabled. The side-by-side examples below show what the models actually wrote. [Model and run details](../../../model/README.md#training-and-evaluation) · [Distil training settings](https://www.distillabs.ai/docs/reference/config/#tuning)
+### How we built the training sets
 
-## What passed the label intake
+The first 3,000 pairs contained **1,157 MedDeID, 851 MTS-Dialog, 571 Synthetic Hospital, 246 SimSUM, 172 Synthea and 3 ACI-Bench** notes. GLM wrote a new handover for each selected note. We checked the paragraph format, citation IDs and numerical values, then used GPT-OSS-120B to screen the draft against the source for omissions and unsupported claims. The final set contained 2,546 first-pass targets, 276 revised targets and 178 approved reserve cases. Two failed labeling batches required recovery on the original inputs. [Dataset composition](results/dataset-composition.json) · [Sources, screening and attribution](../../study/narrative/README.md)
 
-From the original 3,000 sources, 2,839 teacher labels passed exact-input and mechanical output checks. That count includes two previews, six successful trace batches and fixed-input recovery for two failed trace batches. After an independent GPT-OSS review and targeted relabeling, the final upload uses 2,546 original first-pass targets, 276 corrected targets from the original pool, and 178 approved reserve targets. GPT-OSS checked those targets against their source excerpts. This process yields 3,000 source-screened pairs for every student. Worker logs will establish the effective training counts wherever the provider reports them.
+![Source composition of the 3,000-pair training upload, the original 200-note test and its 60-note audit subset](results/dataset-composition.svg)
 
-The upload contains 1,157 MedDeID, 851 MTS Dialog, 571 Synthetic Hospital, 246 SimSUM, 172 Synthea and three ACI-Bench cases. It reuses 1,444 source notes and 400 additional case families from the earlier structured training, with newly written prose targets. The remaining 1,156 have no historical note or family match. The 60-note audit sits inside the held-out test. [Verified dataset composition](results/dataset-composition.json)
+The larger sets kept every earlier training pair and appended screened cases. The 3,000-, 7,000- and 10,000-pair sets contained 3,000, 6,069 and 8,290 distinct case families. Some families contributed multiple encounters. For the fresh holdout, we compared all 9,500 expansion candidates with all 100 test cases and found no exact-note, qualifying near-text or family matches. [Training sets and dataset IDs](results/scale-datasets.json) · [Overlap checks](../../study/narrative/scaling/source-bank.json)
 
-![Source composition of the 3,000-note training upload, 200-note test and 60-note audit subset](results/dataset-composition.svg)
+The first test included 80 MTS-Dialog, 51 Synthetic Hospital, 39 Synthea and 30 MedDeID notes. The fresh test gave those four sources equal weight. Both audit subsets were locked before viewing the model outputs. The technical appendix describes earlier training-note reuse and how the evaluation references were checked. [Initial test composition](results/dataset-composition.json) · [Fresh holdout protocol](../../study/narrative/scaling/protocol.md)
 
-## What the test checks
+## Training and evaluation
 
-The primary test locks 200 notes from 200 case families. It contains 80 MTS Dialog, 51 Synthetic Hospital, 39 Synthea and 30 MedDeID notes. Source curation found no case-family or word-trigram match at the specified cutoff against the earlier structured cohorts. The audit samples 15 distinct families from each source before viewing model outputs. The same locked sample supports every arm.
+**Training.** The student learned to predict the teacher’s handover, including its citations, from the original numbered note. Distil used supervised fine-tuning (SFT) with a LoRA adapter for two epochs, a learning rate of 0.0002, one example per device batch and 16 gradient-accumulation steps. The released adapter has rank 64. The optional GRPO reinforcement-learning stage stayed disabled. [Training configuration](../../study/narrative/config.yaml) · [Selected checkpoint](results/scale-checkpoint.json) · [Distil training settings](https://www.distillabs.ai/docs/reference/config/#tuning)
 
-GPT-OSS reviewed all 260 test and development reference candidates. A second source check adjudicated the 44 flags or unusable reviews and edited 35 drafts. That pass caught mistakes such as a historical finding borrowing the year from a neighboring entry. It also cleared 14 flags in which the disputed statement was supported by the source. The edited targets preserve their High Thinking provenance and record the internal AI revisions. [Evidence ledger](evidence-ledger.md)
+**Evaluation.** We asked three questions about each draft.
 
-Kimi K3.1 Pro wrote the source-only inventory from the 60 audit notes. The locked inventory contains 971 facts and marks 560 critical. Each fact points to an exact excerpt. The provider reports base and tuned scores alongside the teacher. The blinded audit ranks models by the fewest critical-error or unusable cases, then by most grounded passes, then by model size with the smaller checkpoint preferred. The two leading sizes advance to a comparison of nested 3,000-, 7,000- and 10,000-row training sets, with all six runs evaluated on the same fresh 100-note holdout. A fixed rule governs the illustrative error from this audit. [Evaluation and reproducibility](../../study/narrative/evaluation/README.md) · [Scaling protocol](../../study/narrative/scaling/protocol.md) · [Evidence ledger](evidence-ledger.md)
+| Question | Measure | How to read it |
+| --- | --- | --- |
+| Does the draft agree with the reference handover? | GLM 5.3 Low Thinking scored the draft against the approved reference. We report the mean as a percentage. | 96.88% is a mean judge score. Individual handovers can receive partial credit. |
+| Can the app display the draft and its evidence? | The app checked the paragraph structure, excerpt IDs and whether numeric literals appeared in the cited excerpts. | A draft can pass these checks and still attribute a fact to the wrong person. |
+| Does the handover preserve the source? | Kimi K3.1 Pro inventoried facts from the note, then graded eligible drafts with model identities hidden. | A strict pass required coherent prose, preservation of every inventoried critical fact, zero material unsupported claims and fully supported paragraph citations. Unusable drafts stayed in the denominator. |
 
-## The teacher baseline
+We ranked models first by the fewest cases with a critical error or an unusable draft, then by the most strict source passes, then by smaller model size. This rule was set before the comparison. Distil supplied aggregate base scores for each run. Its original per-case exports covered the teacher and tuned students. [Evaluation protocol](../../study/narrative/evaluation/README.md) · [Selection rule](../../study/narrative/scaling/protocol.md)
 
-GLM 5.3 High Thinking wrote two sets of handovers from the same 200 notes. Distil's GLM 5.3 Low Thinking judge scored both sets against the same approved references. The native metric is the mean reference-based judge score.
+## Results
 
-| Run | Reference-based judge score | App-admissible drafts |
-| --- | ---: | ---: |
-| First teacher run, fixed blind comparator | 95.69% | 159/200 |
-| Repeat run | 96.21% | 159/200 |
+### What fine-tuning changed on the 200-note test
 
-All 200 pairs returned predictions. Zero pairs had byte-identical output. The repeat improved by 0.52 percentage points overall, with higher scores on 41 notes, lower scores on 49, and the same scores on 110. The difference includes both generation and judging. The first job remains the prespecified blind comparator. [Verified teacher aggregates](results/teacher-baseline.json)
-
-The app's numeric citation check rejected 41 drafts in each run, including 35 of the same notes. Those rejected drafts still averaged 96.24% on the first run and 96.93% on the repeat under the native judge. Restoring the exact ISO dates already present in the cited Synthea excerpts made 25 first-run drafts and 26 repeat-run drafts pass the mechanical checks in a separate probe. The measured counts use the original outputs. On the locked audit, 44 of the 60 first-run teacher drafts are mechanically eligible for grading, including 4 of 15 from Synthea. All 60 contribute to the strict pass denominator. [Verified teacher aggregates](results/teacher-baseline.json)
-
-## What fine-tuning changed on the 200-note test
-
-All four students improved on the reference-based GLM judge, with gains of 39.985 to 72.005 percentage points. Distil supplied base scores as aggregates. Every tuned score joins to an export on the same 200 references. A separate app check measures whether the original drafts can render with their citations and numbers. [Native results and verified settings](results/native-scores.json)
+The initial 4B student scored **95.695%**, up from **55.710%** for its base. The first teacher run scored 95.69% and a repeat on the same notes scored 96.21%. Comparing the tuned 4B with the first teacher note by note gave a mean difference of +0.005 percentage points and a paired 95% interval of −1.835 to +2.095 points. In the tables, *pp* means percentage points and *app-admissible* means the draft passed the app checks. [Native scores](results/native-scores.json) · [Paired intervals](results/paired-intervals.json)
 
 | Student | Base judge | Tuned judge | Gain, pp | Tuned minus first teacher, pp | App-admissible |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -58,29 +52,9 @@ All four students improved on the reference-based GLM judge, with gains of 39.98
 | Qwen3.5-2B | 12.1325% | 82.635% | +70.5025 | −13.055 | 175/200 |
 | Qwen3.5-4B | 55.710% | 95.695% | +39.985 | +0.005 | 198/200 |
 
-![Reference-based GLM judge scores before and after fine-tuning, with the teacher's two-run range](results/native-scores.svg)
+![Reference-based judge scores before and after fine-tuning, with the teacher’s two-run range](results/native-scores.svg)
 
-The 4B student scored higher than the first teacher on 44 notes, lower on 72 and tied on 84. Its mean difference was +0.005 percentage points, with a 95% source-stratified paired bootstrap interval from −1.835 to +2.095 points. The 10,000 resamples estimate variation across the locked notes, conditional on the observed outputs and judgments. The two native teacher scores and the independently audited source distinctions answer different questions from that interval. [Paired intervals](results/paired-intervals.json)
-
-## What the workers learned over two epochs
-
-The supervised objective is next-token cross-entropy on the teacher's response. For a numbered note $x$ and teacher response tokens $y_1,\ldots,y_T$, it penalizes a student that assigns low probability to those tokens given the note and preceding target tokens.
-
-$$
-\mathcal{L}(\theta) = -\sum_{t=1}^{T}\log p_\theta(y_t\mid x,y_{<t}).
-$$
-
-The targets include the prose and its citation IDs. The curves below use Distil's logged training loss. The independent audit checks facts and citations on held-out notes.
-
-The four jobs used the same learning rate of 0.0002, microbatch of one and 16 gradient-accumulation steps. All four completed trainers logged 94 loss points, and the final logged loss was lower than the first in each. The 4B completed attempt fell from 0.516 to 0.152. The workers logged building labels for all 3,000 inputs and a tokenization stage. Post-tokenization effective row counts and truncation counts remain unobserved. [Native settings](results/native-scores.json) · [Exact worker series](results/training-loss.json)
-
-Distil recorded a cluster interruption after the first 4B trainer reached two epochs and began the base evaluation. The same job started a second trainer, which reached deployment and appears in the successful native archive. Its exported worker log contained one exact duplicate of the same transcript. A byte comparison established the replay, and each actual worker attempt retains its own loss series. [Native attempt evidence](results/training-loss.json)
-
-![Native SFT loss through two epochs for four Qwen students and the interrupted first 4B attempt](results/training-loss.svg)
-
-## What the independent source audit found
-
-Kimi scored the first teacher run and four tuned students on the same 60 notes. A strict pass requires coherent prose, all inventoried critical facts preserved, zero material unsupported claims and fully supported paragraph citations. Of the 300 model–note pairs, 41 drafts failed the app's admissibility checks and 259 received a verified source verdict. Five verdicts arrived after a fixed reminder of the existing response-format rules. The two finalists stay the same across all possible outcomes for those five cases. [Independent audit counts and native evidence](results/audit-summary.json)
+The blind audit gave a different view of the same models. Qwen3.5-4B had eight critical-error or unusable cases, followed by Qwen3.5-2B with 26. Those two sizes advanced. Kimi graded 259 of 300 drafts. The other 41 failed the app checks. For the teacher, 16 unusable drafts contributed to its 22 combined errors. [Initial blind audit](results/audit-summary.json)
 
 | Model | Adjudicated | Unusable drafts | Critical-error cases among adjudicated | Critical error or unusable | Strict passes |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -90,27 +64,13 @@ Kimi scored the first teacher run and four tuned students on the same 60 notes. 
 | Qwen3.5-2B | 51 | 9 | 17/51 | 26/60 | 27/60 |
 | Qwen3.5-4B | 60 | 0 | 8/60 | 8/60 | 49/60 |
 
-![Strict source-grounded passes over all 60 locked notes for each model](results/source-grounded-pass.svg)
+![Strict passes for the teacher and four students on the 60-note subset of the original 200-note test](results/source-grounded-pass.svg)
 
-The teacher's 16 unusable drafts account for most of its disadvantage on the combined measure. On matched notes, the 4B student alone passed 22 cases, the teacher alone passed four, both passed 27 and neither passed seven. Critical omissions affected six of the 4B drafts, and two drafts contained a material unsupported claim. The grade estimates fidelity to the source note using an AI reviewer. [Errors by clinical distinction](results/critical-error-distinctions.svg) · [Errors by dataset source](results/audit-by-source.svg)
+### The 3,000, 7,000 and 10,000-example comparison
 
-### What a correct citation can still miss
+On the fresh 100 notes, increasing the training set from 3,000 to 10,000 pairs improved 2B’s mean reference score by **8.85 percentage points** (paired 95% interval +3.56 to +14.41). For 4B the change was **+0.34 points** (−0.57 to +1.23). Distil evaluated the base separately in each job, which is why the base scores differ across rows for the same architecture. [Native results](results/scale-native.json) · [Paired intervals and per-source results](results/scale-paired-intervals.json)
 
-In one synthetic MedDeID case, the source said the clinician would use the follow-up to check **whether the night-time cough had improved** and whether the patient still needed alginate regularly. Both the teacher and the 4B student cited the right excerpt. The teacher kept both questions. The student kept the medication question and wrote that the cough would be clarified, dropping the comparison with earlier symptoms. The blinded reviewer marked that source fact as partially preserved. This is one way a readable handover with a relevant citation can still lose information the receiving clinician needs. [MedDeID data source](../../study/narrative/sources/README.md)
-
-## The 3,000, 7,000 and 10,000-example comparison
-
-The expansion starts with 9,500 source-screened candidates from 7,361 families before label production and review. A separate holdout has 100 new families, 25 each from MedDeID, MTS Dialog, Synthea and Synthetic Hospital. Exhaustive comparisons of the expansion bank with the fresh holdout found zero exact-note, qualifying near-text or family matches across 950,000 pairs. [Expansion source certificate](../../study/narrative/scaling/source-bank.json) · [Scaling protocol](../../study/narrative/scaling/protocol.md)
-
-The three Distil datasets contain 3,000, 6,069 and 8,290 distinct families, respectively. The 10,000-row file starts with the exact 7,000-row file, which in turn starts with the original 3,000 pairs. Both larger sets contain more MedDeID, Synthea, Synthetic Hospital and SimSUM examples. The experiment measures the effect of adding these screened sources at the fixed two-epoch schedule. Training size, source mix and the number of optimizer steps therefore vary together. [Verified training counts and native dataset IDs](results/scale-datasets.json)
-
-GPT-OSS accepted 90 of the 100 draft references on first review and flagged four. Six replies had unverified identifiers. Source rereading covered those ten drafts and 20 cases with attribution flags. In total, 40 references include a documented local AI edit across the mechanical and source-review stages. The first scored High Thinking run on these frozen references averaged 96.32% on the 100 notes. Its original draft met the app's mechanical checks on 76 of them.
-
-The expansion also checked an error that the general training-label reviewer often missed. A lexical screen with source rereading confirmed unsupported patient gender attribution in 30 of 192 sampled original GLM drafts. GPT-OSS had approved 26 of those 30. A narrow language check would have held nine. In a separate 48-case training and development calibration, a Kimi specialist flagged 22 of 30 confirmed positives missed by the narrow check. The adoption threshold was 24 of 30. The specialist produced no false flags on 15 resolved clear controls, with one other clear control unresolved. The expanded training uses the general review and narrow check. [Training attribution audit and calibration](../../study/narrative/scaling/attribution.md)
-
-The independent audit advanced Qwen3.5-4B and Qwen3.5-2B. Distil trained both models at all three sizes and exported scores for the same 100 notes. The 3,000-example controls reran training with the original pairs to obtain results on that fresh benchmark. [Comparison protocol](../../study/narrative/scaling/protocol.md)
-
-| Model | Training pairs | Base reference score | Tuned reference score | Gain, pp | App-admissible |
+| Model | Training pairs | Base reference score | Model reference score | Gain, pp | App-admissible |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Qwen3.5-2B | 3,000 | 8.46% | 82.42% | +73.96 | 92/100 |
 | Qwen3.5-2B | 7,000 | 7.31% | 87.12% | +79.81 | 87/100 |
@@ -120,15 +80,13 @@ The independent audit advanced Qwen3.5-4B and Qwen3.5-2B. Distil trained both mo
 | Qwen3.5-4B | 10,000 | 57.155% | 97.22% | +40.065 | 96/100 |
 | GLM 5.3 High Thinking | | | 96.32% | | 76/100 |
 
-The largest training set improved 2B’s mean reference score by 8.85 points over its 3,000-example control, with a paired 95% interval of +3.56 to +14.41 points. The corresponding 4B gain was 0.34 points, with an interval of −0.57 to +1.23. The three 4B runs differed by only 0.34 points in mean score and by three cases in app admissibility. Distil reevaluated the base separately within each job, so the base results are each run’s aggregate. [Verified native results](results/scale-native.json) · [Paired intervals and source scores](results/scale-paired-intervals.json)
+MTS-Dialog was the lowest-scoring source for both 10,000-pair models. Across its 25 notes, the 2B scored 81.64% and the 4B scored 94.08%. On the 25 Synthetic Hospital notes they scored 95.60% and 98.68%, respectively. [Scores by source](results/scale-paired-intervals.json)
 
-At 10,000 examples, MTS-Dialog was the lowest-scoring slice for both models. Its 25 notes averaged 81.64% for 2B and 94.08% for 4B. On Synthetic Hospital’s 25 notes, the scores were 95.60% and 98.68%. These slices describe the observed source mix. Both models reached two epochs at every training size. [3,000-example losses](results/scale-loss-3000.svg) · [7,000-example losses](results/scale-loss-7000.svg) · [10,000-example losses](results/scale-loss-10000.svg)
+![Reference scores for the two finalists and the teacher across four held-out sources](results/scale-by-source.svg)
 
-![Reference judge score for both models and the teacher, across four held-out sources](results/scale-by-source.svg)
+### Why the 3,000-example 4B checkpoint won
 
-## Why the 3,000-example 4B checkpoint won
-
-The blinded source audit evaluated six checkpoints and the teacher on the same 60 notes. Kimi verified 384 verdicts. The other 36 drafts failed the mechanical gate and counted as unusable. Four verdicts resolved after the fixed formatting reminder. The **3,000-example Qwen3.5-4B** had the fewest critical-error or unusable drafts and the most strict passes. [Selection and native job ID](results/scale-selection.json) · [Complete blinded audit](results/scale-audit-summary.json)
+The selected 4B produced **99/100 app-admissible handovers**. All 60 of its audited drafts could be graded. Of those, 52 met every strict-pass criterion. Two omitted a critical fact and four contained a material unsupported claim. In one MedDeID case, the teacher preserved that the patient had used a prescribed inhaler inconsistently in recent weeks. The student left that out. [Checkpoint selection](results/scale-selection.json) · [Blinded audit and errors](results/scale-audit-summary.json)
 
 | Model | Training pairs | Strict passes | Confirmed critical-error cases | Unusable drafts | Critical error or unusable |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -140,15 +98,13 @@ The blinded source audit evaluated six checkpoints and the teacher on the same 6
 | Qwen3.5-2B | 10,000 | 31/60 | 17/56 | 4/60 | 21/60 |
 | GLM 5.3 High Thinking | | 36/60 | 2/47 | 13/60 | 15/60 |
 
-![Reference judge scores and blinded source outcomes across the three training sizes](results/scale-comparison.svg)
+The denominator for confirmed errors is the number of drafts the reviewer could grade. The combined measure counts critical errors and unusable drafts across all 60 notes per model. The six students and the teacher produced 420 drafts on these notes. Of those, 384 received a source verdict and 36 were unusable. The 10,000-pair 4B earned the highest reference score, but the 3,000-pair 4B had fewer critical-error or unusable cases, six versus 13. [Selection record](results/scale-selection.json)
 
-Judge scores and source review point in different directions for 4B. Its reference score rose by 0.34 points from 3,000 to 10,000 examples, while its combined error count moved from 6 to 13. The 10,000-example 2B improved from 20 to 31 strict passes over its 3,000-example control. Each size used a single training run, and the added examples changed the source mix. The experiment identifies the best tested checkpoint on this benchmark.
-
-In one synthetic MedDeID note, the teacher preserved that the patient had taken their prescribed inhaler inconsistently in recent weeks. The winning checkpoint omitted that medication-status fact. In total, two of its 60 reports omitted a critical fact and four contained a material unsupported claim. This audit is based on AI review of the supplied notes. [Audited error counts by distinction and source](results/scale-audit-summary.json)
+![Reference judge scores and blinded source-review outcomes at all three training sizes](results/scale-comparison.svg)
 
 ## The same note before and after fine-tuning
 
-What does a 96.88% reference score look like in an actual handover? We took the shortest note from each of the four sources in the locked 60-note audit, with case ID as the tiebreaker. We chose the cases before generating the new base answers. Every model received the same system prompt and the same numbered excerpts for a given case. Each cell below quotes a short span verbatim. [Read the four complete notes and all twelve outputs](example-handovers.md)
+We took the shortest note from each of the four sources in the locked 60-note audit, with case ID as the tiebreaker. We chose the cases before generating the new base answers. Every model received the same system prompt and the same numbered excerpts for a given case. Each cell below quotes a short span verbatim. [Read the four complete notes and all twelve outputs](example-handovers.md)
 
 | | Foot injury · MTS-Dialog | Wellness visit · Synthea | Lab report · MedDeID | Family history · Synthetic Hospital |
 | --- | --- | --- | --- | --- |
@@ -165,10 +121,48 @@ The **lab report** names the service that requested the specimen. Base Qwen assi
 
 **Where the base answers came from.** Distil’s original 100-note run exported the teacher and tuned reports through their respective jobs. Its native base evaluation returned only an aggregate. For these four examples we ran a new cloud control at zero learning rate and verified that all 128 LoRA B matrices were zero, so the adapter made no change to the base weights. Its tokenizer and chat template matched the released student’s. These are fresh generations and four deliberately short cases. The full-study scores and blinded audit above retain their original denominators. [Cloud provenance and checks](evidence-ledger.md#four-case-output-comparison) · [Raw final answers](results/example-gallery.json)
 
-## Separate actor-dialogue panel
+## Discussion and limitations
 
-The same mechanical check accepted 18 of the first 20 High Thinking outputs on a separate Google AMIE actor-dialogue panel. In both remaining cases the model wrote a documented numerical rating in words, which the literal check rejected, and assigned unsupported male pronouns. This was a teacher-only check. Selection uses the locked cloud evaluations. [Evidence ledger](evidence-ledger.md)
+For this handover task, the audit changed which model we released. A reference score can reward a fluent paraphrase even when a small wording change alters the clinical history. The wellness example shows the practical consequence. The student produced readable prose with valid citations and extended “continuing” to a care plan whose status the note left open. A receiving clinician still needs the source beside the draft.
 
-## Publication status
+- **Clinical validity.** Both references and source reviews used AI. Kimi also produced the fact inventory it used for grading. An independent clinician review on fresh cases is needed to establish which omissions or additions change a handover in practice.
+- **Generalization.** The 100-note set informed checkpoint selection. Each training size used one run per architecture. The source mix and number of optimizer steps changed with dataset size. A new test set and repeated training runs would show how consistently the 3,000-pair 4B keeps its lead.
+- **Deployment.** The published laptop measurements belong to the separate 18,319-pair structured-handover checkpoint. Latency and peak RAM for the released prose adapter still need to be measured on the target laptop. [Earlier laptop study](../article.md) · [Public adapter and setup](../../../model/README.md)
 
-The initial 200-note comparison and the matched 100-note cloud study are complete. Checkpoint selection uses the fixed 60-note blinded audit. On-device latency and RAM for the selected prose checkpoint are outside this study’s scope. [Evidence ledger](evidence-ledger.md) · [Figure plan](chart-plan.md)
+## Technical appendix
+
+### Training objective and loss curves
+
+Given a numbered note $x$ and accepted teacher response tokens $y_1,\ldots,y_T$, supervised fine-tuning minimizes next-token cross-entropy over the response.
+
+$$
+\mathcal{L}(\theta) = -\sum_{t=1}^{T}\log p_\theta(y_t\mid x,y_{<t}).
+$$
+
+The four completed training runs each logged 94 loss points. The 4B loss fell from 0.516 to 0.152 on the successful attempt. Its first attempt finished two epochs and was interrupted during base evaluation. The worker restarted training, and the exported log also contained a duplicate transcript. The figure traces each actual attempt once. The logs show label construction for 3,000 inputs and a tokenization stage. They do not expose post-tokenization row counts or truncations. [Recorded losses and attempts](results/training-loss.json) · [Distil training workflow](https://www.distillabs.ai/docs/build/model-training/)
+
+![Logged SFT loss over two epochs, including the interrupted first 4B attempt](results/training-loss.svg)
+
+Both finalists completed two epochs at all three dataset sizes. Distil quoted $15.263100 for the six scaling trainings combined. The ledger records the quote and observed balance change separately from the other study stages. [3,000-pair loss curves](results/scale-loss-3000.svg) · [7,000-pair curves](results/scale-loss-7000.svg) · [10,000-pair curves](results/scale-loss-10000.svg) · [Evidence ledger](evidence-ledger.md)
+
+### Training labels and reference quality
+
+Of the first 3,000 candidate labels, 2,839 matched the exact inputs and passed the mechanical checks before independent review and targeted relabeling. The final training set reused 1,444 notes and 400 additional case families from an earlier structured-handover experiment, each with a new prose target. The remaining 1,156 had no historical note or family match. The expanded candidate bank contained 9,500 notes from 7,361 families. [Training composition](results/dataset-composition.json) · [Expansion sources](../../study/narrative/scaling/source-bank.json)
+
+For the first test and development sets, GPT-OSS reviewed all 260 reference candidates. A second check examined 44 flagged or unusable reviews, edited 35 drafts and cleared 14 flags. The first audit inventoried 971 facts, of which 560 were critical. For the fresh 100-note holdout, GPT-OSS accepted 90 references on first review, flagged four and returned six replies with unverified IDs. Across the mechanical and source-review stages, 40 references received a documented local AI edit. The fresh audit inventory contained 935 facts, including 576 marked critical. [Reference review](evidence-ledger.md) · [First audit](results/audit-summary.json) · [Fresh audit](results/scale-audit-summary.json)
+
+A targeted check found unsupported patient gender attribution in 30 of 192 sampled teacher drafts. GPT-OSS had approved 26 of them. In a separate 48-case calibration, a Kimi reviewer caught 22 of 30 confirmed positives missed by a narrower wording check. The adoption threshold was 24. The expanded training set used the general review and narrow wording check. [Attribution audit and calibration](../../study/narrative/scaling/attribution.md)
+
+### Teacher variation and citation failures
+
+The first two teacher runs returned different text on all 200 notes. The repeat scored higher on 41, lower on 49 and the same on 110. Each run produced 159/200 app-admissible drafts. The other 41 averaged over 96% on the reference judge in both runs. In a separate diagnostic, restoring ISO dates already present in cited excerpts made 25 first-run and 26 repeat-run drafts pass the mechanical checks. The main tables use each model’s original wording. [Teacher runs and date checks](results/teacher-baseline.json)
+
+On the first 60-note audit, the tuned 4B alone earned a strict pass on 22 cases, the teacher alone on four, and both on 27. Neither passed seven. One example shows how an omission can survive a citation check. The source asked whether a night-time cough **had improved** and whether the patient still needed alginate. Both models cited the right excerpt, but the student kept the medication question and omitted the comparison with the earlier cough. [Audit counts](results/audit-summary.json) · [Errors by clinical distinction](results/critical-error-distinctions.svg) · [Errors by source](results/audit-by-source.svg) · [MedDeID source details](../../study/narrative/sources/README.md)
+
+### Separate actor-dialogue panel
+
+On a separate 20-case Google AMIE actor-dialogue panel, 18 teacher drafts passed the mechanical checks. Both remaining drafts wrote a documented numeric rating in words and used unsupported male pronouns. Only the teacher was evaluated on this panel. [AMIE panel and attribution](../../study/narrative/sources/frontier-external/README.md) · [Evidence ledger](evidence-ledger.md)
+
+### Reproducing the comparisons
+
+The study repository includes the prompt, training settings, source revisions, audit rubric, split hashes, per-run aggregate results and figure inputs. The paired intervals use 10,000 resamples of case families within source and describe variability across cases conditional on the observed generations and judgments. The base-to-tuned comparisons, failure examples and logged loss curves follow the reporting approach of Together AI’s distillation study. [Training and data guide](../../study/narrative/README.md) · [Evaluation commands](../../study/narrative/evaluation/README.md) · [Figure plan](chart-plan.md) · [Together AI’s experimental report](https://www.together.ai/blog/distilling-kimi-into-qwen)

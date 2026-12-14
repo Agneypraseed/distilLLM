@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en" translate="no">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="referrer" content="no-referrer">
+  <title>Handover Lab · Model evaluation</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/desk.css">
+  <script defer src="/desk.js"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <div class="brand">
+        <svg viewBox="0 0 34 34" width="34" height="34" aria-hidden="true">
+          <rect width="34" height="34" rx="10" fill="currentColor"/>
+          <path d="M7 12h6l4 10h10m-4-4 4 4-4 4M7 22h5m5-10h10m-4-4 4 4-4 4" fill="none" stroke="white" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Handover Lab
+      </div>
+      <nav aria-label="Workspace">
+        <button data-tab="benchmark" aria-current="page">Benchmark</button>
+        <button data-tab="queue">Review queue <span id="queue-count"></span></button>
+        <button data-tab="practice">Practice</button>
+        <button data-tab="check">Check a handover</button>
+      </nav>
+      <span class="mode"><i></i><span id="mode">Local workspace</span></span>
+    </div>
+  </header>
+  <div class="wrap" id="loading" role="status">Loading the local run…</div>
+  <main class="wrap" id="workspace" hidden>
+    <div class="lead">
+      <div>
+        <h1 id="page-title">Handover evaluation</h1>
+        <p id="subtitle"></p>
+      </div>
+      <div class="actions" id="run-actions">
+        <select id="split" aria-label="Case split"></select>
+        <button id="export" class="primary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16v4h16v-4M12 3v12m-5-5 5 5 5-5"/></svg>
+          Export report
+        </button>
+      </div>
+    </div>
+    <div id="benchmark">
+      <div class="overview">
+        <section class="panel policy">
+          <div class="line"><h2><label for="threshold">Review threshold</label></h2><output for="threshold" id="cutoff"></output></div>
+          <p>Send scores below the threshold to a person. Scores reflect model preference and can be overconfident.</p>
+          <input type="range" id="threshold" min="0" max="100" step="1" value="90">
+          <div class="ends"><span>0 · Less review</span><span>100 · More review</span></div>
+          <div id="distribution" aria-hidden="true"><i></i><i></i><i></i></div>
+          <div class="routes" aria-live="polite">
+            <button data-route="pass"><span><i></i>Passed</span><strong id="n-pass"></strong></button>
+            <button data-route="flag"><span><i></i>Flagged</span><strong id="n-flag"></strong></button>
+            <button data-route="review"><span><i></i>For review</span><strong id="n-review"></strong></button>
+          </div>
+        </section>
+        <section class="panel chart">
+          <div class="line"><h2>Review load and missed errors</h2><span class="caption">Answers</span></div>
+          <div id="chart-key"><span><i></i>For review</span><span><i></i>Errors passed</span></div>
+          <svg id="plot" role="img" aria-label="Answers routed to a person and errors passed at each threshold"></svg>
+          <p class="axis">Review threshold</p>
+        </section>
+      </div>
+      <section class="panel stats" aria-label="Model performance" aria-live="polite">
+        <div><h3>Errors passed</h3><strong id="missed"></strong><p id="missed-info"></p></div>
+        <div><h3>Errors flagged</h3><strong id="caught"></strong><p id="caught-info"></p></div>
+        <div><h3>False flags</h3><strong id="false"></strong><p id="false-info"></p></div>
+        <div><h3>Exact label accuracy</h3><strong id="accuracy"></strong><p id="accuracy-info"></p></div>
+      </section>
+      <details class="panel breakdown">
+        <summary>Performance by answer type</summary>
+        <p>Exact matches count all predictions before routing. A flagged answer can have the wrong error type. Select a row to inspect the examples.</p>
+        <div class="grid-row caption" aria-hidden="true">
+          <span>Reference</span><span>Exact match</span><span>Passed</span><span>Flagged</span><span>For review</span>
+        </div>
+        <div id="breakdown"></div>
+      </details>
+    </div>
+    <section class="panel task" id="inbox" hidden>
+      <h2>Submitted in this tab</h2>
+      <p>These handovers use the threshold from the checker. They stay in memory until you reload or close this tab and are excluded from benchmark reports.</p>
+      <div id="submitted"></div>
+    </section>
+    <section class="panel explorer" id="explorer">
+      <div class="line filters">
+        <h2 id="table-title">Case explorer</h2>
+        <div class="actions">
+          <input type="search" placeholder="Search cases" id="search" aria-label="Search cases">
+          <select id="route" aria-label="Routing filter">
+            <option value="all">All routes</option>
+            <option value="pass">Passed</option>
+            <option value="flag">Flagged</option>
+            <option value="review">For review</option>
+            <option value="miss">Errors passed</option>
+            <option value="false">False flags</option>
+            <option value="mismatch">Label mismatch</option>
+          </select>
+          <select id="progress" aria-label="Review status" hidden>
+            <option value="open">Pending</option>
+            <option value="done">Reviewed</option>
+            <option value="all">All reviews</option>
+          </select>
+          <select id="label" aria-label="Reference label"><option value="all">All labels</option></select>
+        </div>
+      </div>
+      <table>
+        <thead><tr><th>Case</th><th>Reference</th><th>Model label</th><th><button id="sort">Score ↕</button></th><th id="route-title">Route</th><th aria-label="Inspect"></th></tr></thead>
+        <tbody id="results"></tbody>
+      </table>
+      <p class="empty" id="empty" hidden></p>
+      <div class="line pagination">
+        <span id="page-stats" role="status"></span>
+        <div class="actions"><button id="prev">Previous</button><button id="next">Next</button></div>
+      </div>
+    </section>
+    <section id="practice" class="panel task" hidden>
+      <div class="line"><h2 id="practice-title"></h2><span id="practice-progress" class="caption"></span></div>
+      <div id="exercise"></div>
+      <div class="line summary">
+        <p id="practice-score" role="status"></p>
+        <button id="another">Skip case</button>
+      </div>
+    </section>
+    <div id="check" hidden>
+      <form class="panel task" id="form" autocomplete="off">
+        <div class="line"><h2>Source and handover</h2><button id="clear" type="button">Clear</button></div>
+        <label for="scenario">Load a practice case</label>
+        <div class="actions pair">
+          <select id="scenario"></select>
+          <select id="variant" aria-label="Example answer"></select>
+        </div>
+        <label for="context">Source context <span>Optional</span></label>
+        <textarea id="context" spellcheck="false" rows="2" maxlength="4000" placeholder="Background for the handover"></textarea>
+        <label for="focus">Required fact</label>
+        <textarea id="focus" spellcheck="false" rows="3" maxlength="4000" placeholder="What must the handover convey?" required></textarea>
+        <div class="line">
+          <label for="answer">Candidate handover</label>
+          <button type="button" id="draft" hidden>Generate draft</button>
+        </div>
+        <textarea id="answer" spellcheck="false" rows="4" maxlength="4000" placeholder="Write or paste a simulated handover" required></textarea>
+        <details id="citations" hidden>
+          <summary>Draft sources</summary>
+          <div></div>
+        </details>
+        <div class="line submit">
+          <div class="actions">
+            <label for="check-threshold">Threshold</label>
+            <input id="check-threshold" type="number" min="0" max="100" step="1" value="90" required>
+          </div>
+          <button class="primary" id="submit" type="submit">Check handover</button>
+        </div>
+      </form>
+      <aside class="panel task">
+        <h2>Feedback</h2>
+        <p id="explain"></p>
+        <div id="feedback" aria-live="polite"></div>
+      </aside>
+    </div>
+    <footer>
+      <span>Simulated cases for research and practice only. Keep real patient information out of this tool.</span>
+      <button id="about">About the data</button>
+    </footer>
+  </main>
+  <dialog id="detail" aria-labelledby="detail-title">
+    <div class="line">
+      <h2 id="detail-title"></h2>
+      <form method="dialog"><button class="close" aria-label="Close">×</button></form>
+    </div>
+    <div id="detail-body"></div>
+  </dialog>
+  <dialog id="about-data" aria-labelledby="about-title">
+    <div class="line">
+      <h2 id="about-title">About the benchmark</h2>
+      <form method="dialog"><button class="close" aria-label="Close">×</button></form>
+    </div>
+    <p>Each of 50 simulated notes has two source excerpts and five controlled answer variants. One fact is required. The background may be omitted. Treat the two excerpts as the entire source.</p>
+    <div id="rubric"></div>
+    <p>Twenty cases are for development and 30 are for evaluation. Each stays in one split. The reference labels describe intended edits and have not been clinically validated. Four in five variants contain an error by design.</p>
+    <p>A score is the largest of five constrained label probabilities. At or above the threshold, “preserved” passes and other labels are flagged. Lower scores and unavailable results go to review. A pass cannot establish clinical safety.</p>
+    <p>Benchmark reviews stay in this tab for the session and can be exported with a report. Human choices never change the recorded model results. Custom handovers and their reviews are excluded from reports and cleared on reload.</p>
+    <p>Sources include 15 project examples and 35 NHS England synthetic Silver notes. NHS material © Crown copyright NHS England 2026, used under the MIT license. See the repository for the full notice.</p>
+    <h3>Recorded model</h3>
+    <code id="fingerprint"></code>
+  </dialog>
+</body>
+</html>

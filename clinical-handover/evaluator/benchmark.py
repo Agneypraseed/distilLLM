@@ -175,6 +175,11 @@ def report(rows, threshold):
     return {
         "threshold": threshold,
         "metrics": metrics(rows, threshold),
+        "by_label": {
+            label: {k: v for k, v in metrics([r for r in rows if r["expected"] == label], threshold).items()
+                    if k in ("total", "exact", "pass", "flag", "review")}
+            for label in LABELS
+        },
         "sweep": [
             {"threshold": t, **{k: v for k, v in metrics(rows, t).items() if k != "confusion_matrix"}}
             for t in range(101)

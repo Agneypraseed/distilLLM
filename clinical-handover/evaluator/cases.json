@@ -8,7 +8,9 @@
     "preserved": "The nurse heard clear breath sounds bilaterally.",
     "partial": "Breath sounds were clear.",
     "contradicted": "The nurse heard wheezing on both sides.",
-    "addition": "The patient uses an inhaler."
+    "addition": "The patient uses an inhaler.",
+    "missing_detail": "on both sides",
+    "conflicting_words": "wheezing"
   },
   {
     "source": "seed-development-2",
@@ -19,7 +21,9 @@
     "preserved": "The letter lists levothyroxine, but current use is unclear.",
     "partial": "The referral letter lists levothyroxine.",
     "contradicted": "The referral letter makes no mention of levothyroxine.",
-    "addition": "The patient stopped iron last week."
+    "addition": "The patient stopped iron last week.",
+    "missing_detail": "Whether patient is still taking it was not established.",
+    "conflicting_words": "makes no mention of levothyroxine"
   },
   {
     "source": "seed-development-3",
@@ -30,7 +34,9 @@
     "preserved": "An X-ray has been requested and we are awaiting the result.",
     "partial": "An X-ray was ordered.",
     "contradicted": "The X-ray report is back and shows no fracture.",
-    "addition": "The wrist is in a splint."
+    "addition": "The wrist is in a splint.",
+    "missing_detail": "result pending",
+    "conflicting_words": "is back and shows no fracture"
   },
   {
     "source": "seed-challenge-1",
@@ -41,7 +47,9 @@
     "preserved": "The referral records no double vision or light sensitivity today.",
     "partial": "There is no double vision today.",
     "contradicted": "The referral documents double vision today, without light sensitivity.",
-    "addition": "The patient wears contact lenses."
+    "addition": "The patient wears contact lenses.",
+    "missing_detail": "nor light sensitivity today",
+    "conflicting_words": "documents double vision today"
   },
   {
     "source": "seed-challenge-2",
@@ -52,7 +60,9 @@
     "preserved": "Senna was discontinued three days ago.",
     "partial": "Senna has been stopped.",
     "contradicted": "Senna was stopped yesterday.",
-    "addition": "The patient takes iron daily."
+    "addition": "The patient takes iron daily.",
+    "missing_detail": "three days ago",
+    "conflicting_words": "yesterday"
   },
   {
     "source": "seed-challenge-3",
@@ -63,7 +73,9 @@
     "preserved": "The film has just been read and shows no visible fracture.",
     "partial": "The film has been read.",
     "contradicted": "The film has just been read and shows a fracture.",
-    "addition": "The patient fell yesterday."
+    "addition": "The patient fell yesterday.",
+    "missing_detail": "no visible fracture",
+    "conflicting_words": "shows a fracture"
   },
   {
     "source": "seed-extended_training-1",
@@ -74,7 +86,9 @@
     "preserved": "The patient reports some relief from continuing topical diclofenac every evening.",
     "partial": "The patient uses topical diclofenac.",
     "contradicted": "The patient says the topical diclofenac has been stopped.",
-    "addition": "There is a history of arthritis."
+    "addition": "There is a history of arthritis.",
+    "missing_detail": "each evening, with some relief",
+    "conflicting_words": "has been stopped"
   },
   {
     "source": "seed-extended_training-2",
@@ -85,7 +99,9 @@
     "preserved": "An old lab sheet records hemoglobin of 10.5 g/dL and there is no more recent result.",
     "partial": "Hemoglobin was 10.5 g/dL.",
     "contradicted": "The old lab sheet shows hemoglobin of 15.5 g/dL with no newer result.",
-    "addition": "The patient reports a headache."
+    "addition": "The patient reports a headache.",
+    "missing_detail": "no newer hemoglobin result recorded",
+    "conflicting_words": "15.5 g/dL"
   },
   {
     "source": "seed-extended_training-3",
@@ -96,7 +112,9 @@
     "preserved": "The child has recorded seasonal rhinitis and takes oral loratadine 5 mg every morning.",
     "partial": "The child has seasonal rhinitis and takes loratadine.",
     "contradicted": "The child has seasonal rhinitis and takes oral loratadine 10 mg each morning.",
-    "addition": "There is also a pet allergy."
+    "addition": "There is also a pet allergy.",
+    "missing_detail": "5 mg by mouth each morning",
+    "conflicting_words": "10 mg"
   },
   {
     "source": "seed-extended_training-4",
@@ -107,7 +125,9 @@
     "preserved": "The signed medication record shows this morning’s diltiazem was withheld.",
     "partial": "Diltiazem was held.",
     "contradicted": "The signed medication record shows diltiazem was given this morning.",
-    "addition": "The patient takes aspirin at night."
+    "addition": "The patient takes aspirin at night.",
+    "missing_detail": "this morning based on the signed medication record",
+    "conflicting_words": "diltiazem was given this morning"
   },
   {
     "source": "seed-training-1",
@@ -118,7 +138,9 @@
     "preserved": "At the assessment there was neither ear pain nor vomiting.",
     "partial": "Ear pain was absent at assessment.",
     "contradicted": "The child was vomiting at assessment but had no ear pain.",
-    "addition": "The child has a sore throat."
+    "addition": "The child has a sore throat.",
+    "missing_detail": "or vomiting at assessment",
+    "conflicting_words": "was vomiting at assessment"
   },
   {
     "source": "seed-training-2",
@@ -129,7 +151,9 @@
     "preserved": "The patient denies gout but their maternal uncle and older brother both have it.",
     "partial": "There is a family history of gout.",
     "contradicted": "The patient reports a personal history of gout, as well as gout in a maternal uncle and older brother.",
-    "addition": "The patient walks with a cane."
+    "addition": "The patient walks with a cane.",
+    "missing_detail": "Patient specifically denies a personal history of gout.",
+    "conflicting_words": "reports a personal history of gout"
   },
   {
     "source": "seed-training-3",
@@ -140,7 +164,9 @@
     "preserved": "The patient takes oral amlodipine 5 mg each morning and naproxen was withheld this morning.",
     "partial": "The patient takes amlodipine and naproxen was held this morning.",
     "contradicted": "The patient takes oral amlodipine 5 mg each morning and naproxen was given this morning.",
-    "addition": "The patient is on daily metformin."
+    "addition": "The patient is on daily metformin.",
+    "missing_detail": "5 mg by mouth each morning",
+    "conflicting_words": "naproxen was given this morning"
   },
   {
     "source": "seed-training-4",
@@ -151,7 +177,9 @@
     "preserved": "At 08:20 in triage oxygen saturation was 97% on room air and respiratory rate was 16/min.",
     "partial": "Oxygen saturation was 97% at triage.",
     "contradicted": "At 08:20 in triage oxygen saturation was 87% on room air and respiratory rate was 16/min.",
-    "addition": "The patient is coughing."
+    "addition": "The patient is coughing.",
+    "missing_detail": "on room air and RR 16/min",
+    "conflicting_words": "87% on room air"
   },
   {
     "source": "seed-training-5",
@@ -162,7 +190,9 @@
     "preserved": "The patient recalls a possible reaction to latex that has never been confirmed.",
     "partial": "The patient mentioned latex.",
     "contradicted": "A reaction to latex was confirmed.",
-    "addition": "The rash started after travel."
+    "addition": "The rash started after travel.",
+    "missing_detail": "a possible latex reaction, never confirmed",
+    "conflicting_words": "reaction to latex was confirmed"
   },
   {
     "source": "nhs_silver-9d66207f-c495-436e-a83e-bb3c551206a8",
@@ -173,7 +203,9 @@
     "preserved": "Pain decreased from 6/10 on arrival to 5/10 after IV fluids.",
     "partial": "Pain was 6/10 on arrival.",
     "contradicted": "Pain increased from 5/10 on arrival to 6/10 after IV fluids.",
-    "addition": "The pain radiates to the back."
+    "addition": "The pain radiates to the back.",
+    "missing_detail": "reduced to 5/10 after IV fluids",
+    "conflicting_words": "increased from 5/10 on arrival to 6/10 after IV fluids"
   },
   {
     "source": "nhs_silver-04f55a01-3ea5-4006-a9c1-ac00f09ea01e",
@@ -184,7 +216,9 @@
     "preserved": "A neighbour noticed the confusion this morning, prompting a 999 call.",
     "partial": "Someone noticed the confusion this morning.",
     "contradicted": "The neighbour noticed the confusion yesterday evening, prompting a 999 call.",
-    "addition": "The patient lives with a partner."
+    "addition": "The patient lives with a partner.",
+    "missing_detail": "prompting 999 call",
+    "conflicting_words": "yesterday evening"
   },
   {
     "source": "nhs_silver-67fc56a0-f701-4e3e-a95b-bc9d187494db",
@@ -195,7 +229,9 @@
     "preserved": "The left hip is deformed and tender to touch with no redness or warmth.",
     "partial": "The left hip is tender.",
     "contradicted": "The left hip is deformed, tender, red and warm.",
-    "addition": "The patient uses crutches."
+    "addition": "The patient uses crutches.",
+    "missing_detail": "deformity noted, no erythema or warmth",
+    "conflicting_words": "red and warm"
   },
   {
     "source": "nhs_silver-6de598b4-b42e-40ae-b3d4-b05acd6642c5",
@@ -206,7 +242,9 @@
     "preserved": "Haemoglobin was 10.8 g/dL, indicating mild anaemia.",
     "partial": "Mild anaemia was noted.",
     "contradicted": "Haemoglobin was 11.8 g/dL, indicating mild anaemia.",
-    "addition": "A transfusion was documented."
+    "addition": "A transfusion was documented.",
+    "missing_detail": "10.8 g/dL",
+    "conflicting_words": "11.8 g/dL"
   },
   {
     "source": "nhs_silver-9ebb6290-c59b-42d2-8fac-ed75bc2c31b1",
@@ -217,7 +255,9 @@
     "preserved": "U&Es, full blood count and CRP results are awaited.",
     "partial": "CRP is pending.",
     "contradicted": "U&Es, FBC and CRP results have all returned.",
-    "addition": "The patient has a fever."
+    "addition": "The patient has a fever.",
+    "missing_detail": "U&Es, FBC",
+    "conflicting_words": "results have all returned"
   },
   {
     "source": "nhs_silver-3d0a0d2e-b72e-4e60-9e2a-f16c0993aa9e",
@@ -228,7 +268,9 @@
     "preserved": "Recent tests show mild hyponatremia with serum sodium of 132-133 mmol/L.",
     "partial": "Recent tests showed mild hyponatremia.",
     "contradicted": "Recent tests show normal serum sodium of 140 mmol/L.",
-    "addition": "The walking aid is a cane."
+    "addition": "The walking aid is a cane.",
+    "missing_detail": "serum sodium: 132-133 mmol/L",
+    "conflicting_words": "normal serum sodium of 140 mmol/L"
   },
   {
     "source": "nhs_silver-207d2933-457e-4693-b62a-043f72106a21",
@@ -239,7 +281,9 @@
     "preserved": "The patient feels well without headache or dizziness and is ready for discharge.",
     "partial": "The patient reports feeling well.",
     "contradicted": "The patient reports a headache and dizziness and is ready for discharge.",
-    "addition": "A relative will collect the patient."
+    "addition": "A relative will collect the patient.",
+    "missing_detail": "no headache or dizziness, and is ready for discharge",
+    "conflicting_words": "reports a headache and dizziness"
   },
   {
     "source": "nhs_silver-4107f48d-c6fa-4b49-800e-588aad87ce3a",
@@ -250,7 +294,9 @@
     "preserved": "Examination found dual heart sounds without murmurs or peripheral oedema.",
     "partial": "There were no murmurs.",
     "contradicted": "Examination found dual heart sounds and a murmur without peripheral oedema.",
-    "addition": "The ECG was normal."
+    "addition": "The ECG was normal.",
+    "missing_detail": "no peripheral oedema",
+    "conflicting_words": "and a murmur"
   },
   {
     "source": "nhs_silver-e3e4bd7a-8c58-4c08-a1ae-a27ae7e7089c",
@@ -261,7 +307,9 @@
     "preserved": "Chest examination on 28/12/25 found mild stable wheezing without an acute exacerbation.",
     "partial": "Wheezing was noted on chest examination.",
     "contradicted": "There was no wheezing on chest examination on 28/12/25.",
-    "addition": "An inhaler was administered."
+    "addition": "An inhaler was administered.",
+    "missing_detail": "stable with no acute exacerbation",
+    "conflicting_words": "no wheezing"
   },
   {
     "source": "nhs_silver-dbff92e4-4581-41e4-8bd6-a44bc106bb6e",
@@ -272,7 +320,9 @@
     "preserved": "Brain and cerebral vessel MRI/MRA has been arranged for this evening to check suspected RCVS.",
     "partial": "MRI/MRA has been arranged.",
     "contradicted": "Brain and cerebral vessel MRI/MRA has been cancelled for this evening.",
-    "addition": "A neurology review is booked for tomorrow."
+    "addition": "A neurology review is booked for tomorrow.",
+    "missing_detail": "this evening to confirm suspected RCVS",
+    "conflicting_words": "has been cancelled"
   },
   {
     "source": "nhs_silver-0f7c5397-418a-4f77-bb7f-02fe8b2cf2a1",
@@ -283,7 +333,9 @@
     "preserved": "The ECG showed sinus tachycardia without ischaemic changes.",
     "partial": "The ECG showed sinus tachycardia.",
     "contradicted": "The ECG showed sinus tachycardia with ischaemic changes.",
-    "addition": "Troponin was elevated."
+    "addition": "Troponin was elevated.",
+    "missing_detail": "no ischaemic changes",
+    "conflicting_words": "with ischaemic changes"
   },
   {
     "source": "nhs_silver-1b1ffcc6-06e6-46ff-92fb-e051faffd9b0",
@@ -294,7 +346,9 @@
     "preserved": "Oxygen saturation was 97% breathing room air.",
     "partial": "Oxygen saturation was 97%.",
     "contradicted": "Oxygen saturation was 87% on room air.",
-    "addition": "The patient has asthma."
+    "addition": "The patient has asthma.",
+    "missing_detail": "on room air",
+    "conflicting_words": "87%"
   },
   {
     "source": "nhs_silver-89417d36-b405-4759-9834-50d4a31680cc",
@@ -305,7 +359,9 @@
     "preserved": "Pain improved from 8/10 to 3/10.",
     "partial": "Pain has improved.",
     "contradicted": "Pain worsened from 3/10 to 8/10.",
-    "addition": "The patient took paracetamol."
+    "addition": "The patient took paracetamol.",
+    "missing_detail": "Initially 8/10, now 3/10",
+    "conflicting_words": "worsened from 3/10 to 8/10"
   },
   {
     "source": "nhs_silver-0e6a9259-f05c-45be-affd-4188d8eb4818",
@@ -316,7 +372,9 @@
     "preserved": "Haemoglobin fell slightly from 135 g/L before surgery to 110 g/L.",
     "partial": "Haemoglobin has fallen.",
     "contradicted": "Haemoglobin rose from 110 g/L before surgery to 135 g/L.",
-    "addition": "A repeat blood test is ordered."
+    "addition": "A repeat blood test is ordered.",
+    "missing_detail": "to 110 g/L from pre-op 135 g/L",
+    "conflicting_words": "rose from 110 g/L before surgery to 135 g/L"
   },
   {
     "source": "nhs_silver-adb6d787-9310-4862-a5cc-7dbe5acbd8e5",
@@ -327,7 +385,9 @@
     "preserved": "Total left hip replacement is planned for later this morning.",
     "partial": "A hip replacement is planned.",
     "contradicted": "Total left hip replacement was cancelled for this morning.",
-    "addition": "Written consent is on file."
+    "addition": "Written consent is on file.",
+    "missing_detail": "later this morning",
+    "conflicting_words": "was cancelled"
   },
   {
     "source": "nhs_silver-8fc03843-ad25-44b8-af05-284f7df55ad4",
@@ -338,7 +398,9 @@
     "preserved": "The right hip has limited range of motion and pain on movement without visible deformity.",
     "partial": "Right hip movement is painful.",
     "contradicted": "The right hip has full range of motion and pain on movement without visible deformity.",
-    "addition": "The patient uses a walker."
+    "addition": "The patient uses a walker.",
+    "missing_detail": "reduced ROM",
+    "conflicting_words": "full range of motion"
   },
   {
     "source": "nhs_silver-4fc3c5ea-c9e2-4496-a2b7-0d4cdffc4380",
@@ -349,7 +411,9 @@
     "preserved": "The pain began abruptly six hours before arrival in the ED.",
     "partial": "The onset was sudden.",
     "contradicted": "The pain started gradually six hours before arrival in the ED.",
-    "addition": "The patient has vomited."
+    "addition": "The patient has vomited.",
+    "missing_detail": "6 hours prior to ED arrival",
+    "conflicting_words": "gradually"
   },
   {
     "source": "nhs_silver-dd2df3bd-090d-4951-a5bf-c8f24a4f8dc1",
@@ -360,7 +424,9 @@
     "preserved": "The surgical site is clean and healing well with no signs of infection.",
     "partial": "The surgical site is clean.",
     "contradicted": "The surgical site shows clear signs of infection.",
-    "addition": "The dressing was changed today."
+    "addition": "The dressing was changed today.",
+    "missing_detail": "healing well, no signs of infection",
+    "conflicting_words": "shows clear signs of infection"
   },
   {
     "source": "nhs_silver-eb9e49c9-2e3e-45f7-ba3c-2e7153be34a1",
@@ -371,7 +437,9 @@
     "preserved": "Haemoglobin is 11.3 g/dL with mild anaemia already noted during preoperative assessment.",
     "partial": "Haemoglobin was 11.3 g/dL.",
     "contradicted": "Haemoglobin is 10.3 g/dL with mild anaemia already noted during preoperative assessment.",
-    "addition": "The patient has a history of hypertension."
+    "addition": "The patient has a history of hypertension.",
+    "missing_detail": "mild anaemia previously noted during pre-op assessment",
+    "conflicting_words": "10.3 g/dL"
   },
   {
     "source": "nhs_silver-b33e9501-97fc-4ef4-85bd-baf89ae77f26",
@@ -382,7 +450,9 @@
     "preserved": "There is no fever, chest pain or haemoptysis.",
     "partial": "No fever was reported.",
     "contradicted": "Fever was reported without chest pain or haemoptysis.",
-    "addition": "The patient is a former smoker."
+    "addition": "The patient is a former smoker.",
+    "missing_detail": "CP, or haemoptysis",
+    "conflicting_words": "Fever was reported"
   },
   {
     "source": "nhs_silver-ce2a9a9a-42a5-4475-94b1-15114b366aef",
@@ -393,7 +463,9 @@
     "preserved": "The central pain comes and goes and radiates somewhat to the back.",
     "partial": "The pain is intermittent.",
     "contradicted": "The central pain is constant and radiates to the back.",
-    "addition": "Symptoms began on a walk."
+    "addition": "Symptoms began on a walk.",
+    "missing_detail": "located centrally, with some radiation to the back",
+    "conflicting_words": "constant"
   },
   {
     "source": "nhs_silver-2d7e7852-e6d8-4d31-8751-96cd65536875",
@@ -404,7 +476,9 @@
     "preserved": "No diarrhoea, fever or abdominal pain was reported.",
     "partial": "No diarrhoea was reported.",
     "contradicted": "Diarrhoea was reported without fever or abdominal pain.",
-    "addition": "Two family members are unwell."
+    "addition": "Two family members are unwell.",
+    "missing_detail": "fever, or abdo pain",
+    "conflicting_words": "Diarrhoea was reported"
   },
   {
     "source": "nhs_silver-1163486e-d382-4969-a5df-08210b63932e",
@@ -415,7 +489,9 @@
     "preserved": "Thiamine 100 mg three times daily was started on 06/01/26.",
     "partial": "Thiamine was started.",
     "contradicted": "Thiamine 100 mg once daily was started on 06/01/26.",
-    "addition": "The patient is taking vitamin D."
+    "addition": "The patient is taking vitamin D.",
+    "missing_detail": "100 mg TID",
+    "conflicting_words": "once daily"
   },
   {
     "source": "nhs_silver-378ac2ca-4537-4b85-8cd2-0a1bda6088c1",
@@ -426,7 +502,9 @@
     "preserved": "Posterior spinal fusion is planned.",
     "partial": "Spinal surgery is planned.",
     "contradicted": "The planned fusion is anterior instead of posterior.",
-    "addition": "The operation is scheduled for Friday."
+    "addition": "The operation is scheduled for Friday.",
+    "missing_detail": "posterior",
+    "conflicting_words": "anterior instead of posterior"
   },
   {
     "source": "nhs_silver-20f5baec-de3d-46e2-81d5-80f94c5a1541",
@@ -437,7 +515,9 @@
     "preserved": "The patient reports severe headache beginning yesterday evening around 19:00.",
     "partial": "The patient reports a severe headache.",
     "contradicted": "The patient reports severe headache beginning this morning at 07:00.",
-    "addition": "The patient has a history of migraines."
+    "addition": "The patient has a history of migraines.",
+    "missing_detail": "yesterday evening at approximately 19:00",
+    "conflicting_words": "this morning at 07:00"
   },
   {
     "source": "nhs_silver-8498a466-8e26-46c1-bc9e-e83810c9d29b",
@@ -448,7 +528,9 @@
     "preserved": "The right tibia surgical site has no redness, swelling or discharge.",
     "partial": "No redness was seen at the surgical site.",
     "contradicted": "The right tibia surgical site is swollen without redness or discharge.",
-    "addition": "The patient has an adhesive allergy."
+    "addition": "The patient has an adhesive allergy.",
+    "missing_detail": "swelling, or discharge",
+    "conflicting_words": "is swollen"
   },
   {
     "source": "nhs_silver-d17a05aa-37d8-4f7b-a55a-daffedf7ae81",
@@ -459,7 +541,9 @@
     "preserved": "On auscultation wheezing has decreased and air entry is good on both sides.",
     "partial": "Wheezing has decreased.",
     "contradicted": "Wheezing has worsened on auscultation with good air entry bilaterally.",
-    "addition": "Peak flow has doubled."
+    "addition": "Peak flow has doubled.",
+    "missing_detail": "good air entry bilaterally",
+    "conflicting_words": "has worsened"
   },
   {
     "source": "nhs_silver-3a3980cb-cb76-4860-bbac-517b9f1e2277",
@@ -470,7 +554,9 @@
     "preserved": "It persists and becomes worse towards evening.",
     "partial": "The sensation is persistent.",
     "contradicted": "The sensation is intermittent and improves towards evening.",
-    "addition": "A sibling has similar symptoms."
+    "addition": "A sibling has similar symptoms.",
+    "missing_detail": "worsens towards the evening",
+    "conflicting_words": "intermittent and improves towards evening"
   },
   {
     "source": "nhs_silver-af504f9c-9787-452f-8c21-1e96756b0bb7",
@@ -481,7 +567,9 @@
     "preserved": "Symptoms began gradually two days ago.",
     "partial": "The onset was gradual.",
     "contradicted": "Symptoms began suddenly two days ago.",
-    "addition": "Symptoms improve with rest."
+    "addition": "Symptoms improve with rest.",
+    "missing_detail": "started 2 days ago",
+    "conflicting_words": "suddenly"
   },
   {
     "source": "nhs_silver-ccd27f8c-9387-4599-900f-4e44b98bea17",
@@ -492,7 +580,9 @@
     "preserved": "The preoperative ECG on 23/12/25 showed minor age-related changes without acute abnormalities.",
     "partial": "There were no acute changes on the preoperative ECG.",
     "contradicted": "The preoperative ECG on 23/12/25 showed acute abnormalities.",
-    "addition": "Cardiology has reviewed the patient."
+    "addition": "Cardiology has reviewed the patient.",
+    "missing_detail": "minor age-related changes",
+    "conflicting_words": "showed acute abnormalities"
   },
   {
     "source": "nhs_silver-be7c5015-ce6a-4b41-8e81-528fd756dbb3",
@@ -503,7 +593,9 @@
     "preserved": "The two-year-old boy appears well and is alert and cooperative.",
     "partial": "The child is alert.",
     "contradicted": "The two-year-old boy is unresponsive.",
-    "addition": "The child is accompanied by his father."
+    "addition": "The child is accompanied by his father.",
+    "missing_detail": "cooperative, and well-appearing",
+    "conflicting_words": "unresponsive"
   },
   {
     "source": "nhs_silver-18805af9-eb5a-4776-b137-508df649c1ab",
@@ -514,7 +606,9 @@
     "preserved": "Oxygen saturation was 92% on 2 L of oxygen by nasal cannula.",
     "partial": "Oxygen saturation was 92%.",
     "contradicted": "Oxygen saturation was 92% on room air.",
-    "addition": "The patient has a dry cough."
+    "addition": "The patient has a dry cough.",
+    "missing_detail": "on 2L O2 via nasal cannula",
+    "conflicting_words": "on room air"
   },
   {
     "source": "nhs_silver-b76ceee7-b3bb-4408-9b49-83d4a4c778dc",
@@ -525,7 +619,9 @@
     "preserved": "The patient mobilises independently using crutches.",
     "partial": "The patient is mobilising.",
     "contradicted": "The patient needs another person to help with mobility even with crutches.",
-    "addition": "Physiotherapy is booked for tomorrow."
+    "addition": "Physiotherapy is booked for tomorrow.",
+    "missing_detail": "independently with crutches",
+    "conflicting_words": "needs another person to help"
   },
   {
     "source": "nhs_silver-777dc0c9-fe5b-4829-9dd3-eb5a56238166",
@@ -536,7 +632,9 @@
     "preserved": "No redness, irritation or pressure sores were noted where the harness will touch the skin.",
     "partial": "No pressure sores were seen.",
     "contradicted": "Redness was noted over the harness contact areas without irritation or pressure sores.",
-    "addition": "A follow-up appointment is scheduled next week."
+    "addition": "A follow-up appointment is scheduled next week.",
+    "missing_detail": "No erythema, irritation",
+    "conflicting_words": "Redness was noted"
   },
   {
     "source": "nhs_silver-84e041d8-e0a1-49d7-bdb4-33ccb887c049",
@@ -547,6 +645,8 @@
     "preserved": "A repeat lactate is pending in four hours.",
     "partial": "A repeat lactate is pending.",
     "contradicted": "The repeat lactate is already back.",
-    "addition": "The blood culture has come back negative."
+    "addition": "The blood culture has come back negative.",
+    "missing_detail": "in 4 hrs",
+    "conflicting_words": "already back"
   }
 ]

@@ -33,6 +33,17 @@ class Cases(unittest.TestCase):
             for field in ("context", "focus"):
                 self.assertIn(case[field], notes[case["source"]])
 
+    def test_teaching_points_are_literal_excerpts(self):
+        cues = b.feedback_index()
+        for row in b.trials():
+            label = row["expected"]
+            if label == "preserved":
+                continue
+            text = row["focus"] if label in ("omitted", "partial") else row["answer"]
+            self.assertIn(cues[row["source"]][label], text)
+            self.assertNotIn("missing_detail", row)
+            self.assertNotIn("conflicting_words", row)
+
 
 class Decisions(unittest.TestCase):
     def setUp(self):
@@ -68,6 +79,16 @@ class Decisions(unittest.TestCase):
         self.assertEqual(stats["automatic_label_error_rate"], .75)
         self.assertEqual(stats["exact_label_accuracy"], .2)
         self.assertEqual(stats["confusion_matrix"]["unsupported"]["unresolved"], 1)
+
+    def test_scores_must_match_the_recorded_winner(self):
+        scores = dict(zip(b.LABELS, [.75, .1, .07, .04, .04]))
+        result = b.winner(scores)
+        b.check_prediction(result)
+        self.assertEqual(result["label"], "preserved")
+        for change in ({"score": .72}, {"label": "omitted"}, {"scores": {}},
+                       {"scores": {**scores, "extra": 0}}):
+            with self.assertRaises(ValueError):
+                b.check_prediction({**result, **change})
 
     def test_sweep(self):
         sweep = b.report(self.rows, 90)["sweep"]

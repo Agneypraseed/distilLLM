@@ -43,7 +43,22 @@ def load_cases():
         for field in ("context", "focus"):
             if case[field] not in notes[key]:
                 raise ValueError(f"{field} is not a verbatim excerpt of {key}")
+        if case["missing_detail"] not in case["focus"] or case["conflicting_words"] not in case["contradicted"]:
+            raise ValueError(f"Feedback for {key} must quote the note or answer exactly")
     return cases
+
+
+def feedback_index():
+    # Keep coaching cues outside the questions, model input and prediction snapshot.
+    return {
+        case["source"]: {
+            "partial": case["missing_detail"],
+            "contradicted": case["conflicting_words"],
+            "unsupported": case["addition"],
+            "omitted": case["focus"],
+        }
+        for case in load_cases()
+    }
 
 
 def trials():
@@ -79,16 +94,32 @@ def trials():
     return sorted(rows, key=lambda row: row["id"])
 
 
+def valid_score(value):
+    return type(value) in (int, float) and 0 <= value <= 1 and math.isfinite(value)
+
+
+def winner(scores):
+    """Validate all five restricted probabilities and require a unique maximum."""
+    if not isinstance(scores, dict) or set(scores) != set(LABELS) or not all(map(valid_score, scores.values())):
+        raise ValueError("Incomplete label scores")
+    if not math.isclose(sum(scores.values()), 1, abs_tol=1e-5):
+        raise ValueError("Label scores do not sum to one")
+    best = max(scores.values())
+    label, = [name for name, value in scores.items() if value == best]
+    return {"label": label, "score": best, "scores": scores}
+
+
 def check_prediction(result):
     if not isinstance(result, dict):
         raise ValueError("Missing prediction")
     if set(result) == {"error"} and isinstance(result["error"], str) and result["error"].strip():
         return
-    if set(result) != {"label", "score"} or result["label"] not in LABELS:
+    if set(result) not in ({"label", "score"}, {"label", "score", "scores"}) or result["label"] not in LABELS:
         raise ValueError("Unknown prediction")
-    score = result["score"]
-    if type(score) not in (int, float) or not 0 <= score <= 1 or not math.isfinite(score):
+    if not valid_score(result["score"]):
         raise ValueError("Invalid classification score")
+    if "scores" in result and result != winner(result["scores"]):
+        raise ValueError("Winning label differs from the score distribution")
 
 
 def route(result, threshold):

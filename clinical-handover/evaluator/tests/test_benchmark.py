@@ -14,6 +14,9 @@ class Cases(unittest.TestCase):
         self.assertEqual(len(rows), 250)
         self.assertEqual(rows, b.trials())
         self.assertEqual(len(set(r["id"] for r in rows)), 250)
+        self.assertEqual(len({r["answer"] for r in rows}), 250)
+        self.assertEqual(len({r["context"] for r in rows}), 50)
+        self.assertEqual(len({r["focus"] for r in rows}), 50)
         sources = {r["source"] for r in rows}
         self.assertEqual(len(sources), 50)
         self.assertEqual(len({r["title"] for r in rows}), 50)

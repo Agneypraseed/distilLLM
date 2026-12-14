@@ -15,7 +15,7 @@
     "title": "Thyroid history",
     "context": "Adult with a history of treated hypothyroidism.",
     "focus": "Levothyroxine is listed in the referral letter. Whether patient is still taking it was not established.",
-    "intro": "This adult has treated hypothyroidism.",
+    "intro": "This adult has a history of treated hypothyroidism.",
     "preserved": "The letter lists levothyroxine, but current use is unclear.",
     "partial": "The referral letter lists levothyroxine.",
     "contradicted": "The referral letter makes no mention of levothyroxine.",
@@ -139,7 +139,7 @@
     "intro": "No known drug allergies.",
     "preserved": "The patient takes oral amlodipine 5 mg each morning and naproxen was withheld this morning.",
     "partial": "The patient takes amlodipine and naproxen was held this morning.",
-    "contradicted": "The patient takes oral amlodipine 10 mg each morning and naproxen was given this morning.",
+    "contradicted": "The patient takes oral amlodipine 5 mg each morning and naproxen was given this morning.",
     "addition": "The patient is on daily metformin."
   },
   {
@@ -233,9 +233,9 @@
   {
     "source": "nhs_silver-207d2933-457e-4693-b62a-043f72106a21",
     "title": "Ward round",
-    "context": "Acute confusion after minor fall",
+    "context": "Alert, oriented to time, place, and person",
     "focus": "Patient reports feeling well, no headache or dizziness, and is ready for discharge.",
-    "intro": "Acute confusion followed a minor fall.",
+    "intro": "The patient is alert and oriented to time, place and person.",
     "preserved": "The patient feels well without headache or dizziness and is ready for discharge.",
     "partial": "The patient reports feeling well.",
     "contradicted": "The patient reports a headache and dizziness and is ready for discharge.",
@@ -409,9 +409,9 @@
   {
     "source": "nhs_silver-1163486e-d382-4969-a5df-08210b63932e",
     "title": "Neurology review",
-    "context": "Acute confusion after minor fall",
+    "context": "Mobilising well with supervision.",
     "focus": "Thiamine 100 mg TID started on 06/01/26",
-    "intro": "There was acute confusion after a minor fall.",
+    "intro": "The patient is mobilising well under supervision.",
     "preserved": "Thiamine 100 mg three times daily was started on 06/01/26.",
     "partial": "Thiamine was started.",
     "contradicted": "Thiamine 100 mg once daily was started on 06/01/26.",
@@ -442,9 +442,9 @@
   {
     "source": "nhs_silver-8498a466-8e26-46c1-bc9e-e83810c9d29b",
     "title": "Tibia examination",
-    "context": "Removal of internal fixation device from right tibia.",
+    "context": "Alert, cooperative, and well-nourished child. No signs of acute distress.",
     "focus": "Right tibia surgical site: No erythema, swelling, or discharge.",
-    "intro": "The procedure is removal of the internal fixation device from the right tibia.",
+    "intro": "The child is alert, cooperative and well nourished, without acute distress.",
     "preserved": "The right tibia surgical site has no redness, swelling or discharge.",
     "partial": "No redness was seen at the surgical site.",
     "contradicted": "The right tibia surgical site is swollen without redness or discharge.",

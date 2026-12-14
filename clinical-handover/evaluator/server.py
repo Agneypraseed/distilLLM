@@ -4,7 +4,7 @@ from contextlib import nullcontext
 import re
 from threading import Lock
 
-from benchmark import ROOT, SPLITS, digest, feedback_index, report, route
+from benchmark import POLICIES, ROOT, SPLITS, digest, feedback_index, report, route, signal
 from verifier import app, draft, local_model, narrative, predict
 
 
@@ -50,16 +50,20 @@ class ReviewDesk:
         self.backend = backend
         self.lock = Lock()
         self.lookup = {(r["context"], r["focus"], r["answer"]): r for r in run["rows"]}
-        sweeps = {}
+        policies = {}
         matrices = {}
-        for split in (*SPLITS, "all"):
-            rows = [r for r in run["rows"] if split in ("all", r["split"])]
-            if rows:
-                stats = report(rows, threshold)
-                sweeps[split] = stats["sweep"]
-                matrices[split] = stats["metrics"]["confusion_matrix"]
+        for policy in POLICIES:
+            sweeps = {}
+            for split in (*SPLITS, "all"):
+                rows = [r for r in run["rows"] if split in ("all", r["split"])]
+                if rows:
+                    stats = report(rows, threshold, policy)
+                    sweeps[split] = stats["sweep"]
+                    matrices[split] = stats["metrics"]["confusion_matrix"]
+            proposals = {r["id"]: signal(r["prediction"], policy) for r in run["rows"]}
+            policies[policy] = {"sweeps": sweeps, "proposals": proposals}
         cues = feedback_index()
-        self.payload = {**run, "run_id": digest(run), "threshold": threshold, "sweeps": sweeps,
+        self.payload = {**run, "run_id": digest(run), "threshold": threshold, "policies": policies,
                         "matrices": matrices, "cues": {r["source"]: cues[r["source"]] for r in run["rows"]},
                         "live": backend.alias if backend else None}
 

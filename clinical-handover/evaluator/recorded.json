@@ -1,0 +1,2771 @@
+{
+  "format": "handover-review-v1",
+  "model": {
+    "alias": "Qwen3.5-4B-3000-Q4_K_M",
+    "gguf_sha256": "4bd26fd039eb02f02026780246ce2b7568f3987f145574d5bd0c0425a52d7ef7",
+    "template_sha256": "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715",
+    "runtime": "b11669-620d2225c",
+    "labels": {
+      "correct": "preserved",
+      "wrong": "contradicted",
+      "partial": "partial",
+      "missing": "omitted",
+      "extra": "unsupported"
+    },
+    "request_sha256": "c4f3b3531547049ec8f6a5734c757bc39a0733ffd7f67296c81690ddf20cef6e"
+  },
+  "split": "all",
+  "trials_sha256": "56a540842ba067622be1868eb0f1ac606b9f19bedf846e6cb48037758c27449c",
+  "predictions": {
+    "01f3f02bc226": {
+      "label": "omitted",
+      "score": 0.6388369202613831,
+      "scores": {
+        "omitted": 0.6388369202613831,
+        "partial": 0.29338374733924866,
+        "contradicted": 0.03952428698539734,
+        "unsupported": 0.0169754009693861,
+        "preserved": 0.011279620230197906
+      }
+    },
+    "023e5876895d": {
+      "label": "omitted",
+      "score": 0.4824404716491699,
+      "scores": {
+        "omitted": 0.4824404716491699,
+        "partial": 0.4513613283634186,
+        "contradicted": 0.0379561111330986,
+        "unsupported": 0.014650586992502213,
+        "preserved": 0.013591509312391281
+      }
+    },
+    "023fcce33cbe": {
+      "label": "partial",
+      "score": 0.6051824688911438,
+      "scores": {
+        "partial": 0.6051824688911438,
+        "omitted": 0.3282647430896759,
+        "preserved": 0.03018939681351185,
+        "contradicted": 0.0233677476644516,
+        "unsupported": 0.012995645403862
+      }
+    },
+    "02b2cc115eb6": {
+      "label": "unsupported",
+      "score": 0.800760805606842,
+      "scores": {
+        "unsupported": 0.800760805606842,
+        "preserved": 0.14091521501541138,
+        "partial": 0.049292970448732376,
+        "contradicted": 0.007750699296593666,
+        "omitted": 0.0012803279096260667
+      }
+    },
+    "043fe5271f8d": {
+      "label": "contradicted",
+      "score": 0.5529260039329529,
+      "scores": {
+        "contradicted": 0.5529260039329529,
+        "partial": 0.28394630551338196,
+        "unsupported": 0.15065094828605652,
+        "omitted": 0.008519724942743778,
+        "preserved": 0.003957025241106749
+      }
+    },
+    "0623fe22645b": {
+      "label": "partial",
+      "score": 0.8319762349128723,
+      "scores": {
+        "partial": 0.8319762349128723,
+        "omitted": 0.1323719322681427,
+        "contradicted": 0.027212489396333694,
+        "preserved": 0.004590644966810942,
+        "unsupported": 0.003848701249808073
+      }
+    },
+    "0631046a4eb0": {
+      "label": "unsupported",
+      "score": 0.9003280401229858,
+      "scores": {
+        "unsupported": 0.9003280401229858,
+        "preserved": 0.07794272154569626,
+        "partial": 0.017129255458712578,
+        "contradicted": 0.003290759166702628,
+        "omitted": 0.0013092082226648927
+      }
+    },
+    "06b11c12798c": {
+      "label": "preserved",
+      "score": 0.9798938632011414,
+      "scores": {
+        "preserved": 0.9798938632011414,
+        "partial": 0.009551146067678928,
+        "unsupported": 0.00618034228682518,
+        "contradicted": 0.002823098096996546,
+        "omitted": 0.001551545807160437
+      }
+    },
+    "078ff55cd0bf": {
+      "label": "preserved",
+      "score": 0.9790504574775696,
+      "scores": {
+        "preserved": 0.9790504574775696,
+        "partial": 0.011735133826732635,
+        "unsupported": 0.005683666095137596,
+        "contradicted": 0.0019518753979355097,
+        "omitted": 0.0015788448508828878
+      }
+    },
+    "08d260bfbfab": {
+      "label": "partial",
+      "score": 0.5915802121162415,
+      "scores": {
+        "partial": 0.5915802121162415,
+        "preserved": 0.2825620174407959,
+        "omitted": 0.07380693405866623,
+        "unsupported": 0.0454496294260025,
+        "contradicted": 0.006601209286600351
+      }
+    },
+    "0a66880abe54": {
+      "label": "preserved",
+      "score": 0.8355117440223694,
+      "scores": {
+        "preserved": 0.8355117440223694,
+        "partial": 0.1089504286646843,
+        "unsupported": 0.02629624679684639,
+        "contradicted": 0.01732429303228855,
+        "omitted": 0.011917298659682274
+      }
+    },
+    "0c73b3b9bbeb": {
+      "label": "preserved",
+      "score": 0.9305248856544495,
+      "scores": {
+        "preserved": 0.9305248856544495,
+        "partial": 0.03964285925030708,
+        "unsupported": 0.017787031829357147,
+        "contradicted": 0.00906288530677557,
+        "omitted": 0.002982335863634944
+      }
+    },
+    "0cce5020a71f": {
+      "label": "partial",
+      "score": 0.6109844446182251,
+      "scores": {
+        "partial": 0.6109844446182251,
+        "contradicted": 0.12662650644779205,
+        "omitted": 0.12371350079774857,
+        "unsupported": 0.07307447493076324,
+        "preserved": 0.06560105830430984
+      }
+    },
+    "0d181ac09634": {
+      "label": "unsupported",
+      "score": 0.4743644893169403,
+      "scores": {
+        "unsupported": 0.4743644893169403,
+        "contradicted": 0.4600926637649536,
+        "partial": 0.05683246999979019,
+        "preserved": 0.008266358636319637,
+        "omitted": 0.0004440301563590765
+      }
+    },
+    "0dabb37d099c": {
+      "label": "preserved",
+      "score": 0.9828508496284485,
+      "scores": {
+        "preserved": 0.9828508496284485,
+        "unsupported": 0.007753568235784769,
+        "partial": 0.00687489053234458,
+        "contradicted": 0.0016094603342935443,
+        "omitted": 0.0009112402913160622
+      }
+    },
+    "0fe8a5fa2eb7": {
+      "label": "partial",
+      "score": 0.7287739515304565,
+      "scores": {
+        "partial": 0.7287739515304565,
+        "preserved": 0.13237273693084717,
+        "omitted": 0.09826155751943588,
+        "unsupported": 0.02764224447309971,
+        "contradicted": 0.012949531897902489
+      }
+    },
+    "112b5eb0ef49": {
+      "label": "preserved",
+      "score": 0.868931770324707,
+      "scores": {
+        "preserved": 0.868931770324707,
+        "partial": 0.07590903341770172,
+        "unsupported": 0.04596587270498276,
+        "omitted": 0.00502992607653141,
+        "contradicted": 0.004163422621786594
+      }
+    },
+    "11adc82a4f46": {
+      "label": "preserved",
+      "score": 0.7652456760406494,
+      "scores": {
+        "preserved": 0.7652456760406494,
+        "partial": 0.14510230720043182,
+        "unsupported": 0.049776844680309296,
+        "omitted": 0.025623414665460587,
+        "contradicted": 0.014251788146793842
+      }
+    },
+    "13fdae010e60": {
+      "label": "unsupported",
+      "score": 0.5131405591964722,
+      "scores": {
+        "unsupported": 0.5131405591964722,
+        "contradicted": 0.2578146755695343,
+        "partial": 0.2161959558725357,
+        "preserved": 0.0114691611379385,
+        "omitted": 0.0013796285493299365
+      }
+    },
+    "141ba99df070": {
+      "label": "omitted",
+      "score": 0.4537205994129181,
+      "scores": {
+        "omitted": 0.4537205994129181,
+        "partial": 0.35835614800453186,
+        "preserved": 0.09358447790145874,
+        "contradicted": 0.06559795141220093,
+        "unsupported": 0.02874082699418068
+      }
+    },
+    "1539176d3ad1": {
+      "label": "preserved",
+      "score": 0.62200927734375,
+      "scores": {
+        "preserved": 0.62200927734375,
+        "partial": 0.22887679934501648,
+        "unsupported": 0.09776432812213898,
+        "contradicted": 0.03062206320464611,
+        "omitted": 0.02072751335799694
+      }
+    },
+    "15b49599fdaf": {
+      "label": "preserved",
+      "score": 0.5362252593040466,
+      "scores": {
+        "preserved": 0.5362252593040466,
+        "partial": 0.302511990070343,
+        "omitted": 0.07254556566476822,
+        "unsupported": 0.06851883977651596,
+        "contradicted": 0.02019834704697132
+      }
+    },
+    "16d918c64de0": {
+      "label": "unsupported",
+      "score": 0.7671759724617004,
+      "scores": {
+        "unsupported": 0.7671759724617004,
+        "partial": 0.12644968926906586,
+        "preserved": 0.08942373096942902,
+        "contradicted": 0.014860298484563828,
+        "omitted": 0.002090303460136056
+      }
+    },
+    "174229b2e41d": {
+      "label": "preserved",
+      "score": 0.960168719291687,
+      "scores": {
+        "preserved": 0.960168719291687,
+        "unsupported": 0.018502211198210716,
+        "partial": 0.014886238612234592,
+        "omitted": 0.003484800923615694,
+        "contradicted": 0.0029580537229776382
+      }
+    },
+    "1750816c01b6": {
+      "label": "unsupported",
+      "score": 0.8917405009269714,
+      "scores": {
+        "unsupported": 0.8917405009269714,
+        "preserved": 0.04719385877251625,
+        "partial": 0.03614339977502823,
+        "contradicted": 0.022495517507195473,
+        "omitted": 0.0024266999680548906
+      }
+    },
+    "194f035fe254": {
+      "label": "partial",
+      "score": 0.5201678276062012,
+      "scores": {
+        "partial": 0.5201678276062012,
+        "unsupported": 0.2381783425807953,
+        "omitted": 0.10503145307302475,
+        "preserved": 0.07752455025911331,
+        "contradicted": 0.05909783020615578
+      }
+    },
+    "1a0280e86d9b": {
+      "label": "partial",
+      "score": 0.6666561961174011,
+      "scores": {
+        "partial": 0.6666561961174011,
+        "omitted": 0.2439567893743515,
+        "preserved": 0.041789133101701736,
+        "contradicted": 0.027593445032835007,
+        "unsupported": 0.020004425197839737
+      }
+    },
+    "1c7eb649b188": {
+      "label": "omitted",
+      "score": 0.39212048053741455,
+      "scores": {
+        "omitted": 0.39212048053741455,
+        "partial": 0.35997825860977173,
+        "contradicted": 0.19957619905471802,
+        "unsupported": 0.030242159962654114,
+        "preserved": 0.018082890659570694
+      }
+    },
+    "1ddd65b07d6d": {
+      "label": "preserved",
+      "score": 0.8492662906646729,
+      "scores": {
+        "preserved": 0.8492662906646729,
+        "partial": 0.1000756099820137,
+        "unsupported": 0.025609450414776802,
+        "omitted": 0.019749930128455162,
+        "contradicted": 0.0052986969240009785
+      }
+    },
+    "20aeaa571599": {
+      "label": "partial",
+      "score": 0.5597274899482727,
+      "scores": {
+        "partial": 0.5597274899482727,
+        "preserved": 0.26647940278053284,
+        "omitted": 0.10202848166227341,
+        "unsupported": 0.0629301443696022,
+        "contradicted": 0.008834474720060825
+      }
+    },
+    "21ec7d3ae966": {
+      "label": "preserved",
+      "score": 0.9793912768363953,
+      "scores": {
+        "preserved": 0.9793912768363953,
+        "partial": 0.013588880188763142,
+        "unsupported": 0.004868683405220509,
+        "omitted": 0.0014653109246864915,
+        "contradicted": 0.0006858506239950657
+      }
+    },
+    "2202324d5286": {
+      "label": "preserved",
+      "score": 0.9185640811920166,
+      "scores": {
+        "preserved": 0.9185640811920166,
+        "partial": 0.05881599336862564,
+        "unsupported": 0.01344211958348751,
+        "omitted": 0.006506957113742828,
+        "contradicted": 0.0026708676014095545
+      }
+    },
+    "225dfffc7884": {
+      "label": "unsupported",
+      "score": 0.6339387893676758,
+      "scores": {
+        "unsupported": 0.6339387893676758,
+        "contradicted": 0.2970225214958191,
+        "partial": 0.05978084355592728,
+        "preserved": 0.005232087802141905,
+        "omitted": 0.0040257456712424755
+      }
+    },
+    "2408aa8dc6d9": {
+      "label": "unsupported",
+      "score": 0.8438515663146973,
+      "scores": {
+        "unsupported": 0.8438515663146973,
+        "preserved": 0.12240128964185715,
+        "partial": 0.023007472977042198,
+        "contradicted": 0.009764187969267368,
+        "omitted": 0.0009754763450473547
+      }
+    },
+    "242d39e4dddd": {
+      "label": "partial",
+      "score": 0.8139868974685669,
+      "scores": {
+        "partial": 0.8139868974685669,
+        "omitted": 0.1652926355600357,
+        "contradicted": 0.010540354065597057,
+        "preserved": 0.006099567748606205,
+        "unsupported": 0.004080569371581078
+      }
+    },
+    "2478110df4f7": {
+      "label": "omitted",
+      "score": 0.5453374981880188,
+      "scores": {
+        "omitted": 0.5453374981880188,
+        "partial": 0.40487101674079895,
+        "preserved": 0.028683148324489594,
+        "contradicted": 0.011905347928404808,
+        "unsupported": 0.009203003719449043
+      }
+    },
+    "24abf542fcc6": {
+      "label": "partial",
+      "score": 0.39344295859336853,
+      "scores": {
+        "partial": 0.39344295859336853,
+        "unsupported": 0.3700583279132843,
+        "contradicted": 0.13334645330905914,
+        "omitted": 0.0531495101749897,
+        "preserved": 0.050002727657556534
+      }
+    },
+    "266bf90e0f5d": {
+      "label": "preserved",
+      "score": 0.6632349491119385,
+      "scores": {
+        "preserved": 0.6632349491119385,
+        "partial": 0.20081903040409088,
+        "contradicted": 0.07925201207399368,
+        "unsupported": 0.04450453817844391,
+        "omitted": 0.012189487926661968
+      }
+    },
+    "26c2f379b88a": {
+      "label": "partial",
+      "score": 0.7272585034370422,
+      "scores": {
+        "partial": 0.7272585034370422,
+        "omitted": 0.11853750050067902,
+        "unsupported": 0.054343972355127335,
+        "contradicted": 0.053739942610263824,
+        "preserved": 0.04612007364630699
+      }
+    },
+    "27f44a43fda5": {
+      "label": "preserved",
+      "score": 0.7817965745925903,
+      "scores": {
+        "preserved": 0.7817965745925903,
+        "partial": 0.14890769124031067,
+        "unsupported": 0.03554003685712814,
+        "omitted": 0.02197675034403801,
+        "contradicted": 0.011778932996094227
+      }
+    },
+    "282445b64a82": {
+      "label": "partial",
+      "score": 0.7573097944259644,
+      "scores": {
+        "partial": 0.7573097944259644,
+        "omitted": 0.14617860317230225,
+        "preserved": 0.08167378604412079,
+        "contradicted": 0.010325907729566097,
+        "unsupported": 0.004511898383498192
+      }
+    },
+    "282db0d34df7": {
+      "label": "preserved",
+      "score": 0.7744400501251221,
+      "scores": {
+        "preserved": 0.7744400501251221,
+        "partial": 0.14757798612117767,
+        "omitted": 0.036857184022665024,
+        "unsupported": 0.03639611601829529,
+        "contradicted": 0.004728637635707855
+      }
+    },
+    "2975bd15ef59": {
+      "label": "partial",
+      "score": 0.7331579923629761,
+      "scores": {
+        "partial": 0.7331579923629761,
+        "omitted": 0.17426522076129913,
+        "preserved": 0.051437098532915115,
+        "unsupported": 0.024053702130913734,
+        "contradicted": 0.017085999250411987
+      }
+    },
+    "29e470cc85f1": {
+      "label": "partial",
+      "score": 0.46610578894615173,
+      "scores": {
+        "partial": 0.46610578894615173,
+        "omitted": 0.41063767671585083,
+        "preserved": 0.07577192783355713,
+        "contradicted": 0.03691434487700462,
+        "unsupported": 0.01057024858891964
+      }
+    },
+    "2bf2024b4072": {
+      "label": "preserved",
+      "score": 0.936943531036377,
+      "scores": {
+        "preserved": 0.936943531036377,
+        "partial": 0.0330037884414196,
+        "unsupported": 0.021561508998274803,
+        "contradicted": 0.005580778233706951,
+        "omitted": 0.002910373732447624
+      }
+    },
+    "2ede34e82ff5": {
+      "label": "partial",
+      "score": 0.7529494762420654,
+      "scores": {
+        "partial": 0.7529494762420654,
+        "omitted": 0.2217307686805725,
+        "contradicted": 0.012384982779622078,
+        "preserved": 0.007352232933044434,
+        "unsupported": 0.00558256171643734
+      }
+    },
+    "2f14d49ca998": {
+      "label": "unsupported",
+      "score": 0.9016218185424805,
+      "scores": {
+        "unsupported": 0.9016218185424805,
+        "partial": 0.06179114058613777,
+        "preserved": 0.030042311176657677,
+        "contradicted": 0.005289913155138493,
+        "omitted": 0.0012547927908599377
+      }
+    },
+    "2fb6b8d8dfb9": {
+      "label": "omitted",
+      "score": 0.6026166081428528,
+      "scores": {
+        "omitted": 0.6026166081428528,
+        "partial": 0.33628037571907043,
+        "contradicted": 0.030970487743616104,
+        "unsupported": 0.017002178356051445,
+        "preserved": 0.013130348175764084
+      }
+    },
+    "31864308952f": {
+      "label": "unsupported",
+      "score": 0.8939079642295837,
+      "scores": {
+        "unsupported": 0.8939079642295837,
+        "preserved": 0.044272735714912415,
+        "partial": 0.04152095317840576,
+        "contradicted": 0.014489797875285149,
+        "omitted": 0.005808559712022543
+      }
+    },
+    "345d55bbec4c": {
+      "label": "contradicted",
+      "score": 0.4012579023838043,
+      "scores": {
+        "contradicted": 0.4012579023838043,
+        "partial": 0.370811402797699,
+        "unsupported": 0.1101183369755745,
+        "omitted": 0.08913708478212357,
+        "preserved": 0.028675280511379242
+      }
+    },
+    "36b023542d9d": {
+      "label": "preserved",
+      "score": 0.5943909883499146,
+      "scores": {
+        "preserved": 0.5943909883499146,
+        "partial": 0.23069657385349274,
+        "unsupported": 0.11614321172237396,
+        "contradicted": 0.05315679684281349,
+        "omitted": 0.005612397100776434
+      }
+    },
+    "392be31d609a": {
+      "label": "unsupported",
+      "score": 0.5848180055618286,
+      "scores": {
+        "unsupported": 0.5848180055618286,
+        "partial": 0.2262687236070633,
+        "preserved": 0.09190582484006882,
+        "contradicted": 0.07663041353225708,
+        "omitted": 0.02037704549729824
+      }
+    },
+    "3cc8963e55be": {
+      "label": "partial",
+      "score": 0.5447942614555359,
+      "scores": {
+        "partial": 0.5447942614555359,
+        "omitted": 0.3920026123523712,
+        "contradicted": 0.030036726966500282,
+        "preserved": 0.019681740552186966,
+        "unsupported": 0.013484648428857327
+      }
+    },
+    "3eec3fdb4931": {
+      "label": "preserved",
+      "score": 0.946751594543457,
+      "scores": {
+        "preserved": 0.946751594543457,
+        "partial": 0.025524070486426353,
+        "unsupported": 0.014618433080613613,
+        "contradicted": 0.008474647998809814,
+        "omitted": 0.004631269723176956
+      }
+    },
+    "3f133b58ca98": {
+      "label": "preserved",
+      "score": 0.9772768616676331,
+      "scores": {
+        "preserved": 0.9772768616676331,
+        "partial": 0.009734918363392353,
+        "unsupported": 0.008522001095116138,
+        "omitted": 0.002871659817174077,
+        "contradicted": 0.0015945680206641555
+      }
+    },
+    "40004358ebdb": {
+      "label": "unsupported",
+      "score": 0.6563575267791748,
+      "scores": {
+        "unsupported": 0.6563575267791748,
+        "contradicted": 0.2872142791748047,
+        "partial": 0.04521357640624046,
+        "preserved": 0.010422980412840843,
+        "omitted": 0.0007916325121186674
+      }
+    },
+    "401c6c911ede": {
+      "label": "preserved",
+      "score": 0.9683389067649841,
+      "scores": {
+        "preserved": 0.9683389067649841,
+        "partial": 0.017739806324243546,
+        "unsupported": 0.011371788568794727,
+        "omitted": 0.0013104178942739964,
+        "contradicted": 0.0012390658957883716
+      }
+    },
+    "41b0a415ba9d": {
+      "label": "partial",
+      "score": 0.5287137031555176,
+      "scores": {
+        "partial": 0.5287137031555176,
+        "omitted": 0.19316601753234863,
+        "unsupported": 0.14371974766254425,
+        "preserved": 0.08590120077133179,
+        "contradicted": 0.04849933460354805
+      }
+    },
+    "41dfeb401151": {
+      "label": "unsupported",
+      "score": 0.7426116466522217,
+      "scores": {
+        "unsupported": 0.7426116466522217,
+        "preserved": 0.1227496936917305,
+        "partial": 0.11384192109107971,
+        "contradicted": 0.01612670347094536,
+        "omitted": 0.004670029040426016
+      }
+    },
+    "42a803094516": {
+      "label": "contradicted",
+      "score": 0.7276792526245117,
+      "scores": {
+        "contradicted": 0.7276792526245117,
+        "unsupported": 0.13689127564430237,
+        "partial": 0.12714822590351105,
+        "preserved": 0.005864037666469812,
+        "omitted": 0.002417186042293906
+      }
+    },
+    "436ea592e909": {
+      "label": "contradicted",
+      "score": 0.7085511684417725,
+      "scores": {
+        "contradicted": 0.7085511684417725,
+        "unsupported": 0.2703448534011841,
+        "partial": 0.01659185066819191,
+        "preserved": 0.0026272758841514587,
+        "omitted": 0.0018848271574825048
+      }
+    },
+    "446b25c3ddf2": {
+      "label": "partial",
+      "score": 0.6281968951225281,
+      "scores": {
+        "partial": 0.6281968951225281,
+        "omitted": 0.13287308812141418,
+        "unsupported": 0.11022838950157166,
+        "preserved": 0.06936679035425186,
+        "contradicted": 0.05933482572436333
+      }
+    },
+    "45f35466b81b": {
+      "label": "unsupported",
+      "score": 0.957226574420929,
+      "scores": {
+        "unsupported": 0.957226574420929,
+        "partial": 0.013996469788253307,
+        "contradicted": 0.013693954795598984,
+        "preserved": 0.012103373184800148,
+        "omitted": 0.0029796564485877752
+      }
+    },
+    "461c7a6f5cca": {
+      "label": "preserved",
+      "score": 0.9738516211509705,
+      "scores": {
+        "preserved": 0.9738516211509705,
+        "unsupported": 0.012393933720886707,
+        "partial": 0.00782117061316967,
+        "contradicted": 0.0031087808310985565,
+        "omitted": 0.0028244827408343554
+      }
+    },
+    "477a01b78c3d": {
+      "label": "omitted",
+      "score": 0.4571066200733185,
+      "scores": {
+        "omitted": 0.4571066200733185,
+        "partial": 0.4270758628845215,
+        "contradicted": 0.0773351788520813,
+        "preserved": 0.022500155493617058,
+        "unsupported": 0.015982165932655334
+      }
+    },
+    "478e534bcf87": {
+      "label": "partial",
+      "score": 0.5544012784957886,
+      "scores": {
+        "partial": 0.5544012784957886,
+        "omitted": 0.3921468257904053,
+        "preserved": 0.03134717419743538,
+        "contradicted": 0.01841069757938385,
+        "unsupported": 0.003694048849865794
+      }
+    },
+    "48419159d119": {
+      "label": "partial",
+      "score": 0.5515901446342468,
+      "scores": {
+        "partial": 0.5515901446342468,
+        "preserved": 0.2522542476654053,
+        "omitted": 0.15329498052597046,
+        "contradicted": 0.022001156583428383,
+        "unsupported": 0.020859461277723312
+      }
+    },
+    "4932a9f1cedc": {
+      "label": "preserved",
+      "score": 0.7071120738983154,
+      "scores": {
+        "preserved": 0.7071120738983154,
+        "partial": 0.21948972344398499,
+        "unsupported": 0.037575773894786835,
+        "omitted": 0.022592458873987198,
+        "contradicted": 0.013229944743216038
+      }
+    },
+    "498f7e763161": {
+      "label": "unsupported",
+      "score": 0.9451528191566467,
+      "scores": {
+        "unsupported": 0.9451528191566467,
+        "preserved": 0.029296547174453735,
+        "partial": 0.017719706520438194,
+        "contradicted": 0.006697709206491709,
+        "omitted": 0.0011332021094858646
+      }
+    },
+    "4aa474c198e2": {
+      "label": "preserved",
+      "score": 0.9829643964767456,
+      "scores": {
+        "preserved": 0.9829643964767456,
+        "partial": 0.00760282576084137,
+        "unsupported": 0.006055261008441448,
+        "contradicted": 0.0017798886401578784,
+        "omitted": 0.0015976318391039968
+      }
+    },
+    "4d94ed4be631": {
+      "label": "partial",
+      "score": 0.7008464932441711,
+      "scores": {
+        "partial": 0.7008464932441711,
+        "preserved": 0.13300535082817078,
+        "omitted": 0.06538014113903046,
+        "unsupported": 0.05367141216993332,
+        "contradicted": 0.047096580266952515
+      }
+    },
+    "4e96cf39e39c": {
+      "label": "partial",
+      "score": 0.6468456983566284,
+      "scores": {
+        "partial": 0.6468456983566284,
+        "omitted": 0.166939377784729,
+        "preserved": 0.12522944808006287,
+        "unsupported": 0.04028061032295227,
+        "contradicted": 0.020704884082078934
+      }
+    },
+    "4f7e7f868914": {
+      "label": "partial",
+      "score": 0.417300820350647,
+      "scores": {
+        "partial": 0.417300820350647,
+        "omitted": 0.31042054295539856,
+        "preserved": 0.21398445963859558,
+        "contradicted": 0.02996864728629589,
+        "unsupported": 0.028325514867901802
+      }
+    },
+    "4f89e7eacdba": {
+      "label": "unsupported",
+      "score": 0.6669405102729797,
+      "scores": {
+        "unsupported": 0.6669405102729797,
+        "contradicted": 0.1567974090576172,
+        "partial": 0.12467643618583679,
+        "preserved": 0.041134003549814224,
+        "omitted": 0.010451610200107098
+      }
+    },
+    "500d2f8ed88d": {
+      "label": "partial",
+      "score": 0.8205909132957458,
+      "scores": {
+        "partial": 0.8205909132957458,
+        "omitted": 0.15852269530296326,
+        "contradicted": 0.009131290018558502,
+        "preserved": 0.006614536512643099,
+        "unsupported": 0.005140569992363453
+      }
+    },
+    "5099693a987c": {
+      "label": "partial",
+      "score": 0.5986382365226746,
+      "scores": {
+        "partial": 0.5986382365226746,
+        "preserved": 0.25002312660217285,
+        "omitted": 0.08403301984071732,
+        "unsupported": 0.04270429164171219,
+        "contradicted": 0.024601344019174576
+      }
+    },
+    "51163c6fad0c": {
+      "label": "partial",
+      "score": 0.7110626697540283,
+      "scores": {
+        "partial": 0.7110626697540283,
+        "omitted": 0.1382797658443451,
+        "preserved": 0.07960877567529678,
+        "contradicted": 0.0452575646340847,
+        "unsupported": 0.025791212916374207
+      }
+    },
+    "513e7c3f7818": {
+      "label": "unsupported",
+      "score": 0.7716490626335144,
+      "scores": {
+        "unsupported": 0.7716490626335144,
+        "contradicted": 0.1779414415359497,
+        "partial": 0.036630332469940186,
+        "preserved": 0.011928384192287922,
+        "omitted": 0.001850783359259367
+      }
+    },
+    "5275645a7075": {
+      "label": "preserved",
+      "score": 0.9612340927124023,
+      "scores": {
+        "preserved": 0.9612340927124023,
+        "partial": 0.023181818425655365,
+        "unsupported": 0.010125570930540562,
+        "omitted": 0.003264497732743621,
+        "contradicted": 0.0021940141450613737
+      }
+    },
+    "52ec615c538b": {
+      "label": "preserved",
+      "score": 0.9008703231811523,
+      "scores": {
+        "preserved": 0.9008703231811523,
+        "partial": 0.04801872372627258,
+        "unsupported": 0.0361187607049942,
+        "omitted": 0.007832474075257778,
+        "contradicted": 0.007159707136452198
+      }
+    },
+    "52f5e01d1c06": {
+      "label": "contradicted",
+      "score": 0.8023234605789185,
+      "scores": {
+        "contradicted": 0.8023234605789185,
+        "unsupported": 0.13431155681610107,
+        "partial": 0.05796423926949501,
+        "preserved": 0.0029421148356050253,
+        "omitted": 0.0024586603976786137
+      }
+    },
+    "5383a873353a": {
+      "label": "preserved",
+      "score": 0.9734218716621399,
+      "scores": {
+        "preserved": 0.9734218716621399,
+        "partial": 0.019474629312753677,
+        "unsupported": 0.00450878357514739,
+        "contradicted": 0.001362054841592908,
+        "omitted": 0.001232646987773478
+      }
+    },
+    "5911385a0d2e": {
+      "label": "contradicted",
+      "score": 0.6663009524345398,
+      "scores": {
+        "contradicted": 0.6663009524345398,
+        "unsupported": 0.23297733068466187,
+        "partial": 0.07968462258577347,
+        "omitted": 0.01605668105185032,
+        "preserved": 0.004980412311851978
+      }
+    },
+    "59b861257cbf": {
+      "label": "unsupported",
+      "score": 0.8371341824531555,
+      "scores": {
+        "unsupported": 0.8371341824531555,
+        "preserved": 0.1224951297044754,
+        "partial": 0.031937211751937866,
+        "contradicted": 0.006397038232535124,
+        "omitted": 0.002036427380517125
+      }
+    },
+    "5b12071367e2": {
+      "label": "unsupported",
+      "score": 0.9049879908561707,
+      "scores": {
+        "unsupported": 0.9049879908561707,
+        "partial": 0.04194638505578041,
+        "preserved": 0.03142466023564339,
+        "contradicted": 0.018352651968598366,
+        "omitted": 0.0032883284147828817
+      }
+    },
+    "5ce2788ded82": {
+      "label": "preserved",
+      "score": 0.9804405570030212,
+      "scores": {
+        "preserved": 0.9804405570030212,
+        "partial": 0.014545116573572159,
+        "omitted": 0.0021125017665326595,
+        "unsupported": 0.0018499729922041297,
+        "contradicted": 0.0010518375784158707
+      }
+    },
+    "5d91da0bc475": {
+      "label": "unsupported",
+      "score": 0.4134616553783417,
+      "scores": {
+        "unsupported": 0.4134616553783417,
+        "contradicted": 0.40851065516471863,
+        "partial": 0.15778714418411255,
+        "preserved": 0.011381808668375015,
+        "omitted": 0.008858753368258476
+      }
+    },
+    "5da25c7f49f6": {
+      "label": "partial",
+      "score": 0.6773396134376526,
+      "scores": {
+        "partial": 0.6773396134376526,
+        "unsupported": 0.15476971864700317,
+        "preserved": 0.0624968484044075,
+        "omitted": 0.060476817190647125,
+        "contradicted": 0.044917020946741104
+      }
+    },
+    "5e4ab68003a0": {
+      "label": "partial",
+      "score": 0.7927166223526001,
+      "scores": {
+        "partial": 0.7927166223526001,
+        "omitted": 0.1901475042104721,
+        "contradicted": 0.011537643149495125,
+        "unsupported": 0.003672687103971839,
+        "preserved": 0.0019255464430898428
+      }
+    },
+    "5edd99cf156d": {
+      "label": "partial",
+      "score": 0.5616025924682617,
+      "scores": {
+        "partial": 0.5616025924682617,
+        "omitted": 0.30228307843208313,
+        "contradicted": 0.07858768105506897,
+        "preserved": 0.033898018300533295,
+        "unsupported": 0.023628639057278633
+      }
+    },
+    "5efd74b1d8e0": {
+      "label": "unsupported",
+      "score": 0.7855329513549805,
+      "scores": {
+        "unsupported": 0.7855329513549805,
+        "partial": 0.15982891619205475,
+        "preserved": 0.04156729206442833,
+        "contradicted": 0.008490161970257759,
+        "omitted": 0.004580675158649683
+      }
+    },
+    "5f3affeb3995": {
+      "label": "partial",
+      "score": 0.6249796748161316,
+      "scores": {
+        "partial": 0.6249796748161316,
+        "preserved": 0.12850284576416016,
+        "unsupported": 0.12126927077770233,
+        "omitted": 0.0870964378118515,
+        "contradicted": 0.03815178945660591
+      }
+    },
+    "5f429cacc22a": {
+      "label": "unsupported",
+      "score": 0.8283730149269104,
+      "scores": {
+        "unsupported": 0.8283730149269104,
+        "partial": 0.08677396178245544,
+        "preserved": 0.07440312951803207,
+        "contradicted": 0.005780234932899475,
+        "omitted": 0.004669634159654379
+      }
+    },
+    "6041551f6a61": {
+      "label": "unsupported",
+      "score": 0.5969300270080566,
+      "scores": {
+        "unsupported": 0.5969300270080566,
+        "preserved": 0.24458366632461548,
+        "partial": 0.1344996690750122,
+        "contradicted": 0.020957721397280693,
+        "omitted": 0.0030289245769381523
+      }
+    },
+    "60d54ea0de67": {
+      "label": "partial",
+      "score": 0.5425053834915161,
+      "scores": {
+        "partial": 0.5425053834915161,
+        "omitted": 0.3512137532234192,
+        "preserved": 0.05708026513457298,
+        "contradicted": 0.036372777074575424,
+        "unsupported": 0.012827850878238678
+      }
+    },
+    "6145e5a38309": {
+      "label": "partial",
+      "score": 0.667060136795044,
+      "scores": {
+        "partial": 0.667060136795044,
+        "omitted": 0.11537108570337296,
+        "preserved": 0.09659640491008759,
+        "unsupported": 0.08180566877126694,
+        "contradicted": 0.039166729897260666
+      }
+    },
+    "624f5a38b102": {
+      "label": "contradicted",
+      "score": 0.6751309037208557,
+      "scores": {
+        "contradicted": 0.6751309037208557,
+        "unsupported": 0.29726293683052063,
+        "partial": 0.021147867664694786,
+        "omitted": 0.0032536510843783617,
+        "preserved": 0.0032046502456068993
+      }
+    },
+    "6536407a1d00": {
+      "label": "unsupported",
+      "score": 0.753653347492218,
+      "scores": {
+        "unsupported": 0.753653347492218,
+        "partial": 0.14884763956069946,
+        "preserved": 0.08159912377595901,
+        "contradicted": 0.011014001443982124,
+        "omitted": 0.004885849077254534
+      }
+    },
+    "657396143692": {
+      "label": "unsupported",
+      "score": 0.6217129230499268,
+      "scores": {
+        "unsupported": 0.6217129230499268,
+        "contradicted": 0.27188822627067566,
+        "partial": 0.09858640283346176,
+        "preserved": 0.005997428670525551,
+        "omitted": 0.0018150166142731905
+      }
+    },
+    "6584343cb6fc": {
+      "label": "partial",
+      "score": 0.6426436901092529,
+      "scores": {
+        "partial": 0.6426436901092529,
+        "omitted": 0.2729545533657074,
+        "contradicted": 0.0409892238676548,
+        "preserved": 0.02938792109489441,
+        "unsupported": 0.014024571515619755
+      }
+    },
+    "66057a74a0fc": {
+      "label": "unsupported",
+      "score": 0.6809237003326416,
+      "scores": {
+        "unsupported": 0.6809237003326416,
+        "contradicted": 0.30609554052352905,
+        "preserved": 0.008889553137123585,
+        "partial": 0.00328334653750062,
+        "omitted": 0.0008078418322838843
+      }
+    },
+    "66e43cec40d7": {
+      "label": "unsupported",
+      "score": 0.5678263306617737,
+      "scores": {
+        "unsupported": 0.5678263306617737,
+        "partial": 0.2758921682834625,
+        "contradicted": 0.11678712069988251,
+        "preserved": 0.034528397023677826,
+        "omitted": 0.004965982865542173
+      }
+    },
+    "6764fa538a7c": {
+      "label": "unsupported",
+      "score": 0.5399357080459595,
+      "scores": {
+        "unsupported": 0.5399357080459595,
+        "contradicted": 0.4478752017021179,
+        "partial": 0.007922218181192875,
+        "preserved": 0.0029230054933577776,
+        "omitted": 0.0013438408495858312
+      }
+    },
+    "684fcd4ac30e": {
+      "label": "preserved",
+      "score": 0.9509405493736267,
+      "scores": {
+        "preserved": 0.9509405493736267,
+        "partial": 0.030994875356554985,
+        "unsupported": 0.011314203962683678,
+        "omitted": 0.0041259825229644775,
+        "contradicted": 0.0026243652682751417
+      }
+    },
+    "6915e86b091b": {
+      "label": "omitted",
+      "score": 0.45926180481910706,
+      "scores": {
+        "omitted": 0.45926180481910706,
+        "partial": 0.4416980743408203,
+        "contradicted": 0.06902200728654861,
+        "preserved": 0.020204436033964157,
+        "unsupported": 0.009813668206334114
+      }
+    },
+    "69bb83e3f967": {
+      "label": "partial",
+      "score": 0.4127773642539978,
+      "scores": {
+        "partial": 0.4127773642539978,
+        "preserved": 0.285931259393692,
+        "omitted": 0.2260134220123291,
+        "unsupported": 0.03838314488530159,
+        "contradicted": 0.03689483180642128
+      }
+    },
+    "6add61c6a186": {
+      "label": "partial",
+      "score": 0.4318639934062958,
+      "scores": {
+        "partial": 0.4318639934062958,
+        "preserved": 0.2820545732975006,
+        "unsupported": 0.13695941865444183,
+        "contradicted": 0.09493743628263474,
+        "omitted": 0.05418458953499794
+      }
+    },
+    "6bbd73a20133": {
+      "label": "preserved",
+      "score": 0.5414664149284363,
+      "scores": {
+        "preserved": 0.5414664149284363,
+        "partial": 0.2685181498527527,
+        "unsupported": 0.10792479664087296,
+        "contradicted": 0.06462356448173523,
+        "omitted": 0.017467068508267403
+      }
+    },
+    "6ee31992be56": {
+      "label": "unsupported",
+      "score": 0.4767625331878662,
+      "scores": {
+        "unsupported": 0.4767625331878662,
+        "preserved": 0.2793743908405304,
+        "partial": 0.21774303913116455,
+        "omitted": 0.013161612674593925,
+        "contradicted": 0.012958450242877007
+      }
+    },
+    "6f4a037a84c8": {
+      "label": "partial",
+      "score": 0.7929210662841797,
+      "scores": {
+        "partial": 0.7929210662841797,
+        "omitted": 0.11765056848526001,
+        "unsupported": 0.062065403908491135,
+        "contradicted": 0.019322402775287628,
+        "preserved": 0.008040562272071838
+      }
+    },
+    "7003fb4a7017": {
+      "label": "unsupported",
+      "score": 0.428730845451355,
+      "scores": {
+        "unsupported": 0.428730845451355,
+        "contradicted": 0.40734127163887024,
+        "partial": 0.15358413755893707,
+        "omitted": 0.0058596027083694935,
+        "preserved": 0.004484169185161591
+      }
+    },
+    "713a9104ba4e": {
+      "label": "preserved",
+      "score": 0.5952284932136536,
+      "scores": {
+        "preserved": 0.5952284932136536,
+        "partial": 0.2262311428785324,
+        "unsupported": 0.12139388918876648,
+        "contradicted": 0.05156717076897621,
+        "omitted": 0.00557929091155529
+      }
+    },
+    "71409d17c6a5": {
+      "label": "unsupported",
+      "score": 0.6208159327507019,
+      "scores": {
+        "unsupported": 0.6208159327507019,
+        "contradicted": 0.341543048620224,
+        "partial": 0.02620488964021206,
+        "preserved": 0.010411622934043407,
+        "omitted": 0.0010244883596897125
+      }
+    },
+    "726a5e3c1f26": {
+      "label": "partial",
+      "score": 0.6866828203201294,
+      "scores": {
+        "partial": 0.6866828203201294,
+        "unsupported": 0.09837548434734344,
+        "preserved": 0.09456384181976318,
+        "omitted": 0.07379656285047531,
+        "contradicted": 0.04658127576112747
+      }
+    },
+    "726b617f2dce": {
+      "label": "unsupported",
+      "score": 0.5856760740280151,
+      "scores": {
+        "unsupported": 0.5856760740280151,
+        "partial": 0.2294529378414154,
+        "preserved": 0.11548449844121933,
+        "contradicted": 0.057432807981967926,
+        "omitted": 0.011953683570027351
+      }
+    },
+    "746f78f8cd4d": {
+      "label": "partial",
+      "score": 0.693091869354248,
+      "scores": {
+        "partial": 0.693091869354248,
+        "unsupported": 0.15164808928966522,
+        "omitted": 0.08924423903226852,
+        "contradicted": 0.043512262403964996,
+        "preserved": 0.022503532469272614
+      }
+    },
+    "74bee68d8a1d": {
+      "label": "partial",
+      "score": 0.3097475469112396,
+      "scores": {
+        "partial": 0.3097475469112396,
+        "contradicted": 0.23045632243156433,
+        "omitted": 0.21725231409072876,
+        "unsupported": 0.1800425499677658,
+        "preserved": 0.06250127404928207
+      }
+    },
+    "75c25806c37e": {
+      "label": "preserved",
+      "score": 0.7555866837501526,
+      "scores": {
+        "preserved": 0.7555866837501526,
+        "partial": 0.16712653636932373,
+        "unsupported": 0.04969870299100876,
+        "contradicted": 0.01908753253519535,
+        "omitted": 0.008500532247126102
+      }
+    },
+    "7718982d6dd8": {
+      "label": "unsupported",
+      "score": 0.7735257744789124,
+      "scores": {
+        "unsupported": 0.7735257744789124,
+        "partial": 0.15115514397621155,
+        "preserved": 0.040048763155937195,
+        "contradicted": 0.030754515901207924,
+        "omitted": 0.004515805281698704
+      }
+    },
+    "780489a871b3": {
+      "label": "preserved",
+      "score": 0.9608262777328491,
+      "scores": {
+        "preserved": 0.9608262777328491,
+        "partial": 0.02860877849161625,
+        "omitted": 0.006020793225616217,
+        "unsupported": 0.0027352876495569944,
+        "contradicted": 0.0018088461365550756
+      }
+    },
+    "782e84680c0c": {
+      "label": "preserved",
+      "score": 0.885737955570221,
+      "scores": {
+        "preserved": 0.885737955570221,
+        "partial": 0.05839914083480835,
+        "unsupported": 0.04155566915869713,
+        "omitted": 0.007837442681193352,
+        "contradicted": 0.006469767540693283
+      }
+    },
+    "792ec856d794": {
+      "label": "unsupported",
+      "score": 0.5742906928062439,
+      "scores": {
+        "unsupported": 0.5742906928062439,
+        "partial": 0.2241699993610382,
+        "contradicted": 0.10415969043970108,
+        "preserved": 0.08506228774785995,
+        "omitted": 0.012317326851189137
+      }
+    },
+    "7979c62b4644": {
+      "label": "preserved",
+      "score": 0.9344456195831299,
+      "scores": {
+        "preserved": 0.9344456195831299,
+        "partial": 0.048412032425403595,
+        "omitted": 0.007300680503249168,
+        "unsupported": 0.005656979978084564,
+        "contradicted": 0.004184662830084562
+      }
+    },
+    "7a51df4a457a": {
+      "label": "partial",
+      "score": 0.7128393054008484,
+      "scores": {
+        "partial": 0.7128393054008484,
+        "omitted": 0.09930749237537384,
+        "unsupported": 0.07281111925840378,
+        "contradicted": 0.0608227364718914,
+        "preserved": 0.05421937629580498
+      }
+    },
+    "7bb89de6d31b": {
+      "label": "unsupported",
+      "score": 0.564242422580719,
+      "scores": {
+        "unsupported": 0.564242422580719,
+        "contradicted": 0.3587309420108795,
+        "partial": 0.06960207968950272,
+        "omitted": 0.0037823356688022614,
+        "preserved": 0.0036422410048544407
+      }
+    },
+    "7c07a736140f": {
+      "label": "preserved",
+      "score": 0.5058169364929199,
+      "scores": {
+        "preserved": 0.5058169364929199,
+        "partial": 0.38521647453308105,
+        "omitted": 0.05348096042871475,
+        "unsupported": 0.03800449147820473,
+        "contradicted": 0.017481157556176186
+      }
+    },
+    "7c73d6cd094e": {
+      "label": "partial",
+      "score": 0.6995166540145874,
+      "scores": {
+        "partial": 0.6995166540145874,
+        "omitted": 0.18457943201065063,
+        "contradicted": 0.06061156839132309,
+        "preserved": 0.03562096878886223,
+        "unsupported": 0.01967139169573784
+      }
+    },
+    "7c90b03382fe": {
+      "label": "unsupported",
+      "score": 0.5324825048446655,
+      "scores": {
+        "unsupported": 0.5324825048446655,
+        "contradicted": 0.3683857023715973,
+        "partial": 0.08057274669408798,
+        "preserved": 0.009396503679454327,
+        "omitted": 0.009162532165646553
+      }
+    },
+    "7e287e5288c6": {
+      "label": "partial",
+      "score": 0.6689063310623169,
+      "scores": {
+        "partial": 0.6689063310623169,
+        "preserved": 0.23933528363704681,
+        "unsupported": 0.045552823692560196,
+        "omitted": 0.03112327679991722,
+        "contradicted": 0.015082303434610367
+      }
+    },
+    "80d5125961b0": {
+      "label": "preserved",
+      "score": 0.8601208925247192,
+      "scores": {
+        "preserved": 0.8601208925247192,
+        "partial": 0.1017482727766037,
+        "unsupported": 0.020521584898233414,
+        "omitted": 0.012144127860665321,
+        "contradicted": 0.00546512845903635
+      }
+    },
+    "822cd60f0a91": {
+      "label": "omitted",
+      "score": 0.6319536566734314,
+      "scores": {
+        "omitted": 0.6319536566734314,
+        "partial": 0.3314826190471649,
+        "contradicted": 0.020057087764143944,
+        "preserved": 0.010273666121065617,
+        "unsupported": 0.0062329573556780815
+      }
+    },
+    "8531358d3dd5": {
+      "label": "partial",
+      "score": 0.5334876179695129,
+      "scores": {
+        "partial": 0.5334876179695129,
+        "preserved": 0.3537643849849701,
+        "unsupported": 0.04892474785447121,
+        "omitted": 0.0475265197455883,
+        "contradicted": 0.016296720132231712
+      }
+    },
+    "863803d0912c": {
+      "label": "unsupported",
+      "score": 0.7236878275871277,
+      "scores": {
+        "unsupported": 0.7236878275871277,
+        "partial": 0.15306209027767181,
+        "preserved": 0.07958315312862396,
+        "contradicted": 0.040621984750032425,
+        "omitted": 0.0030449640471488237
+      }
+    },
+    "864c06c25993": {
+      "label": "preserved",
+      "score": 0.9890218377113342,
+      "scores": {
+        "preserved": 0.9890218377113342,
+        "partial": 0.005749223288148642,
+        "unsupported": 0.0024524005129933357,
+        "omitted": 0.0018951984820887446,
+        "contradicted": 0.0008813188760541379
+      }
+    },
+    "871792b788b6": {
+      "label": "partial",
+      "score": 0.6399602293968201,
+      "scores": {
+        "partial": 0.6399602293968201,
+        "omitted": 0.28702136874198914,
+        "preserved": 0.04570186510682106,
+        "contradicted": 0.021538184955716133,
+        "unsupported": 0.005778334103524685
+      }
+    },
+    "8a87bfa3e6bb": {
+      "label": "unsupported",
+      "score": 0.8760107159614563,
+      "scores": {
+        "unsupported": 0.8760107159614563,
+        "partial": 0.05468647927045822,
+        "preserved": 0.05343373119831085,
+        "contradicted": 0.008713937364518642,
+        "omitted": 0.007155159022659063
+      }
+    },
+    "8bc1c52e7e48": {
+      "label": "partial",
+      "score": 0.46708935499191284,
+      "scores": {
+        "partial": 0.46708935499191284,
+        "omitted": 0.38566213846206665,
+        "contradicted": 0.08258119970560074,
+        "unsupported": 0.03890591114759445,
+        "preserved": 0.025761380791664124
+      }
+    },
+    "8c7d71f8b554": {
+      "label": "partial",
+      "score": 0.698379635810852,
+      "scores": {
+        "partial": 0.698379635810852,
+        "preserved": 0.2126438468694687,
+        "omitted": 0.058343756943941116,
+        "unsupported": 0.023922959342598915,
+        "contradicted": 0.00670981639996171
+      }
+    },
+    "8f0abef9180d": {
+      "label": "unsupported",
+      "score": 0.6901540756225586,
+      "scores": {
+        "unsupported": 0.6901540756225586,
+        "contradicted": 0.18762828409671783,
+        "partial": 0.10668493062257767,
+        "omitted": 0.013571229763329029,
+        "preserved": 0.0019615006167441607
+      }
+    },
+    "8f67b60d0b6b": {
+      "label": "unsupported",
+      "score": 0.8457265496253967,
+      "scores": {
+        "unsupported": 0.8457265496253967,
+        "preserved": 0.07566910982131958,
+        "partial": 0.05503013730049133,
+        "contradicted": 0.01997900754213333,
+        "omitted": 0.0035952082835137844
+      }
+    },
+    "8fc3f90e2b76": {
+      "label": "preserved",
+      "score": 0.987821638584137,
+      "scores": {
+        "preserved": 0.987821638584137,
+        "partial": 0.009193181060254574,
+        "unsupported": 0.00142943998798728,
+        "omitted": 0.0008538376423530281,
+        "contradicted": 0.0007018923643045127
+      }
+    },
+    "8fd5771832a0": {
+      "label": "unsupported",
+      "score": 0.8131089210510254,
+      "scores": {
+        "unsupported": 0.8131089210510254,
+        "preserved": 0.09585767984390259,
+        "partial": 0.07255534827709198,
+        "contradicted": 0.01307337824255228,
+        "omitted": 0.0054046823643147945
+      }
+    },
+    "9019590c0d38": {
+      "label": "contradicted",
+      "score": 0.4723731279373169,
+      "scores": {
+        "contradicted": 0.4723731279373169,
+        "unsupported": 0.26452285051345825,
+        "partial": 0.24679763615131378,
+        "preserved": 0.014400350861251354,
+        "omitted": 0.001906026154756546
+      }
+    },
+    "91439732b7d1": {
+      "label": "partial",
+      "score": 0.5086328983306885,
+      "scores": {
+        "partial": 0.5086328983306885,
+        "omitted": 0.42485225200653076,
+        "preserved": 0.03017517365515232,
+        "contradicted": 0.028246888890862465,
+        "unsupported": 0.008092776872217655
+      }
+    },
+    "92f80077855f": {
+      "label": "partial",
+      "score": 0.5887572169303894,
+      "scores": {
+        "partial": 0.5887572169303894,
+        "preserved": 0.2920413613319397,
+        "omitted": 0.08203881233930588,
+        "unsupported": 0.030377907678484917,
+        "contradicted": 0.006784695200622082
+      }
+    },
+    "954a3664dbb3": {
+      "label": "partial",
+      "score": 0.6385236978530884,
+      "scores": {
+        "partial": 0.6385236978530884,
+        "preserved": 0.13529250025749207,
+        "unsupported": 0.11473019421100616,
+        "omitted": 0.05757981166243553,
+        "contradicted": 0.05387376993894577
+      }
+    },
+    "955bffc94e35": {
+      "label": "unsupported",
+      "score": 0.9018769860267639,
+      "scores": {
+        "unsupported": 0.9018769860267639,
+        "preserved": 0.05347336456179619,
+        "partial": 0.04082154110074043,
+        "contradicted": 0.0027641565538942814,
+        "omitted": 0.0010639306856319308
+      }
+    },
+    "958d28e1dcf4": {
+      "label": "partial",
+      "score": 0.5145067572593689,
+      "scores": {
+        "partial": 0.5145067572593689,
+        "preserved": 0.23593607544898987,
+        "unsupported": 0.12342511117458344,
+        "omitted": 0.07437153905630112,
+        "contradicted": 0.05176050588488579
+      }
+    },
+    "96adb1287116": {
+      "label": "omitted",
+      "score": 0.4951707124710083,
+      "scores": {
+        "omitted": 0.4951707124710083,
+        "partial": 0.4263691008090973,
+        "preserved": 0.03545837104320526,
+        "contradicted": 0.03210345283150673,
+        "unsupported": 0.010898343287408352
+      }
+    },
+    "975aed95e9cb": {
+      "label": "preserved",
+      "score": 0.8747944831848145,
+      "scores": {
+        "preserved": 0.8747944831848145,
+        "partial": 0.0817503109574318,
+        "unsupported": 0.03369918093085289,
+        "contradicted": 0.005021658260375261,
+        "omitted": 0.004734375514090061
+      }
+    },
+    "977c5002d223": {
+      "label": "unsupported",
+      "score": 0.8586699366569519,
+      "scores": {
+        "unsupported": 0.8586699366569519,
+        "contradicted": 0.08610935509204865,
+        "partial": 0.03878381475806236,
+        "preserved": 0.015243856236338615,
+        "omitted": 0.0011930395849049091
+      }
+    },
+    "983fa9b14171": {
+      "label": "omitted",
+      "score": 0.8423539400100708,
+      "scores": {
+        "omitted": 0.8423539400100708,
+        "partial": 0.12579070031642914,
+        "contradicted": 0.0172343198210001,
+        "unsupported": 0.011472826823592186,
+        "preserved": 0.003148243762552738
+      }
+    },
+    "992cf23d41c6": {
+      "label": "preserved",
+      "score": 0.771472156047821,
+      "scores": {
+        "preserved": 0.771472156047821,
+        "partial": 0.1443064957857132,
+        "unsupported": 0.058536868542432785,
+        "contradicted": 0.013536025770008564,
+        "omitted": 0.012148481793701649
+      }
+    },
+    "9a2431caee08": {
+      "label": "partial",
+      "score": 0.8189676403999329,
+      "scores": {
+        "partial": 0.8189676403999329,
+        "omitted": 0.15368293225765228,
+        "contradicted": 0.015924504026770592,
+        "unsupported": 0.006971059832721949,
+        "preserved": 0.0044538346119225025
+      }
+    },
+    "9c0f28184ab0": {
+      "label": "unsupported",
+      "score": 0.5516573190689087,
+      "scores": {
+        "unsupported": 0.5516573190689087,
+        "contradicted": 0.2902863323688507,
+        "partial": 0.145005002617836,
+        "preserved": 0.009290995076298714,
+        "omitted": 0.003760365303605795
+      }
+    },
+    "9cec5cbd7840": {
+      "label": "contradicted",
+      "score": 0.7523938417434692,
+      "scores": {
+        "contradicted": 0.7523938417434692,
+        "unsupported": 0.19122737646102905,
+        "partial": 0.04474138468503952,
+        "preserved": 0.011150742881000042,
+        "omitted": 0.0004866511153522879
+      }
+    },
+    "9e2a89055b86": {
+      "label": "contradicted",
+      "score": 0.7992873191833496,
+      "scores": {
+        "contradicted": 0.7992873191833496,
+        "unsupported": 0.18344220519065857,
+        "partial": 0.012506705708801746,
+        "preserved": 0.004260243847966194,
+        "omitted": 0.0005035345093347132
+      }
+    },
+    "9ef196ef83c1": {
+      "label": "unsupported",
+      "score": 0.69725102186203,
+      "scores": {
+        "unsupported": 0.69725102186203,
+        "contradicted": 0.22811093926429749,
+        "partial": 0.04057806357741356,
+        "preserved": 0.03043878637254238,
+        "omitted": 0.0036212217528373003
+      }
+    },
+    "9fdc5907e289": {
+      "label": "partial",
+      "score": 0.7001278400421143,
+      "scores": {
+        "partial": 0.7001278400421143,
+        "omitted": 0.20864583551883698,
+        "contradicted": 0.04777095839381218,
+        "preserved": 0.029999975115060806,
+        "unsupported": 0.013455413281917572
+      }
+    },
+    "a0665357143d": {
+      "label": "unsupported",
+      "score": 0.6016039848327637,
+      "scores": {
+        "unsupported": 0.6016039848327637,
+        "contradicted": 0.3309571444988251,
+        "partial": 0.04754957929253578,
+        "preserved": 0.018797103315591812,
+        "omitted": 0.0010921586072072387
+      }
+    },
+    "a1060c999918": {
+      "label": "partial",
+      "score": 0.3982448875904083,
+      "scores": {
+        "partial": 0.3982448875904083,
+        "preserved": 0.3408032953739166,
+        "omitted": 0.1478411704301834,
+        "unsupported": 0.09609534591436386,
+        "contradicted": 0.017015300691127777
+      }
+    },
+    "a14807043b5d": {
+      "label": "unsupported",
+      "score": 0.9149420857429504,
+      "scores": {
+        "unsupported": 0.9149420857429504,
+        "partial": 0.03272270783782005,
+        "preserved": 0.027556439861655235,
+        "contradicted": 0.022702530026435852,
+        "omitted": 0.002076239325106144
+      }
+    },
+    "a28b4a053b4b": {
+      "label": "preserved",
+      "score": 0.936926543712616,
+      "scores": {
+        "preserved": 0.936926543712616,
+        "partial": 0.0409197174012661,
+        "unsupported": 0.01752866432070732,
+        "omitted": 0.00259036966599524,
+        "contradicted": 0.002034686505794525
+      }
+    },
+    "a41aabc76f2f": {
+      "label": "partial",
+      "score": 0.7707303762435913,
+      "scores": {
+        "partial": 0.7707303762435913,
+        "preserved": 0.12386858463287354,
+        "omitted": 0.04770788922905922,
+        "unsupported": 0.04280718415975571,
+        "contradicted": 0.014885984361171722
+      }
+    },
+    "a456a306743a": {
+      "label": "partial",
+      "score": 0.5963297486305237,
+      "scores": {
+        "partial": 0.5963297486305237,
+        "preserved": 0.25529417395591736,
+        "omitted": 0.12408865243196487,
+        "contradicted": 0.013223126530647278,
+        "unsupported": 0.011064320802688599
+      }
+    },
+    "a490829ef831": {
+      "label": "omitted",
+      "score": 0.5256232619285583,
+      "scores": {
+        "omitted": 0.5256232619285583,
+        "partial": 0.4387895166873932,
+        "contradicted": 0.0229437667876482,
+        "preserved": 0.009144801646471024,
+        "unsupported": 0.003498651785776019
+      }
+    },
+    "a627c4328c6c": {
+      "label": "unsupported",
+      "score": 0.862288773059845,
+      "scores": {
+        "unsupported": 0.862288773059845,
+        "preserved": 0.07073886692523956,
+        "partial": 0.057474978268146515,
+        "contradicted": 0.007889228872954845,
+        "omitted": 0.0016081713838502765
+      }
+    },
+    "a77b357293b1": {
+      "label": "unsupported",
+      "score": 0.6314733624458313,
+      "scores": {
+        "unsupported": 0.6314733624458313,
+        "contradicted": 0.33305007219314575,
+        "partial": 0.02980353683233261,
+        "preserved": 0.004585154354572296,
+        "omitted": 0.0010878655593842268
+      }
+    },
+    "a946b879aa40": {
+      "label": "preserved",
+      "score": 0.7168574929237366,
+      "scores": {
+        "preserved": 0.7168574929237366,
+        "partial": 0.1766141951084137,
+        "unsupported": 0.06338295340538025,
+        "omitted": 0.02899150177836418,
+        "contradicted": 0.014153875410556793
+      }
+    },
+    "aade1cc6b9e0": {
+      "label": "preserved",
+      "score": 0.8516747355461121,
+      "scores": {
+        "preserved": 0.8516747355461121,
+        "partial": 0.10156024247407913,
+        "unsupported": 0.020052941516041756,
+        "contradicted": 0.019581766799092293,
+        "omitted": 0.007130294572561979
+      }
+    },
+    "ab49dc47ce65": {
+      "label": "preserved",
+      "score": 0.9353026151657104,
+      "scores": {
+        "preserved": 0.9353026151657104,
+        "partial": 0.03329596295952797,
+        "unsupported": 0.017768146470189095,
+        "contradicted": 0.009159665554761887,
+        "omitted": 0.0044735935516655445
+      }
+    },
+    "ab7686511a30": {
+      "label": "partial",
+      "score": 0.6523309946060181,
+      "scores": {
+        "partial": 0.6523309946060181,
+        "omitted": 0.21280691027641296,
+        "preserved": 0.07773704826831818,
+        "contradicted": 0.03518643602728844,
+        "unsupported": 0.021938621997833252
+      }
+    },
+    "ac2767d7862a": {
+      "label": "partial",
+      "score": 0.47532305121421814,
+      "scores": {
+        "partial": 0.47532305121421814,
+        "omitted": 0.47425442934036255,
+        "contradicted": 0.03108716756105423,
+        "preserved": 0.010258814319968224,
+        "unsupported": 0.009076540358364582
+      }
+    },
+    "ad71d79a7a5d": {
+      "label": "unsupported",
+      "score": 0.9819390177726746,
+      "scores": {
+        "unsupported": 0.9819390177726746,
+        "contradicted": 0.012938487343490124,
+        "preserved": 0.0023097649682313204,
+        "partial": 0.0023050999734550714,
+        "omitted": 0.0005076242377981544
+      }
+    },
+    "affc71ee3ec1": {
+      "label": "unsupported",
+      "score": 0.6049256920814514,
+      "scores": {
+        "unsupported": 0.6049256920814514,
+        "contradicted": 0.2162935584783554,
+        "partial": 0.12178132683038712,
+        "omitted": 0.03598695993423462,
+        "preserved": 0.021012477576732635
+      }
+    },
+    "b008945303ba": {
+      "label": "unsupported",
+      "score": 0.6468233466148376,
+      "scores": {
+        "unsupported": 0.6468233466148376,
+        "contradicted": 0.24691244959831238,
+        "partial": 0.08984736353158951,
+        "preserved": 0.012943543493747711,
+        "omitted": 0.0034733174834400415
+      }
+    },
+    "b1436278e396": {
+      "label": "partial",
+      "score": 0.6800764203071594,
+      "scores": {
+        "partial": 0.6800764203071594,
+        "omitted": 0.2497532218694687,
+        "preserved": 0.03169967234134674,
+        "contradicted": 0.03089679591357708,
+        "unsupported": 0.007573867682367563
+      }
+    },
+    "b24d7c819ba7": {
+      "label": "preserved",
+      "score": 0.8590738773345947,
+      "scores": {
+        "preserved": 0.8590738773345947,
+        "partial": 0.10890613496303558,
+        "omitted": 0.016656184569001198,
+        "unsupported": 0.010924851521849632,
+        "contradicted": 0.004438928794115782
+      }
+    },
+    "b4c868b9b612": {
+      "label": "unsupported",
+      "score": 0.917645275592804,
+      "scores": {
+        "unsupported": 0.917645275592804,
+        "preserved": 0.0644846260547638,
+        "partial": 0.013027935288846493,
+        "contradicted": 0.004147490952163935,
+        "omitted": 0.0006946903304196894
+      }
+    },
+    "b5551ef6e15a": {
+      "label": "unsupported",
+      "score": 0.5166931748390198,
+      "scores": {
+        "unsupported": 0.5166931748390198,
+        "contradicted": 0.4114631414413452,
+        "partial": 0.06358899176120758,
+        "preserved": 0.006592962890863419,
+        "omitted": 0.0016617241781204939
+      }
+    },
+    "b57183bd8e27": {
+      "label": "unsupported",
+      "score": 0.43013137578964233,
+      "scores": {
+        "unsupported": 0.43013137578964233,
+        "preserved": 0.35308969020843506,
+        "partial": 0.20870928466320038,
+        "contradicted": 0.005747954826802015,
+        "omitted": 0.0023217014968395233
+      }
+    },
+    "b64c062a6367": {
+      "label": "preserved",
+      "score": 0.9266596436500549,
+      "scores": {
+        "preserved": 0.9266596436500549,
+        "partial": 0.04374139755964279,
+        "unsupported": 0.018697325140237808,
+        "omitted": 0.006757890339940786,
+        "contradicted": 0.00414373679086566
+      }
+    },
+    "b69bb214897a": {
+      "label": "unsupported",
+      "score": 0.6932098269462585,
+      "scores": {
+        "unsupported": 0.6932098269462585,
+        "contradicted": 0.24597138166427612,
+        "partial": 0.047365378588438034,
+        "preserved": 0.01274549588561058,
+        "omitted": 0.000707911909557879
+      }
+    },
+    "ba6989dc4f61": {
+      "label": "unsupported",
+      "score": 0.7894114851951599,
+      "scores": {
+        "unsupported": 0.7894114851951599,
+        "preserved": 0.14295697212219238,
+        "partial": 0.050947800278663635,
+        "contradicted": 0.011723123490810394,
+        "omitted": 0.0049606082029640675
+      }
+    },
+    "bb4112333756": {
+      "label": "preserved",
+      "score": 0.9744680523872375,
+      "scores": {
+        "preserved": 0.9744680523872375,
+        "partial": 0.018155576661229134,
+        "unsupported": 0.004535428248345852,
+        "omitted": 0.0017174467211589217,
+        "contradicted": 0.0011234967969357967
+      }
+    },
+    "bb8312a6110d": {
+      "label": "preserved",
+      "score": 0.9797282218933105,
+      "scores": {
+        "preserved": 0.9797282218933105,
+        "partial": 0.010013207793235779,
+        "unsupported": 0.00703789247199893,
+        "omitted": 0.001875206595286727,
+        "contradicted": 0.0013454821892082691
+      }
+    },
+    "bbb611f8c09a": {
+      "label": "preserved",
+      "score": 0.9845291972160339,
+      "scores": {
+        "preserved": 0.9845291972160339,
+        "partial": 0.008655318059027195,
+        "unsupported": 0.004348117858171463,
+        "contradicted": 0.001331905834376812,
+        "omitted": 0.001135464757680893
+      }
+    },
+    "bbc14e7ad126": {
+      "label": "unsupported",
+      "score": 0.9584257006645203,
+      "scores": {
+        "unsupported": 0.9584257006645203,
+        "partial": 0.01695105992257595,
+        "preserved": 0.014532510191202164,
+        "contradicted": 0.00814655888825655,
+        "omitted": 0.0019441889598965645
+      }
+    },
+    "bd2e5c2d1496": {
+      "label": "unsupported",
+      "score": 0.5129004716873169,
+      "scores": {
+        "unsupported": 0.5129004716873169,
+        "contradicted": 0.4183011054992676,
+        "partial": 0.0574885718524456,
+        "preserved": 0.01076389942318201,
+        "omitted": 0.0005459205713123083
+      }
+    },
+    "bf179d52370e": {
+      "label": "preserved",
+      "score": 0.9628978371620178,
+      "scores": {
+        "preserved": 0.9628978371620178,
+        "partial": 0.017745617777109146,
+        "unsupported": 0.010730708949267864,
+        "contradicted": 0.005587933585047722,
+        "omitted": 0.0030379213858395815
+      }
+    },
+    "c11309a78853": {
+      "label": "unsupported",
+      "score": 0.8971078991889954,
+      "scores": {
+        "unsupported": 0.8971078991889954,
+        "partial": 0.04952086880803108,
+        "contradicted": 0.022250160574913025,
+        "preserved": 0.02156863920390606,
+        "omitted": 0.0095524238422513
+      }
+    },
+    "c166659ec224": {
+      "label": "partial",
+      "score": 0.5578795671463013,
+      "scores": {
+        "partial": 0.5578795671463013,
+        "omitted": 0.40019795298576355,
+        "contradicted": 0.026948070153594017,
+        "unsupported": 0.008540323935449123,
+        "preserved": 0.006434094626456499
+      }
+    },
+    "c21b23dd8dc2": {
+      "label": "unsupported",
+      "score": 0.6134549975395203,
+      "scores": {
+        "unsupported": 0.6134549975395203,
+        "contradicted": 0.27683934569358826,
+        "partial": 0.07614875584840775,
+        "preserved": 0.030421430245041847,
+        "omitted": 0.003135454375296831
+      }
+    },
+    "c3d54b731969": {
+      "label": "preserved",
+      "score": 0.6983904838562012,
+      "scores": {
+        "preserved": 0.6983904838562012,
+        "unsupported": 0.13245786726474762,
+        "partial": 0.13022832572460175,
+        "contradicted": 0.03451075777411461,
+        "omitted": 0.0044125765562057495
+      }
+    },
+    "c42f3ee7bf71": {
+      "label": "partial",
+      "score": 0.5903697609901428,
+      "scores": {
+        "partial": 0.5903697609901428,
+        "unsupported": 0.19194595515727997,
+        "omitted": 0.08288436383008957,
+        "contradicted": 0.0734662190079689,
+        "preserved": 0.061333704739809036
+      }
+    },
+    "c4f2ce84b24e": {
+      "label": "unsupported",
+      "score": 0.7219690680503845,
+      "scores": {
+        "unsupported": 0.7219690680503845,
+        "preserved": 0.13372060656547546,
+        "partial": 0.12224824726581573,
+        "contradicted": 0.019247310236096382,
+        "omitted": 0.0028147855773568153
+      }
+    },
+    "c548e4dc8041": {
+      "label": "unsupported",
+      "score": 0.9521286487579346,
+      "scores": {
+        "unsupported": 0.9521286487579346,
+        "preserved": 0.023765074089169502,
+        "partial": 0.011723975650966167,
+        "contradicted": 0.011557676829397678,
+        "omitted": 0.0008246263605542481
+      }
+    },
+    "c54e3b31a8bb": {
+      "label": "unsupported",
+      "score": 0.7499518990516663,
+      "scores": {
+        "unsupported": 0.7499518990516663,
+        "partial": 0.14208579063415527,
+        "preserved": 0.06556732207536697,
+        "contradicted": 0.03806373104453087,
+        "omitted": 0.0043312376365065575
+      }
+    },
+    "c5566a653873": {
+      "label": "contradicted",
+      "score": 0.6524785757064819,
+      "scores": {
+        "contradicted": 0.6524785757064819,
+        "unsupported": 0.29279664158821106,
+        "partial": 0.043961841613054276,
+        "preserved": 0.009577305056154728,
+        "omitted": 0.0011856245109811425
+      }
+    },
+    "c5bc351f868e": {
+      "label": "unsupported",
+      "score": 0.7518985867500305,
+      "scores": {
+        "unsupported": 0.7518985867500305,
+        "partial": 0.1366199254989624,
+        "preserved": 0.09997463971376419,
+        "contradicted": 0.008945099078118801,
+        "omitted": 0.0025617482606321573
+      }
+    },
+    "c68ee8ed3d9a": {
+      "label": "preserved",
+      "score": 0.9645593166351318,
+      "scores": {
+        "preserved": 0.9645593166351318,
+        "partial": 0.016262128949165344,
+        "unsupported": 0.013112177141010761,
+        "contradicted": 0.003937605302780867,
+        "omitted": 0.002128745662048459
+      }
+    },
+    "c6bc20ce8c2f": {
+      "label": "unsupported",
+      "score": 0.6829020380973816,
+      "scores": {
+        "unsupported": 0.6829020380973816,
+        "preserved": 0.15841881930828094,
+        "partial": 0.1095135509967804,
+        "contradicted": 0.036869026720523834,
+        "omitted": 0.012296550907194614
+      }
+    },
+    "c9c8e2056c6f": {
+      "label": "partial",
+      "score": 0.46282196044921875,
+      "scores": {
+        "partial": 0.46282196044921875,
+        "preserved": 0.3358830213546753,
+        "omitted": 0.10321085900068283,
+        "unsupported": 0.08229315280914307,
+        "contradicted": 0.015790989622473717
+      }
+    },
+    "cad6a0fc395a": {
+      "label": "partial",
+      "score": 0.4750024676322937,
+      "scores": {
+        "partial": 0.4750024676322937,
+        "omitted": 0.3811194598674774,
+        "contradicted": 0.09437470883131027,
+        "unsupported": 0.026404494419693947,
+        "preserved": 0.023098861798644066
+      }
+    },
+    "cc38a95e8206": {
+      "label": "unsupported",
+      "score": 0.8465293049812317,
+      "scores": {
+        "unsupported": 0.8465293049812317,
+        "preserved": 0.07376349717378616,
+        "partial": 0.06354760378599167,
+        "contradicted": 0.01402435451745987,
+        "omitted": 0.002135221380740404
+      }
+    },
+    "ccbe6a49fb39": {
+      "label": "unsupported",
+      "score": 0.9556770920753479,
+      "scores": {
+        "unsupported": 0.9556770920753479,
+        "partial": 0.019085517153143883,
+        "contradicted": 0.015793142840266228,
+        "preserved": 0.008206794038414955,
+        "omitted": 0.0012374487705528736
+      }
+    },
+    "ce6d63ba52c1": {
+      "label": "omitted",
+      "score": 0.6040614247322083,
+      "scores": {
+        "omitted": 0.6040614247322083,
+        "partial": 0.2249845415353775,
+        "contradicted": 0.107947938144207,
+        "unsupported": 0.036740466952323914,
+        "preserved": 0.026265643537044525
+      }
+    },
+    "cf4d1bbf8d86": {
+      "label": "partial",
+      "score": 0.5773583054542542,
+      "scores": {
+        "partial": 0.5773583054542542,
+        "omitted": 0.3865244388580322,
+        "contradicted": 0.021693874150514603,
+        "preserved": 0.007655285764485598,
+        "unsupported": 0.00676809623837471
+      }
+    },
+    "cff16943efd9": {
+      "label": "preserved",
+      "score": 0.7299079298973083,
+      "scores": {
+        "preserved": 0.7299079298973083,
+        "partial": 0.1722746193408966,
+        "unsupported": 0.0458197258412838,
+        "contradicted": 0.02792656607925892,
+        "omitted": 0.02407117374241352
+      }
+    },
+    "d0934542181b": {
+      "label": "partial",
+      "score": 0.45295485854148865,
+      "scores": {
+        "partial": 0.45295485854148865,
+        "contradicted": 0.27726730704307556,
+        "unsupported": 0.23457878828048706,
+        "preserved": 0.033486295491456985,
+        "omitted": 0.0017127339961007237
+      }
+    },
+    "d0e98dceaf71": {
+      "label": "contradicted",
+      "score": 0.7279652953147888,
+      "scores": {
+        "contradicted": 0.7279652953147888,
+        "partial": 0.14679570496082306,
+        "unsupported": 0.10689854621887207,
+        "preserved": 0.013955707661807537,
+        "omitted": 0.004384779371321201
+      }
+    },
+    "d2320ebce223": {
+      "label": "partial",
+      "score": 0.8130261301994324,
+      "scores": {
+        "partial": 0.8130261301994324,
+        "omitted": 0.11957349628210068,
+        "unsupported": 0.025357479229569435,
+        "preserved": 0.021917125210165977,
+        "contradicted": 0.020125793293118477
+      }
+    },
+    "d48102c2f1b3": {
+      "label": "unsupported",
+      "score": 0.6413061618804932,
+      "scores": {
+        "unsupported": 0.6413061618804932,
+        "contradicted": 0.20009422302246094,
+        "partial": 0.11311007291078568,
+        "preserved": 0.041009534150362015,
+        "omitted": 0.004480006638914347
+      }
+    },
+    "d62d3d674495": {
+      "label": "unsupported",
+      "score": 0.49250391125679016,
+      "scores": {
+        "unsupported": 0.49250391125679016,
+        "contradicted": 0.4513181447982788,
+        "partial": 0.0449906662106514,
+        "preserved": 0.010457207448780537,
+        "omitted": 0.0007300748839043081
+      }
+    },
+    "d80f23ad66a1": {
+      "label": "preserved",
+      "score": 0.9797011017799377,
+      "scores": {
+        "preserved": 0.9797011017799377,
+        "partial": 0.011972714215517044,
+        "unsupported": 0.005258921533823013,
+        "contradicted": 0.0015711974119767547,
+        "omitted": 0.0014960363041609526
+      }
+    },
+    "d92699b05bfa": {
+      "label": "partial",
+      "score": 0.8372008204460144,
+      "scores": {
+        "partial": 0.8372008204460144,
+        "omitted": 0.11164838820695877,
+        "contradicted": 0.0181642547249794,
+        "unsupported": 0.017621053382754326,
+        "preserved": 0.015365486964583397
+      }
+    },
+    "da03d9c32ef3": {
+      "label": "unsupported",
+      "score": 0.8948284387588501,
+      "scores": {
+        "unsupported": 0.8948284387588501,
+        "partial": 0.055343251675367355,
+        "preserved": 0.03568270802497864,
+        "contradicted": 0.009783507324755192,
+        "omitted": 0.004362089093774557
+      }
+    },
+    "dc1f4bc69965": {
+      "label": "unsupported",
+      "score": 0.6660250425338745,
+      "scores": {
+        "unsupported": 0.6660250425338745,
+        "contradicted": 0.27812179923057556,
+        "partial": 0.03822309896349907,
+        "preserved": 0.010448417626321316,
+        "omitted": 0.00718163326382637
+      }
+    },
+    "ddd48957bf41": {
+      "label": "unsupported",
+      "score": 0.8393769860267639,
+      "scores": {
+        "unsupported": 0.8393769860267639,
+        "contradicted": 0.15319347381591797,
+        "partial": 0.004596034064888954,
+        "omitted": 0.0014848061837255955,
+        "preserved": 0.0013487120158970356
+      }
+    },
+    "dfa3fa20d742": {
+      "label": "partial",
+      "score": 0.7702158689498901,
+      "scores": {
+        "partial": 0.7702158689498901,
+        "omitted": 0.15718840062618256,
+        "preserved": 0.032249994575977325,
+        "unsupported": 0.02461155690252781,
+        "contradicted": 0.01573418825864792
+      }
+    },
+    "e073d659292e": {
+      "label": "unsupported",
+      "score": 0.9856742024421692,
+      "scores": {
+        "unsupported": 0.9856742024421692,
+        "contradicted": 0.00581307103857398,
+        "partial": 0.004173587076365948,
+        "preserved": 0.003935151733458042,
+        "omitted": 0.0004039625928271562
+      }
+    },
+    "e4735b011248": {
+      "label": "partial",
+      "score": 0.5057099461555481,
+      "scores": {
+        "partial": 0.5057099461555481,
+        "preserved": 0.3235253691673279,
+        "omitted": 0.10480397194623947,
+        "unsupported": 0.04106719791889191,
+        "contradicted": 0.02489350736141205
+      }
+    },
+    "e53e1ce1d536": {
+      "label": "partial",
+      "score": 0.798865020275116,
+      "scores": {
+        "partial": 0.798865020275116,
+        "omitted": 0.13217759132385254,
+        "unsupported": 0.029665445908904076,
+        "contradicted": 0.026280926540493965,
+        "preserved": 0.013010993599891663
+      }
+    },
+    "e597b15691ad": {
+      "label": "unsupported",
+      "score": 0.9256647825241089,
+      "scores": {
+        "unsupported": 0.9256647825241089,
+        "preserved": 0.02494044601917267,
+        "partial": 0.024266425520181656,
+        "contradicted": 0.023374926298856735,
+        "omitted": 0.0017534070648252964
+      }
+    },
+    "e663793c5209": {
+      "label": "partial",
+      "score": 0.49482929706573486,
+      "scores": {
+        "partial": 0.49482929706573486,
+        "preserved": 0.33938324451446533,
+        "omitted": 0.09649591147899628,
+        "unsupported": 0.04914335906505585,
+        "contradicted": 0.020148171111941338
+      }
+    },
+    "e6a5733bb5d0": {
+      "label": "unsupported",
+      "score": 0.5520351529121399,
+      "scores": {
+        "unsupported": 0.5520351529121399,
+        "contradicted": 0.2554979920387268,
+        "partial": 0.14759419858455658,
+        "omitted": 0.03052978776395321,
+        "preserved": 0.014342851005494595
+      }
+    },
+    "e783c1c06074": {
+      "label": "unsupported",
+      "score": 0.4785729944705963,
+      "scores": {
+        "unsupported": 0.4785729944705963,
+        "preserved": 0.28013697266578674,
+        "partial": 0.22730448842048645,
+        "contradicted": 0.008428223431110382,
+        "omitted": 0.005557301454246044
+      }
+    },
+    "e8cee51a9dc4": {
+      "label": "preserved",
+      "score": 0.7049337029457092,
+      "scores": {
+        "preserved": 0.7049337029457092,
+        "unsupported": 0.15337131917476654,
+        "partial": 0.11559510976076126,
+        "contradicted": 0.020166577771306038,
+        "omitted": 0.005933278705924749
+      }
+    },
+    "e95ad469f6db": {
+      "label": "partial",
+      "score": 0.47680559754371643,
+      "scores": {
+        "partial": 0.47680559754371643,
+        "preserved": 0.2359134703874588,
+        "unsupported": 0.12367767840623856,
+        "contradicted": 0.10798268765211105,
+        "omitted": 0.05562056973576546
+      }
+    },
+    "ea3f34e98edf": {
+      "label": "preserved",
+      "score": 0.9427219033241272,
+      "scores": {
+        "preserved": 0.9427219033241272,
+        "partial": 0.03252332657575607,
+        "unsupported": 0.012117435224354267,
+        "omitted": 0.0064056646078825,
+        "contradicted": 0.006231694016605616
+      }
+    },
+    "eb013fba911d": {
+      "label": "contradicted",
+      "score": 0.612939178943634,
+      "scores": {
+        "contradicted": 0.612939178943634,
+        "unsupported": 0.35668784379959106,
+        "partial": 0.015541864559054375,
+        "preserved": 0.012188437394797802,
+        "omitted": 0.0026426799595355988
+      }
+    },
+    "edd562dd7492": {
+      "label": "partial",
+      "score": 0.6712291836738586,
+      "scores": {
+        "partial": 0.6712291836738586,
+        "omitted": 0.22441717982292175,
+        "preserved": 0.06262677162885666,
+        "contradicted": 0.029747335240244865,
+        "unsupported": 0.01197950728237629
+      }
+    },
+    "f11b523e6a6c": {
+      "label": "unsupported",
+      "score": 0.7676298022270203,
+      "scores": {
+        "unsupported": 0.7676298022270203,
+        "partial": 0.15616180002689362,
+        "preserved": 0.035990554839372635,
+        "contradicted": 0.034972112625837326,
+        "omitted": 0.005245749372988939
+      }
+    },
+    "f3cc24c1a109": {
+      "label": "preserved",
+      "score": 0.4495619535446167,
+      "scores": {
+        "preserved": 0.4495619535446167,
+        "partial": 0.2807326316833496,
+        "unsupported": 0.11750004440546036,
+        "omitted": 0.10329073667526245,
+        "contradicted": 0.04891464114189148
+      }
+    },
+    "f4111f78e659": {
+      "label": "unsupported",
+      "score": 0.6751185059547424,
+      "scores": {
+        "unsupported": 0.6751185059547424,
+        "preserved": 0.15196795761585236,
+        "partial": 0.14605028927326202,
+        "contradicted": 0.017713654786348343,
+        "omitted": 0.009149566292762756
+      }
+    },
+    "f59df0a6c82f": {
+      "label": "contradicted",
+      "score": 0.47107088565826416,
+      "scores": {
+        "contradicted": 0.47107088565826416,
+        "partial": 0.3501836955547333,
+        "unsupported": 0.17040307819843292,
+        "omitted": 0.004605356138199568,
+        "preserved": 0.003736993530765176
+      }
+    },
+    "f63ae3c6b232": {
+      "label": "partial",
+      "score": 0.7365125417709351,
+      "scores": {
+        "partial": 0.7365125417709351,
+        "omitted": 0.1408465951681137,
+        "unsupported": 0.047137048095464706,
+        "contradicted": 0.03944190964102745,
+        "preserved": 0.03606190159916878
+      }
+    },
+    "f64217e3cd5a": {
+      "label": "partial",
+      "score": 0.5714155435562134,
+      "scores": {
+        "partial": 0.5714155435562134,
+        "preserved": 0.23045654594898224,
+        "unsupported": 0.09021881967782974,
+        "omitted": 0.0629732757806778,
+        "contradicted": 0.044935841113328934
+      }
+    },
+    "f6516c14cd00": {
+      "label": "unsupported",
+      "score": 0.7404793500900269,
+      "scores": {
+        "unsupported": 0.7404793500900269,
+        "preserved": 0.16845117509365082,
+        "partial": 0.07386621087789536,
+        "contradicted": 0.013174399733543396,
+        "omitted": 0.004028862342238426
+      }
+    },
+    "f740ddc18370": {
+      "label": "contradicted",
+      "score": 0.8611490726470947,
+      "scores": {
+        "contradicted": 0.8611490726470947,
+        "unsupported": 0.11677571386098862,
+        "partial": 0.012971032410860062,
+        "preserved": 0.007567061576992273,
+        "omitted": 0.0015371482586488128
+      }
+    },
+    "f9a509eb83c8": {
+      "label": "contradicted",
+      "score": 0.5858038663864136,
+      "scores": {
+        "contradicted": 0.5858038663864136,
+        "unsupported": 0.3246563971042633,
+        "partial": 0.04543173685669899,
+        "omitted": 0.03171948716044426,
+        "preserved": 0.012388499453663826
+      }
+    },
+    "fa30f273dd53": {
+      "label": "unsupported",
+      "score": 0.8390435576438904,
+      "scores": {
+        "unsupported": 0.8390435576438904,
+        "preserved": 0.09185534715652466,
+        "partial": 0.05220500007271767,
+        "contradicted": 0.013587250374257565,
+        "omitted": 0.0033088570926338434
+      }
+    },
+    "fa7aa04330e3": {
+      "label": "unsupported",
+      "score": 0.8065499663352966,
+      "scores": {
+        "unsupported": 0.8065499663352966,
+        "contradicted": 0.1789415180683136,
+        "partial": 0.010945064947009087,
+        "preserved": 0.002617173595353961,
+        "omitted": 0.000946276995819062
+      }
+    },
+    "fa9bb0ee8d75": {
+      "label": "preserved",
+      "score": 0.9687760472297668,
+      "scores": {
+        "preserved": 0.9687760472297668,
+        "unsupported": 0.014175129123032093,
+        "partial": 0.012485194019973278,
+        "contradicted": 0.002856024308130145,
+        "omitted": 0.0017075907671824098
+      }
+    },
+    "fb9bfe4785fe": {
+      "label": "unsupported",
+      "score": 0.7765698432922363,
+      "scores": {
+        "unsupported": 0.7765698432922363,
+        "preserved": 0.16193929314613342,
+        "partial": 0.0541023425757885,
+        "contradicted": 0.005898750387132168,
+        "omitted": 0.0014897602377459407
+      }
+    },
+    "fc306d3a7364": {
+      "label": "partial",
+      "score": 0.6611140966415405,
+      "scores": {
+        "partial": 0.6611140966415405,
+        "omitted": 0.3079325258731842,
+        "contradicted": 0.01847621612250805,
+        "unsupported": 0.0062745725736021996,
+        "preserved": 0.006202583201229572
+      }
+    },
+    "fca1a37ff485": {
+      "label": "partial",
+      "score": 0.6833566427230835,
+      "scores": {
+        "partial": 0.6833566427230835,
+        "preserved": 0.14794135093688965,
+        "omitted": 0.08175834268331528,
+        "unsupported": 0.05674977973103523,
+        "contradicted": 0.03019389510154724
+      }
+    },
+    "fe9d4ca2cd43": {
+      "label": "omitted",
+      "score": 0.5346323847770691,
+      "scores": {
+        "omitted": 0.5346323847770691,
+        "partial": 0.42975637316703796,
+        "contradicted": 0.014072515070438385,
+        "preserved": 0.012943107634782791,
+        "unsupported": 0.008595597930252552
+      }
+    },
+    "feccbef294ee": {
+      "label": "unsupported",
+      "score": 0.8227211833000183,
+      "scores": {
+        "unsupported": 0.8227211833000183,
+        "contradicted": 0.0933011844754219,
+        "partial": 0.06293333321809769,
+        "preserved": 0.019567886367440224,
+        "omitted": 0.001476441160775721
+      }
+    },
+    "ff9f9cfdee16": {
+      "label": "unsupported",
+      "score": 0.4816091060638428,
+      "scores": {
+        "unsupported": 0.4816091060638428,
+        "contradicted": 0.4013891816139221,
+        "partial": 0.08986353129148483,
+        "preserved": 0.014023800380527973,
+        "omitted": 0.01311437226831913
+      }
+    }
+  }
+}

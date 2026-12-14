@@ -95,6 +95,11 @@ class VerifierTests(unittest.TestCase):
 
 
 class ReplayTests(unittest.TestCase):
+    def test_incomplete_distributions_are_not_replayed_as_results(self):
+        run.validate_saved({"error": "failed"})
+        with self.assertRaises(ValueError):
+            run.validate_saved({"label": "preserved", "score": .99})
+
     def test_resume_rejects_an_extra_or_damaged_record(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "scores.json"

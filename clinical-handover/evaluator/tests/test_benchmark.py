@@ -90,6 +90,21 @@ class Decisions(unittest.TestCase):
             with self.assertRaises(ValueError):
                 b.check_prediction({**result, **change})
 
+    def test_grouped_decision_can_be_clear_when_the_category_is_not(self):
+        prediction = b.winner(dict(zip(b.LABELS, [.08, .42, .20, .15, .15])))
+        self.assertEqual(b.route(prediction, 90), "review")
+        self.assertEqual(b.route(prediction, 90, "issue"), "flag")
+        self.assertEqual(b.route(prediction, 93, "issue"), "review")
+        close = b.winner(dict(zip(b.LABELS, [.40, .25, .15, .12, .08])))
+        self.assertEqual(b.route(close, 50, "issue"), "flag")
+        self.assertEqual(b.route(close, 50, "label"), "review")
+        tied = b.winner(dict(zip(b.LABELS, [.5, .2, .15, .1, .05])))
+        self.assertEqual(b.route(tied, 0, "issue"), "review")
+        self.assertEqual(b.route({"label": "partial", "score": .96}, 0, "issue"), "review")
+        self.assertEqual(b.route({"error": "failed"}, 0, "issue"), "review")
+        with self.assertRaises(ValueError):
+            b.route(prediction, 90, "unknown")
+
     def test_sweep(self):
         sweep = b.report(self.rows, 90)["sweep"]
         self.assertEqual(len(sweep), 101)

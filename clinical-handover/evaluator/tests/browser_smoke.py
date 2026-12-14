@@ -47,13 +47,24 @@ class BrowserSmoke(unittest.TestCase):
                 tests.append((split, [r for r in benchmark["rows"] if r["split"] == split]))
             for split, rows in tests:
                 find("#split").select_option(split)
-                for cutoff in (0, 70, 90, 100):
-                    find("#threshold").fill(str(cutoff))
-                    counts = metrics(rows, cutoff)
-                    for key in ("pass", "flag", "review"):
-                        expect(find("#n-" + key)).to_have_text(str(counts[key]))
-                    expect(find("#missed")).to_have_text(str(counts["missed"]))
-                    expect(find("#queue-count")).to_have_text(str(counts["review"]))
+                for policy in ("issue", "label"):
+                    find("#policy").select_option(policy)
+                    for cutoff in (0, 70, 90, 100):
+                        find("#threshold").fill(str(cutoff))
+                        counts = metrics(rows, cutoff, policy)
+                        for key in ("pass", "flag", "review"):
+                            expect(find("#n-" + key)).to_have_text(str(counts[key]))
+                        expect(find("#missed")).to_have_text(str(counts["missed"]))
+                        expect(find("#queue-count")).to_have_text(str(counts["review"]))
+            find("#policy").select_option("issue")
+            find("#threshold").fill("90")
+            find("#route").select_option("miss")
+            find("#results button").first.click()
+            expect(find("#detail-body")).to_contain_text("Exploratory route")
+            page.keyboard.press("Escape")
+            find("#route").select_option("all")
+            find("#policy").select_option("label")
+            find("#threshold").fill("100")
             find("#split").select_option("all")
             find(".breakdown summary").click()
             expect(find("#breakdown button")).to_have_count(5)

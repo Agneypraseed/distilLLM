@@ -93,6 +93,7 @@ nav button:hover:enabled, #sort:hover:enabled, #about:hover:enabled { background
 #loading { margin-top: 40px }
 .lead { margin: 32px 0 23px }
 .lead p { margin-top: 7px; font-size: 14px }
+#run-actions { flex-wrap: wrap }
 .panel, dialog {
   background: white;
   border: 1px solid var(--line);
@@ -248,6 +249,7 @@ textarea { display: block; font-size: 14px; font-weight: 400; resize: vertical; 
   #plot { height: 200px; flex: auto }
 }
 @media (max-width: 620px) {
+  #policy { flex-basis: 100% }
   .breakdown { padding-inline: 12px }
   .grid-row { font-size: 11px; grid-template-columns: 1.6fr repeat(4, 1fr); gap: 2px }
   nav { gap: 2px }

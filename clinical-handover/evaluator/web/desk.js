@@ -12,7 +12,7 @@ const routeNames = {pass: "Passed", flag: "Flagged", review: "For review"};
 const splits = {all: "All cases", development: "Development", evaluation: "Evaluation"};
 const pageSize = 10;
 const state = {
-  tab: "benchmark", split: "all", page: 0, order: 0,
+  tab: "benchmark", split: "all", policy: "label", page: 0, order: 0,
   reviews: {}, practice: {}, exercise: null, inbox: [], version: 0,
 };
 let run;
@@ -36,7 +36,7 @@ function title(value) {
 }
 
 function score(prediction) {
-  if (prediction.error) return "—";
+  if (!prediction || prediction.error) return "—";
   // Truncate for display so that 89.99 never looks as if it cleared 90.
   const value = prediction.score;
   if (value === 1) return "100%";
@@ -84,9 +84,13 @@ function threshold() {
   return $("threshold").valueAsNumber;
 }
 
-function route({prediction: p}) {
-  if (p.error || p.score < threshold() / 100) return "review";
-  return p.label === "preserved" ? "pass" : "flag";
+function proposal(row) {
+  return run.policies[state.policy].proposals[row.id];
+}
+
+function route(row) {
+  const vote = proposal(row);
+  return vote && vote.score >= threshold() / 100 ? vote.action : "review";
 }
 
 function selected() {
@@ -99,7 +103,7 @@ function lineChart() {
   const width = svg.clientWidth;
   const height = svg.clientHeight;
   if (!width || !height) return;
-  const points = run.sweeps[state.split];
+  const points = run.policies[state.policy].sweeps[state.split];
   const max = points[0].total;
   const cutoff = threshold();
   const x = t => 32 + t / 100 * (width - 51);
@@ -135,7 +139,10 @@ function lineChart() {
 }
 
 function overview() {
-  const stats = run.sweeps[state.split][threshold()];
+  const stats = run.policies[state.policy].sweeps[state.split][threshold()];
+  $("rule-note").textContent = state.policy === "issue" ?
+    "Compare preserved against all four error scores combined. This exploratory rule affects saved answers only." :
+    "Send scores below the threshold to a person. Scores reflect the model’s top label and can be overconfident.";
   $("cutoff").value = threshold() + "%";
   for (const [i, key] of Object.keys(routeNames).entries()) {
     $("n-" + key).textContent = stats[key];
@@ -202,7 +209,7 @@ function filtered() {
     }
   });
   if (state.order && !queue) {
-    rows.sort((a, b) => state.order * ((a.prediction.score ?? -1) - (b.prediction.score ?? -1)));
+    rows.sort((a, b) => state.order * ((proposal(a)?.score ?? -1) - (proposal(b)?.score ?? -1)));
   }
   return rows;
 }
@@ -219,7 +226,7 @@ function table() {
   $("route").hidden = $("label").hidden = queue;
   $("progress").hidden = !queue;
   $("route-title").textContent = queue ? "Status" : "Route";
-  $("sort").textContent = "Score " + ({1: "↑", "-1": "↓", 0: "↕"})[state.order];
+  $("sort").textContent = "Route score " + ({1: "↑", "-1": "↓", 0: "↕"})[state.order];
   const headers = tbody.closest("table").tHead.rows[0].cells;
   headers[3].setAttribute("aria-sort", ({1: "ascending", "-1": "descending", 0: "none"})[state.order]);
   for (const col of [1, 2, 3]) headers[col].hidden = queue;
@@ -233,11 +240,11 @@ function table() {
       const done = state.reviews[row.id];
       tr.insertCell().append(badge(done ? "pass" : "review", done ? "Reviewed" : "Pending"));
     } else {
-      const fields = [title(row.expected), title(row.prediction.label), score(row.prediction)];
+      const fields = [title(row.expected), title(row.prediction.label), score(proposal(row))];
       fields.forEach((value, i) => {
         const td = tr.insertCell();
         td.textContent = value;
-        td.dataset.title = ["Reference", "Model", "Score"][i];
+        td.dataset.title = ["Reference", "Top label", "Route score"][i];
       });
       tr.insertCell().append(badge(route(row)));
     }
@@ -267,7 +274,7 @@ function sources(row) {
   return [note, answer];
 }
 
-function modelResult(prediction, decision, cutoff) {
+function modelResult(prediction, decision, cutoff, grouped) {
   const panel = el("div", undefined, "result");
   const heading = el("div", undefined, "line");
   heading.append(el("h3", "Model · " + title(prediction.label)), badge(decision));
@@ -275,7 +282,14 @@ function modelResult(prediction, decision, cutoff) {
   if (prediction.error) {
     panel.append(el("p", prediction.error));
   } else {
-    panel.append(el("p", `Score ${score(prediction)} · Threshold ${cutoff}%`));
+    if (grouped !== undefined) {
+      const description = grouped?.action === "pass" ? "preserved" : "any error";
+      panel.append(el("p", `Top label ${score(prediction)} · Threshold ${cutoff}%`));
+      panel.append(el("p", grouped ? `Exploratory route · ${score(grouped)} for ${description}` :
+        "No clear grouped decision. Send to review."));
+    } else {
+      panel.append(el("p", `Top label score ${score(prediction)} · Threshold ${cutoff}%`));
+    }
     panel.append(el("p", rubric[prediction.label]));
     if (prediction.scores) {
       const details = el("details", undefined, "scores");
@@ -293,6 +307,10 @@ function modelResult(prediction, decision, cutoff) {
     }
   }
   return panel;
+}
+
+function recordedResult(row) {
+  return modelResult(row.prediction, route(row), threshold(), state.policy === "issue" ? proposal(row) : undefined);
 }
 
 function verdict(row, choice) {
@@ -355,7 +373,7 @@ function openRow(row, edit = false) {
       body.append(el("h3", "Your review · " + title(choice)), el("p", rubric[choice]),
         modelResult(row.prediction, row.route, row.threshold));
     } else {
-      body.append(verdict(row, choice), modelResult(row.prediction, route(row), threshold()));
+      body.append(verdict(row, choice), recordedResult(row));
     }
     const buttons = el("div", undefined, "actions");
     if (queue) {
@@ -408,7 +426,7 @@ function practice(next = false) {
   if (!choice) {
     exercise.append(choiceForm(row, "practice", () => practice()));
   } else {
-    exercise.append(verdict(row, choice), modelResult(row.prediction, route(row), threshold()));
+    exercise.append(verdict(row, choice), recordedResult(row));
   }
 }
 
@@ -500,19 +518,19 @@ async function check(generate) {
 
 function download() {
   const rows = selected();
-  const sweep = run.sweeps[state.split];
+  const sweep = run.policies[state.policy].sweeps[state.split];
   const data = {
     format: "handover-report-v1", model: run.model, run_id: run.run_id, split: state.split,
-    threshold: threshold(), metrics: {...sweep[threshold()], confusion_matrix: run.matrices[state.split]},
+    threshold: threshold(), policy: state.policy, metrics: {...sweep[threshold()], confusion_matrix: run.matrices[state.split]},
     by_label: byLabel(), sweep,
     rows: rows.map(row => ({
       id: row.id, source: row.source, split: row.split, expected: row.expected,
-      prediction: row.prediction, route: route(row), review: state.reviews[row.id] || null,
+      prediction: row.prediction, proposal: proposal(row), route: route(row), review: state.reviews[row.id] || null,
     })),
   };
   const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2) + "\n"], {type: "application/json"}));
   const link = el("a");
-  link.download = `handover-${state.split}-${threshold()}.json`;
+  link.download = `handover-${state.split}-${state.policy}-${threshold()}.json`;
   link.href = url;
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
@@ -544,6 +562,7 @@ function refresh() {
   $("practice").hidden = state.tab !== "practice";
   $("check").hidden = state.tab !== "check";
   $("run-actions").hidden = state.tab === "check";
+  $("policy").hidden = state.tab === "practice";
   $("export").hidden = state.tab === "practice";
   if (state.tab === "benchmark") overview();
   if (!$("explorer").hidden) table();
@@ -602,8 +621,13 @@ async function start() {
   }
   for (const [split, text] of Object.entries(splits)) {
     if (split === "all" && run.split !== "all") continue;
-    if (split in run.sweeps) $("split").add(new Option(`${text} · ${run.sweeps[split][0].total}`, split));
+    const saved = run.policies.label.sweeps[split];
+    if (saved) $("split").add(new Option(`${text} · ${saved[0].total}`, split));
   }
+  $("policy").onchange = () => {
+    state.policy = $("policy").value;
+    firstPage();
+  };
   $("split").value = state.split;
   $("split").onchange = () => {
     state.split = $("split").value;

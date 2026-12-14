@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parent
 STUDY = ROOT.parent / "study"
 LABELS = ("preserved", "contradicted", "partial", "omitted", "unsupported")
 SPLITS = ("development", "evaluation")
+POLICIES = ("label", "issue")
 DEFAULT_THRESHOLD = 90
 
 
@@ -122,21 +123,40 @@ def check_prediction(result):
         raise ValueError("Winning label differs from the score distribution")
 
 
-def route(result, threshold):
+def signal(result, policy="label"):
+    """Return the proposed action and its score before applying the review threshold."""
+    if policy not in POLICIES:
+        raise ValueError("Unknown routing policy")
+    check_prediction(result)
+    if "error" in result:
+        return None
+    if policy == "issue":
+        # Exploratory regrouping of the saved distribution. Do not infer the
+        # preserved probability from the winner alone, or decide a 50/50 tie.
+        if "scores" not in result:
+            return None
+        preserved = result["scores"]["preserved"]
+        if preserved == .5:
+            return None
+        return {"action": "pass" if preserved > .5 else "flag", "score": max(preserved, 1 - preserved)}
+    return {"action": "pass" if result["label"] == "preserved" else "flag", "score": result["score"]}
+
+
+def route(result, threshold, policy="label"):
     """Thresholds are integer percentages. An unusable response can never pass."""
     if type(threshold) is not int or not 0 <= threshold <= 100:
         raise ValueError("Threshold must be an integer from 0 to 100")
-    check_prediction(result)
-    if "error" in result or result["score"] < threshold / 100:
+    proposal = signal(result, policy)
+    if proposal is None or proposal["score"] < threshold / 100:
         return "review"
-    return "pass" if result["label"] == "preserved" else "flag"
+    return proposal["action"]
 
 
 def fraction(numerator, denominator):
     return numerator / denominator if denominator else None
 
 
-def metrics(rows, threshold):
+def metrics(rows, threshold, policy="label"):
     counts = Counter(total=0, review=0, flag=0, unresolved=0, exact=0, defective=0, caught=0,
                      missed=0, false_flags=0, deferred_errors=0, wrong_label=0)
     counts["pass"] = 0
@@ -144,7 +164,7 @@ def metrics(rows, threshold):
     for row in rows:
         expected = row["expected"]
         result = row["prediction"]
-        action = route(result, threshold)
+        action = route(result, threshold, policy)
         predicted = result.get("label", "unresolved")
         matrix[expected][predicted] += 1
         counts["total"] += 1
@@ -166,22 +186,23 @@ def metrics(rows, threshold):
         "miss_rate_among_passed": fraction(counts["missed"], counts["pass"]),
         "flag_precision": fraction(counts["caught"], counts["flag"]),
         "automatic_label_error_rate": fraction(counts["wrong_label"], automatic),
+        "automatic_decision_error_rate": fraction(counts["missed"] + counts["false_flags"], automatic),
         "exact_label_accuracy": fraction(counts["exact"], n),
         "confusion_matrix": matrix,
     }
 
 
-def report(rows, threshold):
+def report(rows, threshold, policy="label"):
     return {
-        "threshold": threshold,
-        "metrics": metrics(rows, threshold),
+        "threshold": threshold, "policy": policy,
+        "metrics": metrics(rows, threshold, policy),
         "by_label": {
-            label: {k: v for k, v in metrics([r for r in rows if r["expected"] == label], threshold).items()
+            label: {k: v for k, v in metrics([r for r in rows if r["expected"] == label], threshold, policy).items()
                     if k in ("total", "exact", "pass", "flag", "review")}
             for label in LABELS
         },
         "sweep": [
-            {"threshold": t, **{k: v for k, v in metrics(rows, t).items() if k != "confusion_matrix"}}
+            {"threshold": t, **{k: v for k, v in metrics(rows, t, policy).items() if k != "confusion_matrix"}}
             for t in range(101)
         ],
     }

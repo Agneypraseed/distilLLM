@@ -37,6 +37,10 @@
         <p id="subtitle"></p>
       </div>
       <div class="actions" id="run-actions">
+        <select id="policy" aria-label="Benchmark routing rule">
+          <option value="label">By top label</option>
+          <option value="issue">Any error · exploratory</option>
+        </select>
         <select id="split" aria-label="Case split"></select>
         <button id="export" class="primary">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16v4h16v-4M12 3v12m-5-5 5 5 5-5"/></svg>
@@ -48,7 +52,7 @@
       <div class="overview">
         <section class="panel policy">
           <div class="line"><h2><label for="threshold">Review threshold</label></h2><output for="threshold" id="cutoff"></output></div>
-          <p>Send scores below the threshold to a person. Scores reflect model preference and can be overconfident.</p>
+          <p id="rule-note"></p>
           <input type="range" id="threshold" min="0" max="100" step="1" value="90">
           <div class="ends"><span>0 · Less review</span><span>100 · More review</span></div>
           <div id="distribution" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -108,7 +112,7 @@
         </div>
       </div>
       <table>
-        <thead><tr><th>Case</th><th>Reference</th><th>Model label</th><th><button id="sort">Score ↕</button></th><th id="route-title">Route</th><th aria-label="Inspect"></th></tr></thead>
+        <thead><tr><th>Case</th><th>Reference</th><th>Top label</th><th><button id="sort">Route score ↕</button></th><th id="route-title">Route</th><th aria-label="Inspect"></th></tr></thead>
         <tbody id="results"></tbody>
       </table>
       <p class="empty" id="empty" hidden></p>
@@ -181,6 +185,7 @@
     <div id="rubric"></div>
     <p>Twenty cases are for development and 30 are for evaluation. Each stays in one split. The reference labels describe intended edits and have not been clinically validated. Four in five variants contain an error by design.</p>
     <p>A score is the largest of five constrained label probabilities. At or above the threshold, “preserved” passes and other labels are flagged. Lower scores and unavailable results go to review. A pass cannot establish clinical safety.</p>
+    <p>The exploratory “Any error” rule compares the preserved score to the combined probability of all four errors. It was added after examining these results. It changes the replay and its queue only. New text always uses the top label.</p>
     <p>Benchmark reviews stay in this tab for the session and can be exported with a report. Human choices never change the recorded model results. Custom handovers and their reviews are excluded from reports and cleared on reload.</p>
     <p>Sources include 15 project examples and 35 NHS England synthetic Silver notes. NHS material © Crown copyright NHS England 2026, used under the MIT license. See the repository for the full notice.</p>
     <h3>Recorded model</h3>

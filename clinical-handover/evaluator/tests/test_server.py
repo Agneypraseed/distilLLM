@@ -64,7 +64,8 @@ class LocalDeskTests(unittest.TestCase):
     def test_replay_matches_only_unchanged_text(self):
         status, data = self.request("/api/run")
         self.assertEqual(status, 200)
-        self.assertEqual(len(data["sweeps"]["all"]), 101)
+        for policy in ("label", "issue"):
+            self.assertEqual(len(data["policies"][policy]["sweeps"]["all"]), 101)
         self.assertIsNone(data["live"])
         status, result = self.request("/api/check", self.fields)
         self.assertEqual(status, 200)

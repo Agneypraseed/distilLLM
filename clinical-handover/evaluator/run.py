@@ -6,7 +6,7 @@ from pathlib import Path
 import sys
 import time
 
-from benchmark import DEFAULT_THRESHOLD, ROOT, SPLITS, check_prediction, digest, report, trials
+from benchmark import DEFAULT_THRESHOLD, POLICIES, ROOT, SPLITS, check_prediction, digest, report, trials
 from verifier import app, configure_model, local_model, model_args, predict, provenance
 
 
@@ -16,6 +16,12 @@ FORMAT = "handover-review-v1"
 
 def selected(split):
     return [r for r in trials() if split == "all" or r["split"] == split]
+
+
+def validate_saved(result):
+    check_prediction(result)
+    if "error" not in result and "scores" not in result:
+        raise ValueError("A saved prediction must include all five label scores.")
 
 
 def load_run(path):
@@ -32,7 +38,7 @@ def load_run(path):
         raise ValueError("Missing model identifier.")
     for row in rows:
         result = results[row["id"]]
-        check_prediction(result)
+        validate_saved(result)
         row["prediction"] = result
     return {"model": data["model"], "rows": rows, "split": data["split"]}
 
@@ -58,7 +64,7 @@ def measure(args):
                 if (not isinstance(item, dict) or set(item) != {"id", "prediction"}
                         or len(results) >= len(rows) or item["id"] != rows[len(results)]["id"]):
                     raise ValueError("Unexpected trial ID in progress file.")
-                check_prediction(item["prediction"])
+                validate_saved(item["prediction"])
                 results[item["id"]] = item["prediction"]
     elif progress.exists():
         raise ValueError("An interrupted run exists. Use --resume or choose another output.")
@@ -99,6 +105,8 @@ def main():
     score.add_argument("--out", type=Path, required=True)
     score.add_argument("--resume", action="store_true")
     summary = sub.add_parser("report", help="Write JSON metrics and a threshold sweep to standard output")
+    summary.add_argument("--policy", choices=POLICIES, default="label",
+                         help="Use the top label or group all errors for exploratory analysis")
     serve = sub.add_parser("serve", help="Launch the loopback review desk")
     serve.add_argument("--port", type=int, default=8321)
     serve.add_argument("--open", action="store_true", help="Open the loopback address in the default browser")
@@ -123,7 +131,7 @@ def main():
         if not rows:
             raise ValueError("No rows for that split.")
         print(json.dumps({"model": run["model"], "split": args.split if args.split != "all" else run["split"],
-                          **report(rows, args.threshold)}, indent=2, allow_nan=False))
+                          **report(rows, args.threshold, args.policy)}, indent=2, allow_nan=False))
     else:
         from server import serve_local
         serve_local(args, load_run(args.run))

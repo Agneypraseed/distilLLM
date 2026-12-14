@@ -1,6 +1,16 @@
 # Offline Clinical Handover Assistant
 
-**[Try the public Qwen3.5-4B model](model/README.md)** · **[Run the Windows demo](#run-on-windows)** · **[Read the research blog and charts](clinical-handover/research-writeup/narrative-study/article.md)**
+**[Try Handover Lab](clinical-handover/evaluator/README.md)** · **[Public Qwen3.5-4B model](model/README.md)** · **[Windows demo](#run-on-windows)** · **[Research blog and charts](clinical-handover/research-writeup/narrative-study/article.md)**
+
+## Practice reviewing a handover
+
+[Handover Lab](clinical-handover/evaluator/README.md) has 250 short answers from 50 simulated notes. Decide what the handover lost or added, compare your judgment with the reference and the existing model, then move the review threshold to see which errors slip through. The saved benchmark runs locally with Python 3.11+ and needs no model download.
+
+```bash
+python3 clinical-handover/evaluator/run.py serve
+```
+
+Open [the local lab](http://127.0.0.1:8321/). To score new simulated answers, use the [public model CPU setup](clinical-handover/evaluator/BUILD.md). This is an educational experiment with no clinical validation.
 
 ## Model and results
 
@@ -52,7 +62,7 @@ The **18,319-pair demo checkpoint** ran on Windows 11 with an AMD Ryzen 5 5500U 
 | Median generation rate | 9.75 tokens/s |
 | Peak server process working set | 4.55 GiB |
 
-The benchmark covered six requests across three notes. In a separate app run, the dizziness example took **34.5 s** for both the narrative and the findings. The released 3,000-pair adapter has cloud evaluation results only. [Laptop measurements](clinical-handover/research-writeup/results/offline-cpu.json) · [Demo model card](clinical-handover/offline/MODEL_CARD.md)
+The benchmark covered six requests across three notes. In a separate app run, the dizziness example took **34.5 s** for both the narrative and the findings. [Handover Lab](clinical-handover/evaluator/README.md) evaluates the released 3,000-pair adapter separately on a fact-checking task. [Laptop measurements](clinical-handover/research-writeup/results/offline-cpu.json) · [Demo model card](clinical-handover/offline/MODEL_CARD.md)
 
 ## Data and licenses
 

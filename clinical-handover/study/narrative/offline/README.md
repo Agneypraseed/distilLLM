@@ -2,6 +2,8 @@
 
 This directory rebuilds and measures the grounded-narrative study's selected Distil adapter on a Windows CPU. The study's Q4_K_M export has its own scratch directory, task descriptor and case lock. The earlier clinical-handover GGUF and app can continue to use their own files.
 
+For Ubuntu x86-64, follow the [Handover Lab CPU build](../../../evaluator/BUILD.md). The same exporter accepts the pinned b11669 Ubuntu archive through `--linux-archive`. The Windows timing harness below still uses the extracted Windows runtime.
+
 ## Inputs
 
 - The selected 3,000-pair Qwen3.5-4B adapter archive, trained task descriptor and independently recorded archive SHA-256. The public release contains the original Distil adapter. Download it to a working directory outside the source checkout. [Public model and download](../../../../model/README.md) · [Task descriptor](../job_description.json) · [Checkpoint checksum](../../../research-writeup/narrative-study/results/scale-checkpoint.json)

@@ -23,6 +23,10 @@ ADAPTER_WEIGHTS = "adapter_model.safetensors"
 TOKENIZER_FILES = {"tokenizer.json", "tokenizer_config.json", "chat_template.jinja"}
 ADAPTER_FILES = TOKENIZER_FILES | {"adapter_config.json", ADAPTER_WEIGHTS}
 RUNTIME_TOOLS = ("llama-server.exe", "llama-tokenize.exe", "llama-quantize.exe")
+LINUX_ARCHIVE = {
+    "name": "llama-b11669-bin-ubuntu-x64.tar.gz", "bytes": 17851611,
+    "sha256": "cf07c1c112d709bd67e522017471de57ed0ec8bea031d732c5422351c07f65ac",
+}
 COPY_BLOCK = 8 * 1024**2
 DTYPE_BYTES = {
     "BF16": 2, "F16": 2, "F32": 4, "F64": 8, "I64": 8, "U64": 8,
@@ -78,6 +82,24 @@ def verify_runtime(runtime_dir, *, benchmark_only=False):
         for name in sorted(files)
     }
     return {"build": release["build"], "commit": release["commit"], "files": actual}
+
+
+def extract_linux_runtime(archive, destination):
+    """Unpack only the pinned Ubuntu x64 CPU release in a fresh directory."""
+    release = load(CPU_RELEASE)["runtime"]
+    require(release["build"] == 11669, "The Linux CPU build must match the pinned llama.cpp revision")
+    verify_file(archive, LINUX_ARCHIVE["bytes"], LINUX_ARCHIVE["sha256"])
+    destination.mkdir()
+    with tarfile.open(archive, "r:gz") as handle:
+        handle.extractall(destination, filter="data")
+    folder = destination / "llama-b11669"
+    files = {}
+    for name in RUNTIME_TOOLS:
+        binary = folder / Path(name).stem
+        require(binary.is_file() and os.access(binary, os.X_OK), f"Missing runtime tool: {binary.name}")
+        files[binary.name] = {"bytes": binary.stat().st_size, "sha256": checksum(binary)}
+    return folder, {"build": release["build"], "commit": release["commit"], "files": files,
+                    "platform": "Ubuntu x86-64 CPU", "archive": LINUX_ARCHIVE}
 
 
 def checked_artifact(artifact):
@@ -285,31 +307,41 @@ def run(command, log, env):
     require(result.returncode == 0, f"{command[0]} exited {result.returncode}. See {log.name}.")
 
 
+def scratch_bytes(weight_bytes, *, linux):
+    # The Linux path streams directly to F16. Windows also reserves a converter temp file.
+    return int(weight_bytes * (2.25 if linux else 3.1)) + 2 * 1024**3
+
+
 def export(args):
     lock = load(HERE / "qwen-bases.json")[args.model]
     weights = {name: metadata for name, metadata in lock["files"].items() if name.endswith(".safetensors")}
     source = args.llama_source
-    runtime_dir = args.runtime_dir
+    archive = getattr(args, "linux_archive", None)
     destination = args.out
     require(not destination.exists() and not destination.is_relative_to(HERE.parents[3]),
             "Use a new output folder outside the checkout")
-    for original in [args.base, args.llama_source, runtime_dir]:
+    for original in [args.base, args.llama_source, archive or args.runtime_dir]:
         require(not destination.is_relative_to(original) and not original.is_relative_to(destination),
                 "Keep build output separate from the original base, runtime and source")
     destination.parent.mkdir(parents=True, exist_ok=True)
     if not args.preflight:
-        needed = int(sum(lock["files"][n][0] for n in weights) * 3.1) + 2 * 1024**3
+        needed = scratch_bytes(sum(lock["files"][n][0] for n in weights), linux=bool(archive))
         require(shutil.disk_usage(destination.parent).free >= needed,
                 f"The export needs about {needed / (1024**3):.1f} GiB of separate scratch space")
-    runtime = verify_runtime(runtime_dir)
     commit = subprocess.check_output(["git", "-C", source, "rev-parse", "HEAD"], text=True).strip()
-    require(commit == runtime["commit"], "llama.cpp source is not the pinned runtime commit")
+    require(commit == load(CPU_RELEASE)["runtime"]["commit"], "llama.cpp source is not the pinned runtime commit")
     require(not subprocess.check_output(["git", "-C", source, "status", "--porcelain"], text=True).strip(),
             "Use a clean pinned llama.cpp source checkout")
     descriptor = args.descriptor.read_bytes()
     require(isinstance(json.loads(descriptor)["task_description"], str), "Missing frozen Distil task description")
     job_id = str(UUID(args.job_id))
+    if not archive:
+        runtime_dir = args.runtime_dir
+        runtime = verify_runtime(runtime_dir)
     destination.mkdir()
+    if archive:
+        runtime_dir, runtime = extract_linux_runtime(archive, destination / "runtime")
+    suffix = "" if archive else ".exe"
     adapter = destination / "adapter"
     converted = destination / "merged-hf"
     converted.mkdir()
@@ -339,7 +371,7 @@ def export(args):
     vocab = destination / "vocab-preflight.gguf"
     run([*converter, "--vocab-only", "--outfile", vocab, *options], destination / "vocab.log", env)
     tokenizer_command = [sys.executable, HERE / "tokenizer_check.py", "--adapter", adapter, "--native",
-                         runtime_dir / "llama-tokenize.exe", "--llama-source", source, "--descriptor", descriptor_path,
+                         runtime_dir / ("llama-tokenize" + suffix), "--llama-source", source, "--descriptor", descriptor_path,
                          "--expected-architecture", lock["architecture"]]
     if args.probe_cases:
         tokenizer_command.extend(["--probes-file", args.probe_cases])
@@ -364,10 +396,11 @@ def export(args):
     if (args.base / "model.safetensors.index.json").exists():
         shutil.copyfile(args.base / "model.safetensors.index.json", converted / "model.safetensors.index.json")
     high = destination / "narrative-f16.gguf"
-    run([*converter, "--outtype", "f16", "--use-temp-file", "--outfile", high, *options],
+    temp_options = [] if archive else ["--use-temp-file"]
+    run([*converter, "--outtype", "f16", *temp_options, "--outfile", high, *options],
         destination / "convert.log", env)
     pending = destination / "narrative-Q4_K_M.partial.gguf"
-    run([runtime_dir / "llama-quantize.exe", "--max-buffer-size", "256", high, pending, "Q4_K_M", 4],
+    run([runtime_dir / ("llama-quantize" + suffix), "--max-buffer-size", "256", high, pending, "Q4_K_M", 4],
         destination / "quantize.log", env)
     final_proof = destination / "quantized-proof.json"
     run([*tokenizer_command, "--gguf", pending, "--out", final_proof, "--quantized"],
@@ -388,8 +421,11 @@ def main():
     parser.add_argument("--model", required=True, choices=load(HERE / "qwen-bases.json"))
     parser.add_argument("--job-id", required=True)
     parser.add_argument("--checkpoint-sha256", required=True)
-    for name in ("checkpoint", "descriptor", "base", "llama-source", "runtime-dir", "out"):
+    for name in ("checkpoint", "descriptor", "base", "llama-source", "out"):
         parser.add_argument("--" + name, type=lambda path: Path(path).resolve(), required=True)
+    runtime = parser.add_mutually_exclusive_group(required=True)
+    runtime.add_argument("--runtime-dir", type=lambda p: Path(p).resolve(), help="Extracted Windows CPU runtime")
+    runtime.add_argument("--linux-archive", type=lambda p: Path(p).resolve(), help=LINUX_ARCHIVE["name"])
     parser.add_argument("--probe-cases", type=lambda path: Path(path).resolve(),
                         help="Frozen benchmark chat JSONL or user-only case JSONL")
     parser.add_argument("--preflight", action="store_true", help="Verify the checkpoint tokenizer without merging weights")
